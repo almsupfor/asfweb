@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T13:15:49.910Z",
+  "updated": "2026-11-29T13:33:54.007Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -193,16 +193,28 @@
           "rank": 2,
           "team": "Sundbybergs IK",
           "ours": false,
-          "gp": 5,
-          "w": 3,
+          "gp": 6,
+          "w": 4,
           "otw": 0,
           "otl": 0,
           "l": 2,
-          "diff": 19,
-          "pts": 9
+          "diff": 23,
+          "pts": 12
         },
         {
           "rank": 3,
+          "team": "Väsby IK HK",
+          "ours": false,
+          "gp": 6,
+          "w": 3,
+          "otw": 0,
+          "otl": 1,
+          "l": 2,
+          "diff": 18,
+          "pts": 10
+        },
+        {
+          "rank": 4,
           "team": "Järna SK",
           "ours": false,
           "gp": 5,
@@ -214,7 +226,7 @@
           "pts": 9
         },
         {
-          "rank": 4,
+          "rank": 5,
           "team": "Hässelby Kälvesta HC",
           "ours": false,
           "gp": 4,
@@ -226,28 +238,16 @@
           "pts": 9
         },
         {
-          "rank": 5,
+          "rank": 6,
           "team": "SHK Hockey Club",
           "ours": false,
-          "gp": 6,
+          "gp": 7,
           "w": 2,
           "otw": 1,
           "otl": 0,
-          "l": 2,
-          "diff": -4,
+          "l": 3,
+          "diff": -8,
           "pts": 9
-        },
-        {
-          "rank": 6,
-          "team": "Väsby IK HK",
-          "ours": false,
-          "gp": 5,
-          "w": 2,
-          "otw": 0,
-          "otl": 1,
-          "l": 2,
-          "diff": 8,
-          "pts": 7
         },
         {
           "rank": 7,
@@ -265,12 +265,12 @@
           "rank": 8,
           "team": "IFK Mariehamn",
           "ours": false,
-          "gp": 6,
+          "gp": 7,
           "w": 1,
           "otw": 0,
           "otl": 1,
-          "l": 4,
-          "diff": -32,
+          "l": 5,
+          "diff": -42,
           "pts": 4
         },
         {
