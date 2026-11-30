@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T13:33:54.007Z",
+  "updated": "2026-11-30T15:45:12.970Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -104,12 +104,12 @@
           "rank": 9,
           "team": "Mora IK",
           "ours": false,
-          "gp": 23,
+          "gp": 24,
           "w": 10,
           "otw": 0,
           "otl": 3,
-          "l": 10,
-          "diff": 8,
+          "l": 11,
+          "diff": 6,
           "pts": 33
         },
         {
@@ -152,13 +152,13 @@
           "rank": 13,
           "team": "Vimmerby Hockey",
           "ours": false,
-          "gp": 23,
-          "w": 3,
+          "gp": 24,
+          "w": 4,
           "otw": 3,
           "otl": 5,
           "l": 12,
-          "diff": -23,
-          "pts": 20
+          "diff": -21,
+          "pts": 23
         },
         {
           "rank": 14,
@@ -191,6 +191,18 @@
         },
         {
           "rank": 2,
+          "team": "Järna SK",
+          "ours": false,
+          "gp": 6,
+          "w": 4,
+          "otw": 0,
+          "otl": 0,
+          "l": 2,
+          "diff": 27,
+          "pts": 12
+        },
+        {
+          "rank": 3,
           "team": "Sundbybergs IK",
           "ours": false,
           "gp": 6,
@@ -202,7 +214,7 @@
           "pts": 12
         },
         {
-          "rank": 3,
+          "rank": 4,
           "team": "Väsby IK HK",
           "ours": false,
           "gp": 6,
@@ -212,18 +224,6 @@
           "l": 2,
           "diff": 18,
           "pts": 10
-        },
-        {
-          "rank": 4,
-          "team": "Järna SK",
-          "ours": false,
-          "gp": 5,
-          "w": 3,
-          "otw": 0,
-          "otl": 0,
-          "l": 2,
-          "diff": 18,
-          "pts": 9
         },
         {
           "rank": 5,
@@ -277,12 +277,12 @@
           "rank": 9,
           "team": "Tullinge TP HC",
           "ours": false,
-          "gp": 5,
+          "gp": 6,
           "w": 1,
           "otw": 0,
           "otl": 0,
-          "l": 4,
-          "diff": -27,
+          "l": 5,
+          "diff": -36,
           "pts": 3
         }
       ]
