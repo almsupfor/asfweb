@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T01:29:03.601Z",
+  "updated": "2026-12-03T02:26:58.630Z",
   "schedule": [
     {
       "date": "2026-08-13",
@@ -603,6 +603,14 @@
     }
   ],
   "results": [
+    {
+      "id": "2523263",
+      "date": "2026-12-02",
+      "home": "Almtuna IS",
+      "away": "Leksands IF",
+      "homeScore": 6,
+      "awayScore": 3
+    },
     {
       "id": "2523257",
       "date": "2026-11-27",
