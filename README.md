@@ -1,27 +1,128 @@
 # Almtuna Supporterförening – almtunasupporter.se
 
-Statisk webbplats byggd med [Astro](https://astro.build), hostad på GitHub Pages.
+Webbplats för Almtuna Supporterförening, som är fristående från Almtuna IS. Byggd med [Astro](https://astro.build) 5 som statisk sajt, publicerad med GitHub Pages bakom Cloudflare. Bortaresor, möten och medlemsregister ligger i [Supabase](https://supabase.com).
 
-## Utveckling
+## Läs det här först
+
+- **En push till `main` går live direkt**, även ändringar i adminsidan. Är du osäker, arbeta i en egen gren och öppna en pull request.
+- **Kör `git pull` innan du börjar.** GitHub Actions sparar själv nya artiklar, resultat, trupper och tabeller som commits på `main`.
+- **Förrådet är publikt.** Lägg aldrig in lösenord, hemliga nycklar eller personuppgifter, varken i filer, commit-meddelanden eller ärenden.
+
+## Kom igång
+
+Du behöver Node 22.
 
 ```
 npm install
 npm run dev      # http://localhost:4321
-npm run build    # bygger till dist/
+npm run build    # bygger till dist/, ska gå igenom före commit
 ```
 
-## Lägga till innehåll
+Stilar i en sidas eget `<style>`-block kan tappas bort i `npm run dev`. Lägg stilar i `src/styles/global.css`.
 
-- **"I media" sköter sig själv:** `scripts/fetch-media.mjs` läser mediernas RSS-flöden efter artiklar som nämner Almtuna och sparar rubrik, källa, datum och länk i `src/data/media.json`. GitHub Actions kör det var tredje timme (se `.github/workflows/deploy.yml`), sparar nya artiklar i förrådet och bygger om sidan. Kör `npm run media` för att hämta för hand. Fler källor läggs till i listan `FEEDS` i skriptet.
-- **Matcher:** Spelschema och resultat kommer främst från klubbens officiella lista, inklistrad som text i `src/data/schedule-official.txt` (kopiera sidan almtuna.com/game-schedule och klistra in). Den vinner över kalenderfilen `src/data/schedule.ics`, som fyller i det som saknas (träningsmatcher). Ingen av dem synkas mot källan: klistra in en ny version och kör `npm run matches`, eller hämta en ny ICS med `npm run schedule`. Resultat hämtas även från TheSportsDB (gratisnyckeln `123`) och sparas i historiken. Allt hamnar i `src/data/matches.json`, och resultat från TheSportsDB uppdateras i det schemalagda jobbet. Tid som saknas eller är 0:00 visas som "19:00 (preliminärt)" på vardagar (kvällsmatcher börjar nästan alltid då) och annars som "tid ej fastställd".
-- **Bortaresa:** lägg till i listan `resor` i `src/pages/bortaresor.astro`.
-- **Ny sida:** skapa en fil i `src/pages/` och lägg till den i `nav` i `src/data/site.ts`.
+## Åtkomst
+
+Var och en har sin egen inloggning. Dela inte lösenord.
+
+| Vad du ska göra | Vad du behöver |
+|---|---|
+| Ändra kod och innehåll | Inbjudan som collaborator till förrådet på GitHub. Slå på tvåfaktorsinloggning. |
+| Lägga in resor, möten och medlemmar på `/admin` | Din e-postadress både som användare i Supabase Auth och i tabellen `public.admins`. Du loggar in med en länk som skickas med e-post. |
+| Ändra databasen | Inbjudan till Supabase-projektet. |
+| Ändra DNS | Tillgång till Cloudflare. |
+
+Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkomst till dem som behöver den för föreningens arbete.
+
+## Ändra innehåll
+
+### På `/admin` (ingen kod behövs)
+
+- **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
+- **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
+- **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), export till CSV och kopiering av adresser till medlemsbrev.
+
+Den gula remsan överst på sidorna visar av sig själv publicerade möten (från 14 dagar före) och nästa bortaresa (från 7 dagar före).
+
+### I koden
+
+| Ändring | Fil |
+|---|---|
+| Kontaktuppgifter, Facebook-grupp, meny | `src/data/site.ts` |
+| Annat meddelande i den gula remsan | `src/data/meddelanden.ts` |
+| Sånger | `src/pages/sanger.astro` |
+| Ny sida | skapa en fil i `src/pages/` och lägg till den i `nav` i `src/data/site.ts` |
+| Körtider till bortahallar (för föreslagen avgångstid) | `src/data/arenor.ts` |
+| Färger och gemensamma stilar | `src/styles/global.css` (se även `DESIGN.md`) |
+
+## Automatisk data
+
+GitHub Actions (`.github/workflows/deploy.yml`) hämtar data, sparar ändringar i förrådet och bygger om sajten.
+
+| Data | Kommando | När | Källa |
+|---|---|---|---|
+| Artiklar och poddavsnitt (I media) | `npm run media` | var tredje timme | mediernas RSS-flöden och några nyhetssidor |
+| Matcher och resultat | `npm run matches` | var tredje timme | inklistrat schema, kalenderfil och TheSportsDB |
+| Trupper och målvakter | `npm run squads` | en gång per dygn | statistik-API:t på almtuna.com |
+| Serietabeller | `npm run tables` | en gång per dygn | statistik-API:t på almtuna.com |
+
+Vid en vanlig push körs `media` och `matches` inför bygget, men inget sparas i förrådet. Trupper och tabeller hämtas även när flödet startas för hand på GitHub.
+
+- **Bara länkar till medierna:** rubrik, källa, datum och länk sparas, aldrig artikeltext. Nya RSS-källor läggs till i listan `FEEDS` i `scripts/fetch-media.mjs`.
+- **Spelschemat synkas inte av sig självt.** Huvudkällan är klubbens lista, inklistrad som text i `src/data/schedule-official.txt` (från almtuna.com/game-schedule). Kalenderfilen `src/data/schedule.ics` fyller i det som saknas, främst träningsmatcher, och laddas ner på nytt med `npm run schedule`. Kör `npm run matches` efteråt.
+- **Matchtid som saknas** visas som ”19:00 (preliminärt)” på vardagar och annars som ”tid ej fastställd”.
+- **Belasta klubbens API så lite som möjligt.** Lägg inte till fler anrop utan att stämma av först.
+- **Ny säsong:** säsongsår och serie-id:n står överst i skripten.
+
+Mer detaljer finns i `.claude/skills/asf-data/SKILL.md`.
+
+## Databasen (Supabase)
+
+Projekt-URL och den publika nyckeln (`sb_publishable_…`) står i `src/data/supabase.ts`. Den nyckeln är gjord för att synas i webbläsaren, och behörighetsreglerna i databasen (RLS) avgör vad den får göra. **Service role-nyckeln, databaslösenordet och andra hemligheter får aldrig in i förrådet.**
+
+- Slå på RLS för varje ny tabell.
+- Anmälningar raderas automatiskt två år efter resans datum. Ändras tiden måste även texten på `/integritet` ändras.
+
+### Migrationer
+
+SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. En push kör dem inte. Filnamnen saknar nummer, så ordningen är:
+
+1. `add_booking_paid_flag.sql`
+2. `add_trip_external_url.sql`
+3. `delete_old_bookings.sql`
+4. `add_meetings.sql`
+5. `add_members.sql`
+6. `add_member_email_confirmation.sql` (inte körd ännu, se nedan)
+7. `make_member_email_optional.sql`
+8. `members_email_unique_again.sql`
+
+Grundschemat (tabellerna för resor, anmälningar och administratörer med tillhörande funktioner) skapades innan filerna började sparas och finns bara i Supabase. Filerna räcker alltså inte för att bygga upp databasen från början.
+
+### E-postbekräftelse för medlemmar (inte aktiverad)
+
+Koden finns för att skicka ett mejl där medlemmen bekräftar sin adress (`/medlem/bekrafta` och edge-funktionen `supabase/functions/send-member-confirmation`), men den fungerar inte än. Det som återstår:
+
+1. Köra `add_member_email_confirmation.sql`.
+2. Skaffa ett konto hos [Resend](https://resend.com) och verifiera domänen.
+3. Lägga in `RESEND_API_KEY` som hemlighet i Supabase (valfritt även `MAIL_FROM`, `REPLY_TO` och `SITE_URL`).
+4. Driftsätta edge-funktionen.
+
+Knapparna för bekräftelse syns redan i admin.
 
 ## Publicering (GitHub Pages + Cloudflare)
 
-1. Pusha till `main`. Workflowen i `.github/workflows/deploy.yml` bygger och publicerar.
-2. GitHub: *Settings → Pages → Source: GitHub Actions*. Custom domain: `almtunasupporter.se` (filen `public/CNAME` sätter den också).
-3. Cloudflare DNS:
+Push till `main` bygger och publicerar. Inställningarna, om de behöver sättas upp igen:
+
+1. GitHub: *Settings → Pages → Source: GitHub Actions*. Custom domain: `almtunasupporter.se` (filen `public/CNAME` sätter den också).
+2. Cloudflare DNS:
    - Fyra `A`-records för `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `CNAME` för `www` → `<github-användarnamn>.github.io`
+   - `CNAME` för `www` → `almsupfor.github.io`
    - Låt dem vara *DNS only* tills GitHub utfärdat certifikat, aktivera därefter *Enforce HTTPS* i GitHub. Proxy går att slå på efteråt med SSL-läget *Full*.
+
+## Riktlinjer
+
+- **Inget påhittat.** Saknade fakta lämnas öppna eller märks som preliminära.
+- Sajten säger **Herrlaget, U20 och U18**.
+- Sidan ska inte se ut som klubbens officiella, och den ska klara sig med så lite manuellt underhåll som möjligt.
+- Sajtens texter skrivs på svenska, commit-meddelanden och kodkommentarer på engelska.
+
+Mer om produkt och design finns i `PRODUCT.md` och `DESIGN.md`. Projektkunskap för Claude Code finns i `.claude/skills/`.

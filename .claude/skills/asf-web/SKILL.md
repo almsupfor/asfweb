@@ -113,4 +113,5 @@ npm run schedule   # ladda ner ny ICS (för hand)
 - Python på Windows saknar tidszoner (`zoneinfo` kräver `tzdata`); räkna tid i Node (`Intl`).
 - Konsolen visar svenska tecken som `�`; datafilerna är giltig UTF-8.
 - Kör `~/.claude/skills/impeccable/scripts/impeccable detect --json src` efter UI-ändringar (ska ge `[]`). `/impeccable critique|audit|polish` är bra avstämningar; kritik lagras i `.impeccable/critique/`.
+- **README ska vara uppdaterad:** kontrollera med skillen `asf-readme` före varje commit.
 - **Commit-meddelanden och kodkommentarer på engelska**, med attributionsraderna. Sajtens texter och svar till användaren på svenska. Pusha bara när användaren ber om det.
