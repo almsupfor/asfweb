@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T02:26:58.630Z",
+  "updated": "2026-12-05T07:53:38.152Z",
   "schedule": [
     {
       "date": "2026-08-13",
@@ -603,6 +603,14 @@
     }
   ],
   "results": [
+    {
+      "id": "2523271",
+      "date": "2026-12-04",
+      "home": "Almtuna IS",
+      "away": "IK Oskarshamn",
+      "homeScore": 1,
+      "awayScore": 5
+    },
     {
       "id": "2523263",
       "date": "2026-12-02",
