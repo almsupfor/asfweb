@@ -151,7 +151,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
         <div class="field">
           <label for="mb-mail">Medlemsbrev</label>
           <select id="mb-mail">
-            <option value="">Inte tillfrågad (väljer själv i bekräftelsen)</option>
+            <option value="" id="mb-mail-unanswered">Inte tillfrågad (väljer själv i bekräftelsen)</option>
             <option value="yes">Ja, personen har sagt ja</option>
             <option value="no">Nej, personen har sagt nej</option>
           </select>
@@ -172,7 +172,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
   import { supabase } from '../lib/supabase';
   import { el, externalLink, fmtTripDate, kr, type Trip } from '../lib/trips';
   import { fmtMeetingDay, fmtMeetingTime, type Meeting } from '../lib/meetings';
-  import { isActive, mailChoice, mailStatus, MAIL_STATUS_LABELS, seasonLabel, seasonStart, type MailStatus, type Member } from '../lib/members';
+  import { isActive, mailChoice, mailStatus, MAIL_STATUS_LABELS, seasonLabel, seasonStart, unansweredLabel, type MailStatus, type Member } from '../lib/members';
   import type { Session } from '@supabase/supabase-js';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -772,6 +772,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       seasonSelect.append(el('option', { value: String(m.paid_season) }, seasonLabel(m.paid_season)));
     }
     seasonSelect.value = m.paid_season == null ? '' : String(m.paid_season);
+    $('mb-mail-unanswered').textContent = `${unansweredLabel(m)} (väljer själv i bekräftelsen)`;
     $<HTMLSelectElement>('mb-mail').value = m.wants_mail ? 'yes' : m.declined_mail ? 'no' : '';
     $<HTMLTextAreaElement>('mb-note').value = m.note ?? '';
     $('member-cancel').hidden = false;
@@ -782,6 +783,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     editingMemberId = null;
     memberForm.reset();
     fillSeasons();
+    $('mb-mail-unanswered').textContent = 'Inte tillfrågad (väljer själv i bekräftelsen)';
     $('member-form-title').textContent = 'Ny medlem';
     $('member-cancel').hidden = true;
     memberError.hidden = true;

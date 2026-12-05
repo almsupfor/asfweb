@@ -98,15 +98,13 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 
 Grundschemat (tabellerna för resor, anmälningar och administratörer med tillhörande funktioner) skapades innan filerna började sparas och finns bara i Supabase. Filerna räcker alltså inte för att bygga upp databasen från början.
 
-### E-postbekräftelse för medlemmar (inte aktiverad)
+### E-postbekräftelse för medlemmar
 
-Koden finns för att skicka ett mejl där medlemmen bekräftar sin adress (`/medlem/bekrafta` och edge-funktionen `supabase/functions/send-member-confirmation`), och databasen är förberedd. Utskicken fungerar inte än. Det som återstår:
+Från fliken Medlemmar i `/admin` kan man skicka ett mejl där medlemmen bekräftar sin adress och väljer om hen vill ha medlemsbrev. Mejlet går via [Resend](https://resend.com) genom edge-funktionen `supabase/functions/send-member-confirmation`, och länken leder till `/medlem/bekrafta`.
 
-1. Skaffa ett konto hos [Resend](https://resend.com) och verifiera domänen.
-2. Lägga in `RESEND_API_KEY` som hemlighet i Supabase (valfritt även `MAIL_FROM`, `REPLY_TO` och `SITE_URL`).
-3. Driftsätta edge-funktionen.
-
-Knapparna för bekräftelse syns redan i admin.
+- Domänen måste vara verifierad i Resend.
+- `RESEND_API_KEY` ligger som hemlighet för edge-funktioner i Supabase (valfritt även `MAIL_FROM`, `REPLY_TO` och `SITE_URL`).
+- Edge-funktionen driftsätts separat. En push till `main` uppdaterar den inte.
 
 ## Publicering (GitHub Pages + Cloudflare)
 

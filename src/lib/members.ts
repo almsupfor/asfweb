@@ -37,7 +37,10 @@ export const mailStatus = (m: Pick<Member, 'email' | 'email_confirmed_at' | 'con
   return m.confirmation_sent_at ? 'waiting' : 'unsent';
 };
 
-export const mailChoice = (m: Pick<Member, 'wants_mail' | 'declined_mail'>) =>
-  m.wants_mail ? 'Ja' : m.declined_mail ? 'Nej' : 'Inte tillfrågad';
+/** Neither yes nor no: "not asked" until a confirmation has been mailed, "no answer" after that. */
+export const unansweredLabel = (m: Pick<Member, 'confirmation_sent_at'>) => (m.confirmation_sent_at ? 'Inget svar' : 'Inte tillfrågad');
+
+export const mailChoice = (m: Pick<Member, 'wants_mail' | 'declined_mail' | 'confirmation_sent_at'>) =>
+  m.wants_mail ? 'Ja' : m.declined_mail ? 'Nej' : unansweredLabel(m);
 
 export const isActive = (m: Pick<Member, 'paid_season'>, now: Date = new Date()) => m.paid_season === seasonStart(now);
