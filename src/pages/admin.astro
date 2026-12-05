@@ -136,9 +136,10 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       <p class="admin-actions">
         <button type="button" class="button-secondary" id="members-csv">Exportera alla (CSV)</button>
         <button type="button" class="button-secondary" id="members-mail">Kopiera e-post till medlemsbrev</button>
-        <button type="button" class="button-secondary" id="members-confirm-all">Skicka bekräftelse till alla obekräftade</button>
+        <button type="button" class="button-secondary" id="members-confirm-all">Skicka bekräftelse till alla som inte fått den</button>
       </p>
-      <p class="meta prose">Bekräftelsen är ett mejl där medlemmen kontrollerar sin adress och väljer om hen vill ha medlemsbrev. Den skickas inte till den som är markerad med "inga medlemsbrev".</p>
+      <p class="meta prose">Bekräftelsen är ett mejl där medlemmen kontrollerar sin adress och väljer om hen vill ha medlemsbrev. Den skickas inte till den som har sagt nej till medlemsbrev.</p>
+      <div class="filters" id="members-filter" role="group" aria-label="Visa medlemmar efter e-poststatus"></div>
       <div id="members-admin"></div>
 
       <h2 class="section-gap" id="member-form-title">Ny medlem</h2>
@@ -147,7 +148,14 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
         <div class="field"><label for="mb-last">Efternamn</label><input id="mb-last" type="text" maxlength="80" autocomplete="off" required /></div>
         <div class="field"><label for="mb-email">E-post (behövs för medlemsbrev, annars kan den vara tom)</label><input id="mb-email" type="email" maxlength="200" autocomplete="off" /></div>
         <div class="field"><label for="mb-season">Betald säsong</label><select id="mb-season"></select></div>
-        <label class="check" for="mb-mail"><input id="mb-mail" type="checkbox" /><span>Vill ha medlemsbrev (personen har sagt ja)</span></label>
+        <div class="field">
+          <label for="mb-mail">Medlemsbrev</label>
+          <select id="mb-mail">
+            <option value="">Inte tillfrågad (väljer själv i bekräftelsen)</option>
+            <option value="yes">Ja, personen har sagt ja</option>
+            <option value="no">Nej, personen har sagt nej</option>
+          </select>
+        </div>
         <div class="field"><label for="mb-note">Anteckning (valfritt, till exempel att avgiften betalats kontant)</label><textarea id="mb-note" rows="2" maxlength="500"></textarea></div>
         <p class="form-error" id="member-error" role="alert" hidden></p>
         <p>
@@ -164,7 +172,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
   import { supabase } from '../lib/supabase';
   import { el, externalLink, fmtTripDate, kr, type Trip } from '../lib/trips';
   import { fmtMeetingDay, fmtMeetingTime, type Meeting } from '../lib/meetings';
-  import { isActive, seasonLabel, seasonStart, type Member } from '../lib/members';
+  import { isActive, mailChoice, mailStatus, MAIL_STATUS_LABELS, seasonLabel, seasonStart, type MailStatus, type Member } from '../lib/members';
   import type { Session } from '@supabase/supabase-js';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -632,6 +640,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
   const thisSeason = seasonStart();
   let editingMemberId: string | null = null;
   let members: Member[] = [];
+  let memberFilter: MailStatus | 'all' = 'all';
 
   const seasonSelect = $<HTMLSelectElement>('mb-season');
   function fillSeasons() {
@@ -655,13 +664,29 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     members = (data ?? []) as Member[];
     const active = members.filter((m) => isActive(m));
     const mailable = active.filter((m) => m.wants_mail);
-    const unconfirmed = members.filter((m) => m.email && !m.email_confirmed_at).length;
-    $('members-summary').textContent = `${active.length} medlemmar för säsongen ${seasonLabel(thisSeason)}, varav ${mailable.length} vill ha medlemsbrev. ${members.length - active.length} har ingen betald avgift för säsongen. ${unconfirmed} har inte bekräftat sin e-post.`;
+    $('members-summary').textContent = `${active.length} medlemmar för säsongen ${seasonLabel(thisSeason)}, varav ${mailable.length} vill ha medlemsbrev. ${members.length - active.length} har ingen betald avgift för säsongen.`;
+    renderMembers();
+  }
+
+  function renderMembers() {
+    const filters: (MailStatus | 'all')[] = ['all', 'unsent', 'waiting', 'confirmed', 'noemail', 'declined'];
+    $('members-filter').replaceChildren(...filters.map((f) => {
+      const count = f === 'all' ? members.length : members.filter((m) => mailStatus(m) === f).length;
+      const button = el('button', { type: 'button', class: 'filter', 'data-filter': f, 'aria-pressed': String(f === memberFilter) }, `${f === 'all' ? 'Alla' : MAIL_STATUS_LABELS[f]} (${count})`);
+      button.addEventListener('click', () => {
+        memberFilter = f;
+        renderMembers();
+        // The buttons are rebuilt, so put focus back on the chosen one.
+        $('members-filter').querySelector<HTMLButtonElement>(`[data-filter="${f}"]`)?.focus();
+      });
+      return button;
+    }));
     if (members.length === 0) {
       membersBox.replaceChildren(el('p', { class: 'notice prose' }, 'Inga medlemmar är inlagda än. Lägg till en nedan.'));
       return;
     }
-    membersBox.replaceChildren(...members.map(memberCard));
+    const shown = members.filter((m) => memberFilter === 'all' || mailStatus(m) === memberFilter);
+    membersBox.replaceChildren(...(shown.length ? shown.map(memberCard) : [el('p', { class: 'notice prose' }, 'Ingen medlem har den statusen.')]));
   }
 
   function memberCard(m: Member) {
@@ -698,29 +723,26 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       more.textContent = del.hidden ? 'Mer' : 'Färre';
     });
     // Mailing a confirmation makes no sense for someone who is confirmed or who has said no to letters.
-    if (m.email && !m.email_confirmed_at && m.wants_mail) {
-      const send = el('button', { type: 'button', class: 'button-secondary' }, m.confirmation_sent_at ? 'Skicka bekräftelse igen' : 'Skicka bekräftelse');
+    const status = mailStatus(m);
+    if (status === 'unsent' || status === 'waiting') {
+      const send = el('button', { type: 'button', class: 'button-secondary' }, status === 'waiting' ? 'Skicka bekräftelse igen' : 'Skicka bekräftelse');
       send.addEventListener('click', () => sendConfirmations([m]));
       actions.unshift(send);
     }
     actions.push(edit, more, del);
-    const confirmText = !m.email
-      ? 'Ingen e-post'
-      : m.email_confirmed_at
-      ?`E-post bekräftad ${new Date(m.email_confirmed_at).toLocaleDateString('sv-SE')}`
-      : m.confirmation_sent_at
-        ? `Bekräftelse skickad ${new Date(m.confirmation_sent_at).toLocaleDateString('sv-SE')}, ej bekräftad`
-        : 'E-post ej bekräftad';
+    const date = status === 'confirmed' ? m.email_confirmed_at : status === 'waiting' ? m.confirmation_sent_at : null;
+    const statusText = `${MAIL_STATUS_LABELS[status]}${date ? ` ${new Date(date).toLocaleDateString('sv-SE')}` : ''}`;
     return el('div', { class: 'admin-trip' },
       el('h3', {}, `${m.first_name} ${m.last_name}`),
-      el('p', { class: 'meta' }, `${m.email ? `${m.email} · ` : ''}${confirmText} · ${paidText}${active ? '' : ' (ingen giltig avgift just nu)'} · ${m.wants_mail ? 'Vill ha medlemsbrev' : 'Inga medlemsbrev'}${m.note ? ` · ${m.note}` : ''}`),
+      el('p', {}, el('span', { class: `status status-${status}` }, statusText)),
+      el('p', { class: 'meta' }, `${m.email ? `${m.email} · ` : ''}${paidText}${active ? '' : ' (ingen giltig avgift just nu)'} · Medlemsbrev: ${mailChoice(m).toLowerCase()}${m.note ? ` · ${m.note}` : ''}`),
       el('p', { class: 'admin-actions' }, ...actions),
     );
   }
 
   // Asks the send-member-confirmation function (admin-only, checked there too) to mail the given members.
   async function sendConfirmations(list: Member[]) {
-    if (list.length === 0) return alert('Det finns ingen att skicka till. Alla är bekräftade eller har sagt nej till medlemsbrev.');
+    if (list.length === 0) return alert('Det finns ingen att skicka till. Alla med e-post har redan fått mejlet eller sagt nej. Den som inte svarat kan få det igen via knappen på medlemmen.');
     const who = list.length === 1 ? `${list[0].first_name} ${list[0].last_name} (${list[0].email})` : `${list.length} medlemmar`;
     if (!confirm(`Skicka bekräftelsemejl till ${who}?`)) return;
     const { data, error } = await supabase.functions.invoke('send-member-confirmation', { body: { ids: list.map((m) => m.id) } });
@@ -735,9 +757,8 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
   }
 
   $('members-confirm-all').addEventListener('click', () => {
-    const list = members.filter((m) => m.email && !m.email_confirmed_at && m.wants_mail);
-    if (list.length > 50) return alert('Det är fler än 50. Skicka i omgångar, en medlem i taget.');
-    sendConfirmations(list);
+    // The function takes at most 50 per call. The rest keep the status "unsent", so pressing again continues.
+    sendConfirmations(members.filter((m) => mailStatus(m) === 'unsent').slice(0, 50));
   });
 
   function startEditMember(m: Member) {
@@ -751,7 +772,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       seasonSelect.append(el('option', { value: String(m.paid_season) }, seasonLabel(m.paid_season)));
     }
     seasonSelect.value = m.paid_season == null ? '' : String(m.paid_season);
-    mb('mb-mail').checked = m.wants_mail;
+    $<HTMLSelectElement>('mb-mail').value = m.wants_mail ? 'yes' : m.declined_mail ? 'no' : '';
     $<HTMLTextAreaElement>('mb-note').value = m.note ?? '';
     $('member-cancel').hidden = false;
     memberForm.scrollIntoView({ block: 'start' });
@@ -761,7 +782,6 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     editingMemberId = null;
     memberForm.reset();
     fillSeasons();
-    mb('mb-mail').checked = false; // off by default: only tick it when the person has actually said yes
     $('member-form-title').textContent = 'Ny medlem';
     $('member-cancel').hidden = true;
     memberError.hidden = true;
@@ -780,12 +800,13 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       last_name: mb('mb-last').value.trim(),
       email: mb('mb-email').value.trim() || null,
       paid_season: seasonSelect.value === '' ? null : Number(seasonSelect.value),
-      wants_mail: mb('mb-mail').checked,
+      wants_mail: mb('mb-mail').value === 'yes',
+      declined_mail: mb('mb-mail').value === 'no',
       note: $<HTMLTextAreaElement>('mb-note').value.trim() || null,
     };
     if (!row.first_name || !row.last_name) return fail('Fyll i förnamn och efternamn.');
     if (row.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return fail('Skriv en giltig e-postadress, eller lämna fältet tomt.');
-    if (row.wants_mail && !row.email) return fail('För medlemsbrev behövs en e-postadress. Fyll i den eller ta bort bocken.');
+    if (row.wants_mail && !row.email) return fail('För medlemsbrev behövs en e-postadress. Fyll i den eller ändra valet för medlemsbrev.');
     // Two members may not share an address; leave it empty for the one who has none of their own.
     const sharing = row.email ? members.find((x) => x.id !== editingMemberId && x.email?.toLowerCase() === row.email!.toLowerCase()) : undefined;
     if (sharing) return fail(`${sharing.first_name} ${sharing.last_name} har redan den e-postadressen. Låt fältet vara tomt för den som inte har en egen.`);
@@ -799,9 +820,9 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
 
   $('members-csv').addEventListener('click', () => {
     const q = (s: string | number | null) => `"${String(s ?? '').replace(/"/g, '""')}"`;
-    const lines = [['Förnamn', 'Efternamn', 'E-post', 'Betald säsong', 'Giltig nu', 'Medlemsbrev', 'Anteckning'].map(q).join(';')];
+    const lines = [['Förnamn', 'Efternamn', 'E-post', 'Betald säsong', 'Giltig nu', 'Medlemsbrev', 'E-poststatus', 'Anteckning'].map(q).join(';')];
     for (const m of members) {
-      lines.push([m.first_name, m.last_name, m.email ?? '', m.paid_season == null ? '' : seasonLabel(m.paid_season), isActive(m) ? 'Ja' : 'Nej', m.wants_mail ? 'Ja' : 'Nej', m.note].map(q).join(';'));
+      lines.push([m.first_name, m.last_name, m.email ?? '', m.paid_season == null ? '' : seasonLabel(m.paid_season), isActive(m) ? 'Ja' : 'Nej', mailChoice(m), MAIL_STATUS_LABELS[mailStatus(m)], m.note].map(q).join(';'));
     }
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = el('a', { href: URL.createObjectURL(blob), download: `medlemmar-${new Date().toISOString().slice(0, 10)}.csv` });

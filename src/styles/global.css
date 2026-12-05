@@ -197,4 +197,12 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 /* Classes that set display (such as .button-secondary) would otherwise override the hidden attribute. */
 .admin-actions [hidden], .signup [hidden] { display: none; }
 .admin-bookings { margin-top: 1rem; }
+/* Member register: filter buttons and the e-mail status label. The label text carries the meaning, the border only supports it. */
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.filter { padding: .4rem .8rem; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: .4rem; cursor: pointer; }
+.filter:hover { background: var(--bg-soft); }
+.filter[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+.status { display: inline-block; padding: .15rem .6rem; font-size: .9rem; font-weight: 600; background: var(--bg); border: 1px solid var(--muted); border-radius: .4rem; }
+.status-unsent, .status-waiting { border-color: var(--red); color: var(--red); }
+.status-waiting { border-style: dashed; }
 .admin-table td, .admin-table th { text-align: left; }

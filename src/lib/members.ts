@@ -6,6 +6,7 @@ export interface Member {
   email: string | null;
   paid_season: number | null;
   wants_mail: boolean;
+  declined_mail: boolean;
   note: string | null;
   email_confirmed_at: string | null;
   confirmation_sent_at: string | null;
@@ -17,5 +18,26 @@ export const seasonStart = (d: Date = new Date()) => (d.getMonth() >= 6 ? d.getF
 
 /** 2026 -> "2026/27" */
 export const seasonLabel = (start: number) => `${start}/${String((start + 1) % 100).padStart(2, '0')}`;
+
+/** Where a member stands with the e-mail confirmation. Someone who said no on paper is never mailed. */
+export type MailStatus = 'unsent' | 'waiting' | 'confirmed' | 'declined' | 'noemail';
+
+export const MAIL_STATUS_LABELS: Record<MailStatus, string> = {
+  unsent: 'Inte skickad',
+  waiting: 'Väntar på svar',
+  confirmed: 'Bekräftad',
+  declined: 'Sagt nej, inget mejl',
+  noemail: 'Ingen e-post',
+};
+
+export const mailStatus = (m: Pick<Member, 'email' | 'email_confirmed_at' | 'confirmation_sent_at' | 'declined_mail'>): MailStatus => {
+  if (!m.email) return 'noemail';
+  if (m.email_confirmed_at) return 'confirmed';
+  if (m.declined_mail) return 'declined';
+  return m.confirmation_sent_at ? 'waiting' : 'unsent';
+};
+
+export const mailChoice = (m: Pick<Member, 'wants_mail' | 'declined_mail'>) =>
+  m.wants_mail ? 'Ja' : m.declined_mail ? 'Nej' : 'Inte tillfrågad';
 
 export const isActive = (m: Pick<Member, 'paid_season'>, now: Date = new Date()) => m.paid_season === seasonStart(now);
