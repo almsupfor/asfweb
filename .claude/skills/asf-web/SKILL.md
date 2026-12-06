@@ -14,7 +14,7 @@ Datapipelines (artiklar, schema, resultat, tabeller, trupper) beskrivs i skillen
 - **Sidan ska inte kräva manuellt underhåll.** Sånt som kan hållas aktuellt automatiskt ska göras så, så att folk har skäl att komma tillbaka.
 - **Inget påhittat.** Saknade fakta lämnas öppna eller märks som obekräftade/preliminära. Hitta inte på avgifter, Swish-nummer, bilder, logotyp eller klubbemblem.
 - **Bara länka, kopiera aldrig artikeltext.** Rubrik, källa, datum, länk.
-- **Läs bara det som är öppet.** Använd öppna RSS/iCal, inklistrad text från användaren eller almtuna.com:s öppna statistik-API (se `asf-data`; klubben har inte godkänt det och villkoren är inte kontrollerade, så föreningen bör fråga klubben). Skrapa inga andra privata gränssnitt (till exempel hockeyallsvenskan.se) och lägg inte till fler anrop mot almtuna.com utan att fråga användaren.
+- **Läs bara det som är öppet.** Använd öppna RSS/iCal, inklistrad text från användaren eller almtuna.com:s öppna statistik-API (se `asf-data`; klubben har sagt ja per mejl, enligt användaren 2026-12-06). Skrapa inga andra privata gränssnitt (till exempel hockeyallsvenskan.se) och lägg inte till fler anrop mot almtuna.com utan att fråga användaren.
 - **Sajten säger Herrlaget, U20 och U18** (inte A-laget, J20 eller J18). Interna nycklar kan fortfarande heta `a-lag`, `j20`, `j18`.
 - Svara användaren på svenska, kort och ärligt om vad som inte är verifierat (till exempel ”har inte sett sidan i webbläsare”).
 
@@ -85,7 +85,6 @@ Ny sida: skapa fil i `src/pages/` och lägg till i `nav`.
 ## Öppna punkter / idéer
 
 - Bekräfta/ändra kontaktmejl, Swish-nummer, logotyp, färgprofil. Innehåll saknas: bortaguide per hall (hallnamnen finns i schemat), historia, exakta `lank`-videor till sångerna.
-- Fråga klubben om det är okej att läsa almtuna.com:s statistik-API (tabeller, trupper, målvakter). Mejlutkast finns; avsändaren ska skicka det.
 - Fråga revisorn om föreningen är bokföringsskyldig (näringsverksamhet, tillgångar, stadgar) och vad som då ska sparas utöver anmälningarna.
 - Matchdata: schemat är en nedladdad kopia; ICS-filens ägare (en bekant, malmstrom.xyz) uppdaterar kanske inte mer i år. TheSportsDB:s villkor för publik användning är obekräftade.
 - Inside Almtuna (insidealmtuna.se) har inget nyhetsflöde (utkast till förfrågan skrevs, ej skickat).

@@ -70,7 +70,7 @@ Vid en vanlig push körs `media` och `matches` inför bygget, men inget sparas i
 - **Bara länkar till medierna:** rubrik, källa, datum och länk sparas, aldrig artikeltext. Nya RSS-källor läggs till i listan `FEEDS` i `scripts/fetch-media.mjs`.
 - **Spelschemat synkas inte av sig självt.** Huvudkällan är klubbens lista, inklistrad som text i `src/data/schedule-official.txt` (från almtuna.com/game-schedule). Kalenderfilen `src/data/schedule.ics` fyller i det som saknas, främst träningsmatcher, och laddas ner på nytt med `npm run schedule`. Kör `npm run matches` efteråt.
 - **Matchtid som saknas** visas som ”19:00 (preliminärt)” på vardagar och annars som ”tid ej fastställd”.
-- **Belasta klubbens API så lite som möjligt.** Lägg inte till fler anrop utan att stämma av först.
+- **Klubben har sagt ja** till att statistik-API:t används. **Belasta det så lite som möjligt** och lägg inte till fler anrop utan att stämma av först.
 - **Ny säsong:** säsongsår och serie-id:n står överst i skripten.
 
 Mer detaljer finns i `.claude/skills/asf-data/SKILL.md`.
@@ -86,17 +86,24 @@ Projekt-URL och den publika nyckeln (`sb_publishable_…`) står i `src/data/sup
 
 SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. En push kör dem inte. Filnamnen saknar nummer, så ordningen är:
 
-1. `add_booking_paid_flag.sql`
-2. `add_trip_external_url.sql`
-3. `delete_old_bookings.sql`
-4. `add_meetings.sql`
-5. `add_members.sql`
-6. `add_member_email_confirmation.sql`
-7. `make_member_email_optional.sql`
-8. `members_email_unique_again.sql`
-9. `add_member_declined_mail.sql`
+1. `base_schema.sql`
+2. `add_booking_paid_flag.sql`
+3. `add_trip_external_url.sql`
+4. `delete_old_bookings.sql`
+5. `add_meetings.sql`
+6. `add_members.sql`
+7. `add_member_email_confirmation.sql`
+8. `make_member_email_optional.sql`
+9. `members_email_unique_again.sql`
+10. `add_member_declined_mail.sql`
 
-Grundschemat (tabellerna för resor, anmälningar och administratörer med tillhörande funktioner) skapades innan filerna började sparas och finns bara i Supabase. Filerna räcker alltså inte för att bygga upp databasen från början.
+`base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
+
+Att tänka på i ett nytt projekt:
+
+- Inga uppgifter följer med. Lägg in den första administratören för hand.
+- `add_meetings.sql` lägger även in årsmötet 2026.
+- Inställningar för inloggning, SMTP, hemligheter och edge-funktionen sätts upp separat.
 
 ### E-postbekräftelse för medlemmar
 

@@ -7,7 +7,7 @@ description: Dataflöden och automatik för almtunasupporter.se: artiklar och po
 
 All hämtad data (artiklar, matcher, tabeller, trupper) ligger som **filer i git**. GitHub Actions kör skripten var tredje timme, sparar ändringar som en commit på `main` och bygger om och publicerar sajten. Sidorna är statiska HTML. Det enda som ligger i en databas är bortaresor och anmälningar (Supabase, se skillen `asf-web`).
 
-**almtuna.com:s statistik-API.** Tabeller, trupper och målvakter läses från `https://www.almtuna.com/api/statistics-v2/...`, samma öppna JSON-API som klubbens egen statistiksida använder (ingen inloggning). Klubben har inte godkänt det och villkoren är inte kontrollerade; föreningen bör fråga klubben. Använd det lugnt: bara namn, tröjnummer, nationalitet och statistik sparas, anropen är få (ca 12 per hämtning, en hämtning per dygn) och skripten presenterar sig med en tydlig användaragent. Lägg inte till fler anrop utan att fråga användaren.
+**almtuna.com:s statistik-API.** Tabeller, trupper och målvakter läses från `https://www.almtuna.com/api/statistics-v2/...`, samma öppna JSON-API som klubbens egen statistiksida använder (ingen inloggning). Klubben har sagt ja per mejl (enligt användaren 2026-12-06). Använd det lugnt: bara namn, tröjnummer, nationalitet och statistik sparas, anropen är få (ca 12 per hämtning, en hämtning per dygn) och skripten presenterar sig med en tydlig användaragent. Lägg inte till fler anrop utan att fråga användaren.
 
 ## I media (`src/data/media.json`)
 
