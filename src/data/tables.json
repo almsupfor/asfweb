@@ -1,11 +1,23 @@
 {
-  "updated": "2026-12-05T13:30:04.613Z",
+  "updated": "2026-12-06T13:42:41.620Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
       "rows": [
         {
           "rank": 1,
+          "team": "Södertälje SK",
+          "ours": false,
+          "gp": 27,
+          "w": 16,
+          "otw": 1,
+          "otl": 4,
+          "l": 6,
+          "diff": 23,
+          "pts": 54
+        },
+        {
+          "rank": 2,
           "team": "Kalmar HC",
           "ours": false,
           "gp": 26,
@@ -17,7 +29,7 @@
           "pts": 53
         },
         {
-          "rank": 2,
+          "rank": 3,
           "team": "AIK",
           "ours": false,
           "gp": 25,
@@ -29,28 +41,16 @@
           "pts": 52
         },
         {
-          "rank": 3,
-          "team": "Södertälje SK",
-          "ours": false,
-          "gp": 26,
-          "w": 15,
-          "otw": 1,
-          "otl": 4,
-          "l": 6,
-          "diff": 20,
-          "pts": 51
-        },
-        {
           "rank": 4,
           "team": "Leksands IF",
           "ours": false,
-          "gp": 24,
+          "gp": 25,
           "w": 13,
           "otw": 3,
-          "otl": 2,
+          "otl": 3,
           "l": 6,
-          "diff": 27,
-          "pts": 47
+          "diff": 26,
+          "pts": 48
         },
         {
           "rank": 5,
@@ -104,13 +104,13 @@
           "rank": 9,
           "team": "Mora IK",
           "ours": false,
-          "gp": 25,
+          "gp": 26,
           "w": 10,
-          "otw": 0,
+          "otw": 1,
           "otl": 3,
           "l": 12,
-          "diff": 5,
-          "pts": 33
+          "diff": 6,
+          "pts": 35
         },
         {
           "rank": 10,
@@ -152,12 +152,12 @@
           "rank": 13,
           "team": "Vimmerby Hockey",
           "ours": false,
-          "gp": 25,
+          "gp": 26,
           "w": 5,
           "otw": 3,
           "otl": 5,
-          "l": 12,
-          "diff": -19,
+          "l": 13,
+          "diff": -22,
           "pts": 26
         },
         {
@@ -179,6 +179,18 @@
       "rows": [
         {
           "rank": 1,
+          "team": "Hässelby Kälvesta HC",
+          "ours": false,
+          "gp": 6,
+          "w": 5,
+          "otw": 0,
+          "otl": 0,
+          "l": 1,
+          "diff": 26,
+          "pts": 15
+        },
+        {
+          "rank": 2,
           "team": "Almtuna IS Dam",
           "ours": true,
           "gp": 5,
@@ -190,7 +202,7 @@
           "pts": 15
         },
         {
-          "rank": 2,
+          "rank": 3,
           "team": "Järna SK",
           "ours": false,
           "gp": 6,
@@ -202,7 +214,7 @@
           "pts": 12
         },
         {
-          "rank": 3,
+          "rank": 4,
           "team": "Sundbybergs IK",
           "ours": false,
           "gp": 7,
@@ -211,18 +223,6 @@
           "otl": 0,
           "l": 3,
           "diff": 20,
-          "pts": 12
-        },
-        {
-          "rank": 4,
-          "team": "Hässelby Kälvesta HC",
-          "ours": false,
-          "gp": 5,
-          "w": 4,
-          "otw": 0,
-          "otl": 0,
-          "l": 1,
-          "diff": 11,
           "pts": 12
         },
         {
@@ -265,12 +265,12 @@
           "rank": 8,
           "team": "IFK Mariehamn",
           "ours": false,
-          "gp": 7,
+          "gp": 8,
           "w": 1,
           "otw": 0,
           "otl": 1,
-          "l": 5,
-          "diff": -42,
+          "l": 6,
+          "diff": -57,
           "pts": 4
         },
         {
