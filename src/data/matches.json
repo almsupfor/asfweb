@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T07:53:38.152Z",
+  "updated": "2026-12-07T00:18:29.390Z",
   "schedule": [
     {
       "date": "2026-08-13",
@@ -603,6 +603,15 @@
     }
   ],
   "results": [
+    {
+      "id": "2523279",
+      "date": "2026-12-06",
+      "home": "AIK IF",
+      "away": "Almtuna IS",
+      "homeScore": 3,
+      "awayScore": 2,
+      "ext": "OT"
+    },
     {
       "id": "2523271",
       "date": "2026-12-04",
