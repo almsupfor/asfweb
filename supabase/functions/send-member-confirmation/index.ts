@@ -18,12 +18,14 @@ const json = (body: unknown, status = 200) =>
 
 const body = (firstName: string, link: string) => `Hej ${firstName}!
 
-Du är registrerad som medlem i Almtuna Supporterförening. Vi vill kontrollera att vi har rätt e-postadress till dig, och att du vill få medlemsbrev från föreningen (information om möten, bortaresor och annat som rör medlemskapet).
+Du är registrerad som medlem i Almtuna Supporterförening. Vi vill kontrollera att vi har rätt e-postadress till dig.
 
-Bekräfta här:
+Du väljer också själv om du vill få medlemsbrev från föreningen (information om möten, bortaresor och annat som rör medlemskapet). Du kan bekräfta din adress även om du inte vill ha några brev.
+
+Bekräfta och gör ditt val här:
 ${link}
 
-Stämmer inte uppgifterna, eller vill du inte ha medlemsbrev? Svara på det här mejlet så ordnar vi det. Du kan när som helst be om att få dina uppgifter rättade eller raderade. Läs mer om hur vi hanterar dem: ${SITE_URL}/integritet/
+Stämmer något i dina uppgifter inte? Svara på det här mejlet så rättar vi det. Du kan när som helst be om att få dina uppgifter rättade eller raderade. Läs mer om hur vi hanterar dem: ${SITE_URL}/integritet/
 
 Hälsningar
 Almtuna Supporterförening
