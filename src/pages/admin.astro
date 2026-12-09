@@ -60,6 +60,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
         <button type="button" role="tab" id="tab-trips" class="tab" aria-selected="true" aria-controls="pane-trips">Resor</button>
         <button type="button" role="tab" id="tab-meetings" class="tab" aria-selected="false" aria-controls="pane-meetings" tabindex="-1">Möten</button>
         <button type="button" role="tab" id="tab-members" class="tab" aria-selected="false" aria-controls="pane-members" tabindex="-1">Medlemmar</button>
+        <button type="button" role="tab" id="tab-tests" class="tab" aria-selected="false" aria-controls="pane-tests" tabindex="-1">Test</button>
       </div>
 
       <div role="tabpanel" id="pane-trips" aria-labelledby="tab-trips">
@@ -163,6 +164,26 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
           <button type="button" class="button-secondary" id="member-cancel" hidden>Avbryt ändring</button>
         </p>
       </form>
+
+      <div role="tabpanel" id="pane-tests" aria-labelledby="tab-tests" hidden>
+      <h2>Test</h2>
+      <p class="meta prose">Saker som behöver provas för hand. Bockarna sparas bara i den här webbläsaren, så de följer inte med till en annan enhet.</p>
+      <p class="meta" id="tests-summary" aria-live="polite"></p>
+      <ul class="checklist" id="tests-list">
+          <li><label class="check"><input type="checkbox" data-test="0" /><span><strong>Kalender.</strong> Matcher: tryck på ”Prenumerera på matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="1" /><span><strong>Kalender.</strong> Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="2" /><span><strong>Inloggning.</strong> Kollaboratören loggar in på /admin med inloggningslänken från e-post och ser flikarna Resor, Möten och Medlemmar.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="3" /><span><strong>Bortaresor.</strong> Gör en provanmälan till en kommande resa på sidan Bortaresor. Syns den under resan i admin, med rätt pris för medlem eller övrig?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="4" /><span><strong>Bortaresor.</strong> Ta bort provanmälan i admin. Försvinner den, och blir platsen ledig igen?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="5" /><span><strong>Bortaresor.</strong> Försök anmäla till en resa som redan varit. Vägrar sidan?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="6" /><span><strong>Export.</strong> Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="7" /><span><strong>Medlemmar.</strong> Lägg till en provmedlem, ändra den och ta bort den under ”Mer”. Fungerar alla tre stegen och visas felmeddelande om något går snett?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="8" /><span><strong>Utskick.</strong> Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="9" /><span><strong>Utskick.</strong> Skicka bekräftelserna till övriga medlemmar (9 av 11 är inte skickade). Kontrollera därefter i databasen.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="10" /><span><strong>Integritet.</strong> Styrelsen läser igenom /integritet och godkänner texten.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="11" /><span><strong>Mobil.</strong> Gå igenom sajten på en riktig telefon: meny, Matcher, Bortaresor, Laget och admin. Är något trångt eller svårläst?</span></label></li>
+      </ul>
+      <p><button type="button" class="button-secondary" id="tests-reset">Rensa alla bockar</button></p>
       </div>
     </section>
   </div>
@@ -292,6 +313,27 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       $(t.getAttribute('aria-controls')!).hidden = !on;
     }
   }
+  // Manual test checklist; ticks are kept in this browser only.
+  const testBoxes = [...document.querySelectorAll<HTMLInputElement>('#tests-list input[data-test]')];
+  const TESTS_KEY = 'asf-admin-tests';
+  const testsDone: string[] = (() => { try { return JSON.parse(localStorage.getItem(TESTS_KEY) || '[]'); } catch { return []; } })();
+  function testsSummary() {
+    $('tests-summary').textContent = `${testBoxes.filter((b) => b.checked).length} av ${testBoxes.length} klara`;
+  }
+  testBoxes.forEach((b) => {
+    b.checked = testsDone.includes(b.dataset.test!);
+    b.addEventListener('change', () => {
+      localStorage.setItem(TESTS_KEY, JSON.stringify(testBoxes.filter((x) => x.checked).map((x) => x.dataset.test)));
+      testsSummary();
+    });
+  });
+  $('tests-reset').addEventListener('click', () => {
+    testBoxes.forEach((b) => (b.checked = false));
+    localStorage.removeItem(TESTS_KEY);
+    testsSummary();
+  });
+  testsSummary();
+
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => selectTab(tab));
     tab.addEventListener('keydown', (e) => {

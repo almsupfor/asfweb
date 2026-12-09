@@ -40,6 +40,7 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 - **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
 - **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), export till CSV och kopiering av adresser till medlemsbrev.
+- **Test:** checklista över saker som ska provas för hand. Bockarna sparas i webbläsaren (localStorage), inte i databasen. Punkterna står direkt i `src/pages/admin.astro`.
 
 Den gula remsan överst på sidorna visar av sig själv publicerade möten (från 14 dagar före) och nästa bortaresa (från 7 dagar före).
 
