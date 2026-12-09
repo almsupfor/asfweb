@@ -69,6 +69,7 @@ Vid en vanlig push körs `media` och `matches` inför bygget, men inget sparas i
 
 - **Bara länkar till medierna:** rubrik, källa, datum och länk sparas, aldrig artikeltext. Nya RSS-källor läggs till i listan `FEEDS` i `scripts/fetch-media.mjs`.
 - **Spelschemat synkas inte av sig självt.** Huvudkällan är klubbens lista, inklistrad som text i `src/data/schedule-official.txt` (från almtuna.com/game-schedule). Kalenderfilen `src/data/schedule.ics` fyller i det som saknas, främst träningsmatcher, och laddas ner på nytt med `npm run schedule`. Kör `npm run matches` efteråt.
+- **Kalenderflödet** `/matcher/herrlaget.ics` byggs från samma schema som Matcher, så den som prenumererar får ändringarna när schemat har uppdaterats.
 - **Matchtid som saknas** visas som ”19:00 (preliminärt)” på vardagar och annars som ”tid ej fastställd”.
 - **Klubben har sagt ja** till att statistik-API:t används. **Belasta det så lite som möjligt** och lägg inte till fler anrop utan att stämma av först.
 - **Ny säsong:** säsongsår och serie-id:n står överst i skripten.
@@ -96,6 +97,7 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 8. `make_member_email_optional.sql`
 9. `members_email_unique_again.sql`
 10. `add_member_declined_mail.sql`
+11. `set_delete_old_bookings_search_path.sql`
 
 `base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
 

@@ -130,7 +130,7 @@ Den röda färgen och hela färgprofilen är **inte beslutade** (se PRODUCT.md).
 
 ## Colors
 
-Rött och vitt mot varma off-white ytor och nästan svart text. Ett enda accentfärg, ingen sekundär palett.
+Rött och vitt mot varma off-white ytor och nästan svart text. Ett enda accentfärg, ingen sekundär palett. Enda undantaget är den gula informationsremsan.
 
 ### Primary
 - **Läktarröd** (#c8102e): Länkar, varumärkesnamnet, primärknappen, aktiv menypost och hero-ytan. I mörkt läge ersätts den som textfärg av **Nattröd** (#f05068), som ger 4,95:1 mot mjukt papper.
@@ -145,6 +145,9 @@ Rött och vitt mot varma off-white ytor och nästan svart text. Ett enda accentf
 - **Mjukt papper** (#f5f4f2): Kort, notiser och sidfot. Nattläge: #1b1b1f.
 - **Linje** (#e4e2de): Alla kantlinjer och avskiljare. Nattläge: #2c2c32.
 - **Rosa dis** (#ffe3e8): Ingresstext på röd hero-yta.
+
+### Informationsremsa
+- **Remsgul** (#ffd54a) med kantlinje #c9a21a och Bläck som text: enbart den gula remsan överst för möten, bortaresor och andra viktiga meddelanden. Samma färger i alla färglägen, så att den alltid sticker ut. Texten är 1rem. Den räknas inte som en accentfärg och används inte någon annanstans.
 
 ### Halvmörkt läge
 Mellanläge mellan ljust och mörkt, valbart med färglägesknappen. Papper #2b2b31, Mjukt papper #35353c, Linje #4a4a53, Bläck #f2f1ee, Dämpad grå #b9b9c2 och textrött Skymningsröd (#ff7488). Kontrast: Bläck mot papper 12,5:1, Dämpad grå mot mjukt papper 6,3:1, Skymningsröd mot papper 5,4:1 och mot mjukt papper 4,7:1. Det följer inte webbläsarens inställning. Det väljs bara med knappen.
@@ -182,7 +185,7 @@ Mellanläge mellan ljust och mörkt, valbart med färglägesknappen. Papper #2b2
 
 Innehållet ligger i en centrerad behållare med max 80rem och sidmarginal clamp(1rem, 3vw, 2rem). Sidor har 2.5rem toppmarginal och 4rem botten. Löptext begränsas till 42rem. Kort ligger i ett auto-fit-rutnät med minst 16rem per kolumn och 1rem mellanrum, så de staplas av sig själva på mobil.
 
-Sidan fyller alltid fönstrets höjd: sidfoten ligger längst ned även när innehållet är kortare än skärmen. Sidhuvudet är sticky. Under 75rem döljs menyn bakom en menyknapp (`aria-expanded`, Esc stänger). Utan JavaScript är menyn öppen. Vertikal rytm: 1rem mellan kort, 2.5rem mellan sektioner, 4rem inuti hero.
+Sidan fyller alltid fönstrets höjd: sidfoten ligger längst ned även när innehållet är kortare än skärmen. Sidhuvudet är sticky. Under 48rem döljs menyn bakom en menyknapp (`aria-expanded`, Esc stänger). Utan JavaScript är menyn öppen. Vertikal rytm: 1rem mellan kort, 2.5rem mellan sektioner, 4rem inuti hero.
 
 ## Elevation & Depth
 

@@ -23,7 +23,7 @@ Datapipelines (artiklar, schema, resultat, tabeller, trupper) beskrivs i skillen
 - **Astro 5, statisk sajt** utan UI-ramverk. Node 22. Det enda som körs i webbläsaren mot en databas är bortaresor, anmälan och admin (Supabase, se nedan).
 - **Hosting:** GitHub Pages via `.github/workflows/deploy.yml` (push till `main` och cron var tredje timme), Cloudflare framför som DNS. `public/CNAME` = `almtunasupporter.se`.
 - Förebild för funktioner (inte kopia): vastrasidan.se (Västra Sidan, IK Sirius).
-- Medlemsregister och biljettstatistik är inte byggda. Medlemskap sker via e-post.
+- Medlemsregister finns (fliken Medlemmar i `/admin`, med e-postbekräftelse via Resend, se README). Medlemsanmälan online och biljettstatistik är inte byggda.
 
 ## Struktur
 
@@ -31,8 +31,8 @@ Datapipelines (artiklar, schema, resultat, tabeller, trupper) beskrivs i skillen
 - `src/data/lagen.ts` – de tre lagen (`herr`, `dam`, `j20`) med adresser och länkar till klubbens sidor. `visning.ts` – `DIREKT` (6) = antal rutor som visas före ”Visa fler”. `arenor.ts` – körtid från Gränby ishall till bortahallarna. `supabase.ts` – publik projekt-URL och publishable key.
 - `src/layouts/Base.astro` – `<head>` (canonical, Open Graph, theme-color, `noindex` via prop), header, footer (org.nr), menyskript, skript som gör **externa länkar till länkar i ny flik** (även sådana som läggs till efter laddning, via `MutationObserver`), header-CSS (`<style is:global>`).
 - `src/styles/global.css` – tokens och utilitiklasser: `.wrap`, `.page`, `.prose`, `.lead`, `.button`, `.tiles`, `.notice`, `.list`, `.meta`, `.section-gap`, formulärstilar (`.field`, `input`, `select`, `textarea`), m.fl.
-- `src/components/` – `LagNav`, `Mail`, `MediaItem`, `PageHead`, `Tabell`, `ThemeToggle`, `Trupp`. `src/lib/` – `supabase.ts` (klient), `trips.ts` (typer, formatering, felmeddelanden, `externalLink`, `el`-hjälpare).
-- `src/pages/` – `index`, `matcher/` (herrlaget på `/matcher`, dam och U20 via `[lag]`), `laget/` (`index` + `[lag]`: tabell, trupp, målvakter), `bortaresor` + `bortaresor/anmalan`, `admin`, `i-media`, `historia`, `sanger`, `om-oss`, `stadgar`, `bli-medlem`, `kontakt`, `integritet` (utkast), `404`. `/bortaguiden` skickas vidare till `/matcher` (redirect i `astro.config.mjs`).
+- `src/components/` – `LagNav`, `Mail`, `MediaItem`, `Meddelanden` (gula remsan), `PageHead`, `Tabell`, `ThemeToggle`, `Trupp`. `src/lib/` – `supabase.ts` (klient), `trips.ts` (typer, formatering, felmeddelanden, `externalLink`, `el`-hjälpare), `meetings.ts`, `members.ts`, `csv.ts` (celler i exporterade CSV-filer; använd den, så att text inte körs som formel i Excel).
+- `src/pages/` – `index`, `matcher/` (herrlaget på `/matcher`, dam och U20 via `[lag]`), `laget/` (`index` + `[lag]`: tabell, trupp, målvakter), `bortaresor` + `bortaresor/anmalan`, `admin`, `i-media`, `historia`, `sanger`, `om-oss`, `stadgar`, `moten`, `medlem/bekrafta`, `bli-medlem`, `kontakt`, `integritet`, `404`, samt `sitemap.xml.ts` och `matcher/herrlaget.ics.ts` (kalenderflöde). `/bortaguiden` skickas vidare till `/matcher` (redirect i `astro.config.mjs`).
 - `src/data/*.ts|json|ics|txt`, `scripts/*.mjs` – se `asf-data`. `supabase/migrations/` – SQL som användaren kör (se nedan).
 - Nyheter och Krönikor togs bort 2026-10-26 på användarens begäran. ”I media” ersätter dem.
 
@@ -60,7 +60,7 @@ Ny sida: skapa fil i `src/pages/` och lägg till i `nav`.
 ### Header (har ändrats flera gånger)
 
 - Från 48rem: två rader. Överst varumärke (vänster), temaknapp och ”Bli medlem”; under alla länkar på en rad som radbryts vid behov. Ingen hamburgare.
-- Under 48rem: varumärke, temaknapp, ”Bli medlem” och menyknapp på en rad. Länkarna öppnas som en panel som läggs **över** innehållet (skjuter inte ned sidan). Under 30rem är menyknappen bara ikon; under 21rem kortas namnet till ”ASF”. ”Bli medlem” och menyknappen är lika höga (2,75rem).
+- Under 48rem: varumärke, temaknapp och menyknapp (bara ikon) på en rad. Länkarna öppnas som en panel som läggs **över** innehållet (skjuter inte ned sidan), med ”Bli medlem” sist i panelen. Under 21rem kortas namnet till ”ASF”.
 - `js`-klassen sätts i `<head>`. Utan JavaScript ligger länkarna öppna. Esc stänger panelen och fokus flyttas.
 - Hoppa-över-länk till `#innehall`, synligt fokus (3px röd kontur, vit på hero), `scroll-padding-top` för sticky header.
 
@@ -68,8 +68,8 @@ Ny sida: skapa fil i `src/pages/` och lägg till i `nav`.
 
 - Creative North Star: ”Läktarbanderollen”. Platt, en accentfärg, systemtypsnitt, inga skuggor, inga webbfonter.
 - **Två röda:** `--red` (text/länkar) och `--red-fill` (bakgrund under vit text), olika i mörkt läge. Aldrig `--red` som bakgrund under vit text. Röd är en **placeholder**; färgprofil/logotyp är inte beslutade.
-- Typsteg: hero 800 `clamp(2.75rem, 11vw, 6rem)`, h2 1.75rem, h3 1.35rem, brödtext 1.0625rem, ingress 1.25rem. Detektorn flaggar värden utanför DESIGN.md.
-- Hero-rubrik: ”Vi står upp för Almtuna.”, ingress ”Almtuna Supporterförening är fristående från Almtuna IS.” (inget om hur föreningen styrs: ej bekräftat).
+- Typsteg: hero 800 `clamp(2.25rem, 7vw, 4rem)`, h2 1.75rem, h3 1.35rem, brödtext 1.0625rem, ingress 1.25rem. Detektorn flaggar värden utanför DESIGN.md.
+- Hero-rubrik: ”Vi står upp för Almtuna.”, ingress ”Stämning och gemenskap för alla som håller på Almtuna IS.”
 - Bredd `--max: 80rem`, sidomarginal `clamp(1rem, 3vw, 2rem)`, brödtext `.prose` 42rem.
 - Använd `padding-block` på `.page`/`.hero`, **inte** `padding: X 0` (skriver över `.wrap`-marginalen).
 - Undvik tjock färgad sidokant på kort/notiser (hooken flaggar det); `.notice` har jämn tunn ram. Kort som länkar: text i bläck, bara rubriken röd.
@@ -80,7 +80,7 @@ Ny sida: skapa fil i `src/pages/` och lägg till i `nav`.
 - **Sajten är uppe på almtunasupporter.se** (Cloudflare framför GitHub Pages). Förrådet är `almsupfor/asfweb`, `main`. Kolla `git status` och `git log` innan du antar något.
 - Sajten har setts i webbläsare, bland annat som emulerad telefon (375 px) via Chrome DevTools-protokollet: inga sidledsscrollar, tabellerna scrollar i `.table-scroll`. Inte sedd på en riktig telefon. Några länkar är under 24 px höjd (till exempel melodilänkarna på Sånger).
 - `.impeccable/design.json` ligger efter DESIGN.md (spelartabell, rutor, sidmeny m.fl.): kör `/impeccable document`. Senaste kritiken (I media) var 27/36 och sidorna har ändrats mycket sedan dess.
-- Bortaresor och anmälan: se avsnittet ovan. `/integritet` har org.nr, kontaktuppgifter och lagringstid (två år) ifyllda men är fortfarande märkt som utkast tills styrelsen har granskat den.
+- Bortaresor och anmälan: se avsnittet ovan. `/integritet` har org.nr, kontaktuppgifter och lagringstid (två år) ifyllda. Utkastmärkningen togs bort 2026-10-28; styrelsen ska fortfarande granska texten.
 
 ## Öppna punkter / idéer
 
@@ -88,7 +88,7 @@ Ny sida: skapa fil i `src/pages/` och lägg till i `nav`.
 - Fråga revisorn om föreningen är bokföringsskyldig (näringsverksamhet, tillgångar, stadgar) och vad som då ska sparas utöver anmälningarna.
 - Matchdata: schemat är en nedladdad kopia; ICS-filens ägare (en bekant, malmstrom.xyz) uppdaterar kanske inte mer i år. TheSportsDB:s villkor för publik användning är obekräftade.
 - Inside Almtuna (insidealmtuna.se) har inget nyhetsflöde (utkast till förfrågan skrevs, ej skickat).
-- Idéer: ”Lägg till i kalender” (bygg `.ics` från `matches.json`), matchdag-läge på startsidan, bortaguide per hall, varning om schemat är gammalt, `og:image`, sitemap/robots, markera i admins matchlista vilka matcher som redan har en resa, fler mediekällor/YouTube-kanal (`@almtuna_official`, kanal-ID `UCt2rm4AZ9HH0E7mz-EFiC8A`; kräver Atom-stöd i `fetch-media.mjs`).
+- Idéer: matchdag-läge på startsidan, bortaguide per hall, varning om schemat är gammalt, `og:image`, spärr i `book_trip()` mot anmälan till en resa som redan varit (sidan spärrar, inte databasen), fler mediekällor/YouTube-kanal (`@almtuna_official`, kanal-ID `UCt2rm4AZ9HH0E7mz-EFiC8A`; kräver Atom-stöd i `fetch-media.mjs`).
 
 ## Kommandon
 
