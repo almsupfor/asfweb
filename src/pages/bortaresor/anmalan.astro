@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { site } from '../../data/site';
 ---
-<Base title="Anmälan till bortaresa" description="Anmäl dig till föreningens bortaresa.">
+<Base title="Anmälan till bortaresa" description="Anmäl dig till föreningens bortaresa." noindex>
   <PageHead title="Anmälan">
     <p class="lead prose" id="trip-heading">Laddar resan …</p>
   </PageHead>
@@ -69,6 +69,8 @@ import { site } from '../../data/site';
 
   let trip: Trip | null = null;
   let maxPassengers = MAX_PASSENGERS;
+  // Never reused, so field ids stay unique also after a passenger has been removed.
+  let nextFieldId = 0;
 
   const tripId = new URLSearchParams(location.search).get('resa');
   if (tripId) load(tripId);
@@ -103,6 +105,8 @@ import { site } from '../../data/site';
     );
     info.hidden = false;
 
+    // An old link can still point at a trip that has already left.
+    if (trip.trip_date < new Date().toLocaleDateString('sv-SE')) return fail('Resan har redan varit.');
     if (!trip.is_open) return fail('Anmälan är stängd för den här resan.');
     const ext = externalLink(trip.external_url);
     if (ext) {
@@ -123,12 +127,13 @@ import { site } from '../../data/site';
 
   function addPassenger() {
     const n = list.children.length + 1;
+    const id = ++nextFieldId;
     const row = el('fieldset', { class: 'passenger' },
       el('legend', {}, `Passagerare ${n}`),
-      field(`first-${n}`, 'Förnamn', 'given-name'),
-      field(`last-${n}`, 'Efternamn', 'family-name'),
-      el('label', { class: 'check', for: `member-${n}` },
-        el('input', { id: `member-${n}`, type: 'checkbox' }),
+      field(`first-${id}`, 'Förnamn', 'given-name'),
+      field(`last-${id}`, 'Efternamn', 'family-name'),
+      el('label', { class: 'check', for: `member-${id}` },
+        el('input', { id: `member-${id}`, type: 'checkbox' }),
         el('span', {}, 'Medlem av Almtuna Supporterförening'),
       ),
     );
@@ -138,6 +143,7 @@ import { site } from '../../data/site';
         row.remove();
         renumber();
         update();
+        addBtn.focus();
       });
       row.append(remove);
     }
