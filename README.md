@@ -100,6 +100,7 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 10. `add_member_declined_mail.sql`
 11. `set_delete_old_bookings_search_path.sql`
 12. `refuse_past_trips_in_book_trip.sql`
+13. `add_member_unsubscribe.sql`
 
 `base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
 
@@ -112,6 +113,8 @@ Att tänka på i ett nytt projekt:
 ### E-postbekräftelse för medlemmar
 
 Från fliken Medlemmar i `/admin` kan man skicka ett mejl där medlemmen bekräftar sin adress och väljer om hen vill ha medlemsbrev. Mejlet går via [Resend](https://resend.com) genom edge-funktionen `supabase/functions/send-member-confirmation`, och länken leder till `/medlem/bekrafta`.
+
+**Avregistrering från medlemsbrev:** varje medlem har en personlig länk `/medlem/avregistrera/?kod=<confirm_token>` där en knapp anropar `unsubscribe_member_mail()` (sätter `wants_mail` falskt och `declined_mail` sant, rör inget annat). Admin kopierar länken under ”Mer” > ”Kopiera avregistreringslänk” på varje medlem. Medlemsbreven skickas ännu som en gemensam BCC, som inte kan bära personliga länkar; länken kan därför klistras in i personliga brev tills utskick från admin finns.
 
 - Domänen måste vara verifierad i Resend.
 - `RESEND_API_KEY` ligger som hemlighet för edge-funktioner i Supabase (valfritt även `MAIL_FROM`, `REPLY_TO` och `SITE_URL`).

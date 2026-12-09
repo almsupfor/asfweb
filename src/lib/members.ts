@@ -1,6 +1,7 @@
 // Membership runs per season, 1 July to 30 June. paid_season is the year the season starts (2026 = 2026/27).
 export interface Member {
   id: string;
+  confirm_token: string;
   first_name: string;
   last_name: string;
   email: string | null;

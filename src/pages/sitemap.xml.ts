@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { lagen } from '../data/lagen';
 
 // Pages that search engines should not list: errors, admin, and pages only reached through a link with an id or token.
-const HIDDEN = ['/404', '/admin', '/medlem/bekrafta', '/bortaresor/anmalan'];
+const HIDDEN = ['/404', '/admin', '/medlem/bekrafta', '/medlem/avregistrera', '/bortaresor/anmalan'];
 
 export const GET: APIRoute = ({ site }) => {
   const fixed = Object.keys(import.meta.glob('./**/*.astro'))

@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Mail from '../../components/Mail.astro';
+---
+<Base title="Inga fler medlemsbrev" noindex>
+  <PageHead title="Inga fler medlemsbrev" />
+  <div class="wrap page">
+    <div class="prose">
+      <div id="unsub-start" hidden>
+        <p>Vill du sluta få medlemsbrev från Almtuna Supporterförening? Du är fortfarande medlem, men vi skickar inga fler brev om möten och bortaresor till dig.</p>
+        <p class="admin-actions">
+          <button type="button" class="button" id="unsub-yes">Inga fler medlemsbrev</button>
+        </p>
+      </div>
+      <p class="notice" id="unsub-done" role="status" hidden>Klart. Du får inga fler medlemsbrev. Ångrar du dig kan du mejla oss.</p>
+      <p class="notice" id="unsub-bad" role="alert" hidden>Länken stämmer inte eller har gått ut. Mejla <Mail subject="Inga fler medlemsbrev" /> så hjälper vi dig.</p>
+      <p class="notice" id="unsub-error" role="alert" hidden>Det gick inte att spara just nu. Försök igen om en stund.</p>
+      <noscript><p class="notice">Sidan behöver JavaScript. Mejla oss i stället så hjälper vi dig.</p></noscript>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const code = new URLSearchParams(location.search).get('kod') ?? '';
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (!uuid.test(code)) {
+    $('unsub-bad').hidden = false;
+  } else {
+    $('unsub-start').hidden = false;
+    // A button press, not the page load, does the unsubscribing: mail scanners that open links must not do it for the member.
+    const button = $('unsub-yes') as HTMLButtonElement;
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      $('unsub-error').hidden = true;
+      const { data, error } = await supabase.rpc('unsubscribe_member_mail', { p_token: code });
+      if (error) {
+        $('unsub-error').hidden = false;
+        button.disabled = false;
+        return;
+      }
+      $('unsub-start').hidden = true;
+      $(data === true ? 'unsub-done' : 'unsub-bad').hidden = false;
+    });
+  }
+</script>

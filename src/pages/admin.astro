@@ -770,11 +770,24 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       if (error) alert('Det gick inte att ta bort medlemmen.');
       await loadMembers();
     });
+    // The opt-out link for this member, to paste into a personal letter. Kept behind "Mer" together with the delete button.
+    const unsub = el('button', { type: 'button', class: 'button-secondary' }, 'Kopiera avregistreringslänk');
+    unsub.addEventListener('click', async () => {
+      const link = `${location.origin}/medlem/avregistrera/?kod=${m.confirm_token}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        alert('Länken är kopierad. Den gäller bara den här medlemmen.');
+      } catch {
+        prompt('Kopiera länken:', link);
+      }
+    });
     // Deleting is kept behind "Mer" so it is not one stray click away from Redigera.
     del.hidden = true;
+    unsub.hidden = true;
     const more = el('button', { type: 'button', class: 'button-secondary', 'aria-expanded': 'false' }, 'Mer');
     more.addEventListener('click', () => {
       del.hidden = !del.hidden;
+      unsub.hidden = del.hidden;
       more.setAttribute('aria-expanded', String(!del.hidden));
       more.textContent = del.hidden ? 'Mer' : 'Färre';
     });
@@ -785,7 +798,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       send.addEventListener('click', () => sendConfirmations([m]));
       actions.unshift(send);
     }
-    actions.push(edit, more, del);
+    actions.push(edit, more, unsub, del);
     const date = status === 'confirmed' ? m.email_confirmed_at : status === 'waiting' ? m.confirmation_sent_at : null;
     const statusText = `${MAIL_STATUS_LABELS[status]}${date ? ` ${new Date(date).toLocaleDateString('sv-SE')}` : ''}`;
     return el('div', { class: 'admin-trip' },
