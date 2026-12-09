@@ -58,6 +58,13 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
       </>
     )}
 
+    {kommande.length > 0 && (
+      <p class="prose">
+        <a href="webcal://almtunasupporter.se/matcher/herrlaget.ics">Prenumerera på matcherna i din kalender</a>
+        eller <a href="/matcher/herrlaget.ics" download>ladda ner kalenderfilen</a>.
+      </p>
+    )}
+
     {results.length > 0 && (
       <>
         <h2 class="section-gap" id="resultat">Resultat</h2>
