@@ -226,7 +226,10 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
   async function route(session: Session | null) {
     const id = session?.user.id ?? null;
     if (id === currentUser) return;
+    const wasLoggedIn = !!currentUser;
     currentUser = id;
+    // After a logout or an expired session, start over with a fresh page so no member data stays behind in it.
+    if (!session && wasLoggedIn) return location.reload();
     if (!session) {
       panel.hidden = true;
       loginSection.hidden = false;
@@ -235,6 +238,8 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     }
     loginSection.hidden = true;
     const { data } = await supabase.rpc('am_i_admin');
+    // The session may have ended or changed while we waited; a late answer must not bring the panel back.
+    if (currentUser !== id) return;
     if (data !== true) {
       panel.hidden = true;
       status.textContent = `Du är inloggad som ${session.user.email}, men har inte administratörsbehörighet.`;
@@ -298,11 +303,17 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
   async function checkExpiry() {
     const { data } = await supabase.auth.getSession();
     if (expired(data.session)) await supabase.auth.signOut();
+    // Logged out in another tab while this one was asleep.
+    else if (!data.session && currentUser) await route(null);
   }
 
   supabase.auth.getSession().then(({ data }) => (expired(data.session) ? supabase.auth.signOut() : route(data.session)));
   supabase.auth.onAuthStateChange((_event, session) => route(session));
   setInterval(checkExpiry, 60_000);
+  // Timers stop in a sleeping tab, so check again as soon as it is looked at.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkExpiry(); });
+  // "Back" can restore the page exactly as it was left, from the browser's memory. Load it again instead.
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
   // ---- Tabs ---------------------------------------------------------------
 
