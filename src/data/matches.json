@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T09:43:40.183Z",
+  "updated": "2026-12-11T23:37:36.912Z",
   "schedule": [
     {
       "date": "2026-08-13",
@@ -603,6 +603,14 @@
     }
   ],
   "results": [
+    {
+      "id": "2523291",
+      "date": "2026-12-11",
+      "home": "BIK Karlskoga",
+      "away": "Almtuna IS",
+      "homeScore": 4,
+      "awayScore": 2
+    },
     {
       "id": "2523283",
       "date": "2026-12-09",
