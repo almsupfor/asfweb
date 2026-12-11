@@ -39,7 +39,8 @@ export function upcoming(): Match[] {
   return schedule.filter((m) => (m.timeKnown && m.start ? Date.parse(m.start) > now : m.date >= d));
 }
 
-export const nextMatch = (): Match | null => upcoming()[0] ?? null;
+/** data-attributes that let the browser drop a match that has started since the page was built (see lib/matchTime.ts). */
+export const matchData = (m: Match) => ({ 'data-day': m.date, 'data-start': m.timeKnown && m.start ? m.start : undefined });
 export const lastResult = (): Result | null => results[0] ?? null;
 
 const dateOnly = (date: string) => new Date(`${date}T12:00:00Z`);

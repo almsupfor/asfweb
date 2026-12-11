@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Mail from '../components/Mail.astro';
-import { upcoming, fmtDay, fmtTime } from '../data/matches';
+import { upcoming, matchData, fmtDay, fmtTime } from '../data/matches';
 import { DIREKT } from '../data/visning';
 
 const bortamatcher = upcoming().filter((m) => !m.isHome);
@@ -27,7 +27,7 @@ const fler = bortamatcher.slice(DIREKT);
       <>
         <ul class="tiles">
           {narmast.map((m) => (
-            <li>
+            <li {...matchData(m)}>
               <h3>{m.home} – {m.away}</h3>
               <span class="meta">{fmtDay(m.date)} · {fmtTime(m)}{m.venue ? ` · ${m.venue}` : ''}{m.kind === 'training' ? ' · Träningsmatch' : ''}</span>
             </li>
@@ -38,7 +38,7 @@ const fler = bortamatcher.slice(DIREKT);
             <summary><span class="s-closed">Visa fler ({fler.length})</span><span class="s-open">Visa färre</span></summary>
             <ul class="tiles">
               {fler.map((m) => (
-                <li>
+                <li {...matchData(m)}>
                   <h3>{m.home} – {m.away}</h3>
                   <span class="meta">{fmtDay(m.date)} · {fmtTime(m)}{m.venue ? ` · ${m.venue}` : ''}{m.kind === 'training' ? ' · Träningsmatch' : ''}</span>
                 </li>
@@ -58,6 +58,9 @@ const fler = bortamatcher.slice(DIREKT);
   // first, which can stall this public list for visitors who have used /admin.
   import { SUPABASE_URL, SUPABASE_KEY } from '../data/supabase';
   import { el, externalLink, kr, tripAction, tripWhen, type Trip, type Spots } from '../lib/trips';
+  import { dropStarted } from '../lib/matchTime';
+
+  dropStarted();
 
   const root = document.getElementById('trips');
   if (root) load(root);

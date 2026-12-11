@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { upcoming, results, matchesUpdated, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../../data/matches';
+import { upcoming, matchData, results, matchesUpdated, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../../data/matches';
 import { lagen } from '../../data/lagen';
 import { DIREKT } from '../../data/visning';
 import PageHead from '../../components/PageHead.astro';
@@ -36,7 +36,7 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
       <>
         <ul class="tiles">
           {kommande.map((m) => (
-            <li>
+            <li {...matchData(m)}>
               <h3>{m.home} – {m.away}</h3>
               <span class="meta">{fmtDay(m.date)} · {fmtTime(m)} · {m.isHome ? 'Hemma' : 'Borta'}{m.venue ? ` · ${m.venue}` : ''}{m.kind === 'training' ? ' · Träningsmatch' : ''}</span>
             </li>
@@ -47,7 +47,7 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
             <summary><span class="s-closed">Visa fler ({fler.length})</span><span class="s-open">Visa färre</span></summary>
             <ul class="tiles">
               {fler.map((m) => (
-                <li>
+                <li {...matchData(m)}>
                   <h3>{m.home} – {m.away}</h3>
                   <span class="meta">{fmtDay(m.date)} · {fmtTime(m)} · {m.isHome ? 'Hemma' : 'Borta'}{m.venue ? ` · ${m.venue}` : ''}{m.kind === 'training' ? ' · Träningsmatch' : ''}</span>
                 </li>
@@ -106,3 +106,8 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
     {uppdaterad && <p class="meta">Senast uppdaterad {uppdaterad}.<br />Schema och resultat kommer från klubbens spelschema, kompletterat av en kalenderfil och <a href="https://www.thesportsdb.com/team/144401">TheSportsDB</a>. Tider kan ändras.</p>}
   </div>
 </Base>
+
+<script>
+  import { dropStarted } from '../../lib/matchTime';
+  dropStarted();
+</script>

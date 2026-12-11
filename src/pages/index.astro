@@ -3,11 +3,12 @@ import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { media, lagFor, lagNamn } from '../data/media';
 import MediaItem from '../components/MediaItem.astro';
-import { nextMatch as getNext, lastResult as getLast, upcoming, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../data/matches';
+import { lastResult as getLast, upcoming, matchData, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../data/matches';
 
 const senaste = media.filter((m) => m.type !== 'podd').slice(0, 3);
-const kommande = getNext();
-const nastaBorta = upcoming().find((m) => !m.isHome) ?? null;
+// Några reserver bakom den närmaste: sidan byggs bara några gånger per dygn, så webbläsaren går vidare när en match har börjat.
+const kommande = upcoming().slice(0, 3);
+const nastaBorta = upcoming().filter((m) => !m.isHome).slice(0, 3);
 const senastRes = getLast();
 const fmt = (d: string) => new Date(d).toLocaleDateString('sv-SE', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
@@ -31,14 +32,14 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('sv-SE', { year: 'nume
         <p><a class="button" href="/bortaresor">Om bortaresor</a></p>
       </div>
       {/* Visar nästa bortamatch. Finns en publicerad bortaresa ersätter skriptet nedan kortet med den. */}
-      <div class="match-card" id="next-away" hidden={!nastaBorta}>
-        {nastaBorta && (
-          <>
+      <div class="match-card" id="next-away" hidden={nastaBorta.length === 0}>
+        {nastaBorta.map((m, i) => (
+          <div {...matchData(m)} hidden={i > 0}>
             <h3>Nästa bortamatch</h3>
-            <p class="match">{nastaBorta.home} – {nastaBorta.away}</p>
-            <p class="meta">{fmtDay(nastaBorta.date)} · {fmtTime(nastaBorta)}{nastaBorta.venue ? ` · ${nastaBorta.venue}` : ''}</p>
-          </>
-        )}
+            <p class="match">{m.home} – {m.away}</p>
+            <p class="meta">{fmtDay(m.date)} · {fmtTime(m)}{m.venue ? ` · ${m.venue}` : ''}</p>
+          </div>
+        ))}
       </div>
     </section>
     <h2 class="section-gap">Utforska</h2>
@@ -46,18 +47,18 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('sv-SE', { year: 'nume
       <a class="card" href="/laget"><h3>Laget</h3><p>Tabeller och länkar till trupp och schema.</p></a>
       <a class="card" href="/sanger"><h3>Sånger</h3><p>Texterna till läktarens sånger.</p></a>
     </div>
-    {(kommande || senastRes) && (
+    {(kommande.length > 0 || senastRes) && (
       <>
         <h2 class="section-gap">Matcher</h2>
         <div class="cards">
-          {kommande && (
-            <div class="card match-card">
+          {kommande.map((m, i) => (
+            <div class="card match-card" {...matchData(m)} hidden={i > 0}>
               <h3>Nästa match</h3>
-              <p class="match">{kommande.home} – {kommande.away}</p>
-              <p class="meta">{fmtDay(kommande.date)} · {fmtTime(kommande)}</p>
-              <p class="meta">{kommande.isHome ? 'Hemma' : 'Borta'}{kommande.venue ? ` · ${kommande.venue}` : ''}{kommande.kind === 'training' ? ' · Träningsmatch' : ''}</p>
+              <p class="match">{m.home} – {m.away}</p>
+              <p class="meta">{fmtDay(m.date)} · {fmtTime(m)}</p>
+              <p class="meta">{m.isHome ? 'Hemma' : 'Borta'}{m.venue ? ` · ${m.venue}` : ''}{m.kind === 'training' ? ' · Träningsmatch' : ''}</p>
             </div>
-          )}
+          ))}
           {senastRes && (
             <div class="card match-card">
               <h3>Senaste resultat</h3>
@@ -86,6 +87,9 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('sv-SE', { year: 'nume
   // Plain fetch (not supabase-js) keeps the front page light.
   import { SUPABASE_URL, SUPABASE_KEY } from '../data/supabase';
   import { el, tripAction, tripWhen, kr, type Trip, type Spots } from '../lib/trips';
+  import { showFirstComing } from '../lib/matchTime';
+
+  showFirstComing();
 
   const card = document.getElementById('next-away');
   if (card) load(card);
