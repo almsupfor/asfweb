@@ -14,7 +14,7 @@
     "schedule": "node scripts/download-schedule.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.118.0",
-    "astro": "^5.0.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "astro": "^7.4.1"
   }
 }

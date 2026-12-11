@@ -10,7 +10,7 @@ Webbplats för Almtuna Supporterförening, som är fristående från Almtuna IS.
 
 ## Kom igång
 
-Du behöver Node 22.
+Du behöver Node 22.22 eller senare i 22-serien. Kör `npm install` igen när `package-lock.json` har ändrats.
 
 ```
 npm install

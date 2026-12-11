@@ -20,7 +20,7 @@ Datapipelines (artiklar, schema, resultat, tabeller, trupper) beskrivs i skillen
 
 ## Teknik och beslut
 
-- **Astro 5, statisk sajt** utan UI-ramverk. Node 22. Det enda som körs i webbläsaren mot en databas är bortaresor, anmälan och admin (Supabase, se nedan).
+- **Astro 7, statisk sajt** utan UI-ramverk. Node 22.22 eller senare. `compressHTML: true` i `astro.config.mjs` ska stå kvar (annars försvinner mellanslag mellan inline-element). Det enda som körs i webbläsaren mot en databas är bortaresor, anmälan och admin (Supabase, se nedan).
 - **Hosting:** GitHub Pages via `.github/workflows/deploy.yml` (push till `main` och cron var tredje timme), Cloudflare framför som DNS. `public/CNAME` = `almtunasupporter.se`.
 - Förebild för funktioner (inte kopia): vastrasidan.se (Västra Sidan, IK Sirius).
 - Medlemsregister finns (fliken Medlemmar i `/admin`, med e-postbekräftelse via Resend, se README). Medlemsanmälan online och biljettstatistik är inte byggda.
