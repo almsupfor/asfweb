@@ -180,7 +180,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
           <li><label class="check"><input type="checkbox" data-test="6" /><span><strong>Export.</strong> Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="7" /><span><strong>Medlemmar.</strong> Lägg till en provmedlem, ändra den och ta bort den under ”Mer”. Fungerar alla tre stegen och visas felmeddelande om något går snett?</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="8" /><span><strong>Utskick.</strong> Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="9" /><span><strong>Utskick.</strong> Skicka bekräftelserna till övriga medlemmar (9 av 11 är inte skickade). Kontrollera därefter i databasen.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="9" /><span><strong>Utskick.</strong> Skicka bekräftelserna till övriga medlemmar. Kontrollera därefter i databasen.</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="10" /><span><strong>Integritet.</strong> Styrelsen läser igenom /integritet och godkänner texten.</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="11" /><span><strong>Mobil.</strong> Gå igenom sajten på en riktig telefon: meny, Matcher, Bortaresor, Laget och admin. Är något trångt eller svårläst?</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="12" /><span><strong>Sajten.</strong> Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?</span></label></li>
@@ -565,8 +565,6 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
 
   tripForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const question = editingId ? 'Spara ändringarna i resan?' : f('t-pub').checked ? 'Skapa resan och visa den på sajten?' : 'Spara resan som utkast?';
-    if (!confirm(question)) return;
     tripError.hidden = true;
     const row = {
       title: f('t-title').value.trim(),
@@ -597,6 +595,8 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       tripError.hidden = false;
       return;
     }
+    const question = editingId ? 'Spara ändringarna i resan?' : row.published ? 'Skapa resan och visa den på sajten?' : 'Spara resan som utkast?';
+    if (!confirm(question)) return;
     const { error } = editingId
       ? await supabase.from('trips').update(row).eq('id', editingId)
       : await supabase.from('trips').insert(row);
@@ -674,7 +674,6 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
 
   meetingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!confirm(editingMeetingId ? 'Spara ändringarna i mötet?' : 'Skapa mötet?')) return;
     meetingError.hidden = true;
     const row = {
       kind: $<HTMLSelectElement>('m-kind').value,
@@ -691,6 +690,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     };
     if (!row.meeting_date || !row.meeting_time) return fail('Fyll i datum och tid.');
     if (row.notice_url && !externalLink(row.notice_url)) return fail('Länken måste börja med https://.');
+    if (!confirm(editingMeetingId ? 'Spara ändringarna i mötet?' : 'Skapa mötet?')) return;
     const { error } = editingMeetingId
       ? await supabase.from('meetings').update(row).eq('id', editingMeetingId)
       : await supabase.from('meetings').insert(row);
@@ -920,7 +920,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     if (list.length === 0) return alert('Ingen giltig medlem har sagt ja till medlemsbrev.');
     try {
       await navigator.clipboard.writeText(list.join(', '));
-      alert(`${list.length} e-postadresser är kopierade. Klistra in dem i fältet Dold kopia (BCC), aldrig i Till eller Kopia.`);
+      alert(`${list.length === 1 ? '1 e-postadress är kopierad' : `${list.length} e-postadresser är kopierade`}. Klistra in i fältet Dold kopia (BCC), aldrig i Till eller Kopia.`);
     } catch {
       prompt('Kopiera adresserna och klistra in dem i fältet Dold kopia (BCC):', list.join(', '));
     }
