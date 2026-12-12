@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T21:04:23.622Z",
+  "updated": "2026-12-12T19:50:38.087Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -18,30 +18,42 @@
         },
         {
           "rank": 2,
-          "team": "Södertälje SK",
-          "ours": false,
-          "gp": 28,
-          "w": 17,
-          "otw": 1,
-          "otl": 4,
-          "l": 6,
-          "diff": 26,
-          "pts": 57
-        },
-        {
-          "rank": 3,
           "team": "AIK",
           "ours": false,
-          "gp": 27,
-          "w": 14,
+          "gp": 28,
+          "w": 15,
           "otw": 6,
           "otl": 2,
           "l": 5,
+          "diff": 26,
+          "pts": 59
+        },
+        {
+          "rank": 3,
+          "team": "Södertälje SK",
+          "ours": false,
+          "gp": 29,
+          "w": 17,
+          "otw": 1,
+          "otl": 4,
+          "l": 7,
           "diff": 21,
-          "pts": 56
+          "pts": 57
         },
         {
           "rank": 4,
+          "team": "Leksands IF",
+          "ours": false,
+          "gp": 27,
+          "w": 14,
+          "otw": 3,
+          "otl": 3,
+          "l": 7,
+          "diff": 27,
+          "pts": 51
+        },
+        {
+          "rank": 5,
           "team": "IK Oskarshamn",
           "ours": false,
           "gp": 29,
@@ -51,18 +63,6 @@
           "l": 9,
           "diff": 18,
           "pts": 51
-        },
-        {
-          "rank": 5,
-          "team": "Leksands IF",
-          "ours": false,
-          "gp": 26,
-          "w": 13,
-          "otw": 3,
-          "otl": 3,
-          "l": 7,
-          "diff": 24,
-          "pts": 48
         },
         {
           "rank": 6,
@@ -80,12 +80,12 @@
           "rank": 7,
           "team": "BIK Karlskoga",
           "ours": false,
-          "gp": 29,
+          "gp": 30,
           "w": 12,
           "otw": 3,
           "otl": 4,
-          "l": 10,
-          "diff": -3,
+          "l": 11,
+          "diff": -6,
           "pts": 46
         },
         {
@@ -181,13 +181,13 @@
           "rank": 1,
           "team": "Almtuna IS Dam",
           "ours": true,
-          "gp": 6,
-          "w": 6,
+          "gp": 7,
+          "w": 7,
           "otw": 0,
           "otl": 0,
           "l": 0,
-          "diff": 35,
-          "pts": 18
+          "diff": 61,
+          "pts": 21
         },
         {
           "rank": 2,
@@ -265,12 +265,12 @@
           "rank": 8,
           "team": "IFK Mariehamn",
           "ours": false,
-          "gp": 8,
+          "gp": 9,
           "w": 1,
           "otw": 0,
           "otl": 1,
-          "l": 6,
-          "diff": -57,
+          "l": 7,
+          "diff": -83,
           "pts": 4
         },
         {
