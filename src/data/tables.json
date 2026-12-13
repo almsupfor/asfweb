@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T19:50:38.087Z",
+  "updated": "2026-12-13T19:15:48.173Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -191,6 +191,18 @@
         },
         {
           "rank": 2,
+          "team": "Väsby IK HK",
+          "ours": false,
+          "gp": 8,
+          "w": 5,
+          "otw": 0,
+          "otl": 1,
+          "l": 2,
+          "diff": 24,
+          "pts": 16
+        },
+        {
+          "rank": 3,
           "team": "Sundbybergs IK",
           "ours": false,
           "gp": 8,
@@ -202,7 +214,7 @@
           "pts": 15
         },
         {
-          "rank": 3,
+          "rank": 4,
           "team": "Hässelby Kälvesta HC",
           "ours": false,
           "gp": 6,
@@ -214,27 +226,15 @@
           "pts": 15
         },
         {
-          "rank": 4,
-          "team": "Väsby IK HK",
-          "ours": false,
-          "gp": 7,
-          "w": 4,
-          "otw": 0,
-          "otl": 1,
-          "l": 2,
-          "diff": 21,
-          "pts": 13
-        },
-        {
           "rank": 5,
           "team": "Järna SK",
           "ours": false,
-          "gp": 7,
+          "gp": 8,
           "w": 4,
           "otw": 0,
           "otl": 0,
-          "l": 3,
-          "diff": 18,
+          "l": 4,
+          "diff": 15,
           "pts": 12
         },
         {
