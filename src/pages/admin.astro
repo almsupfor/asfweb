@@ -140,6 +140,20 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
         <button type="button" class="button-secondary" id="members-confirm-all">Skicka bekräftelse till alla som inte fått den</button>
       </p>
       <p class="meta prose">Bekräftelsen är ett mejl där medlemmen kontrollerar sin adress och väljer om hen vill ha medlemsbrev. Den skickas inte till den som har sagt nej till medlemsbrev.</p>
+      <details class="more" id="letter-box">
+        <summary>Skriv och skicka medlemsbrev</summary>
+        <form id="letter-form" class="signup" novalidate>
+          <p class="meta prose">Ett personligt mejl går till varje medlem som har betalat för säsongen och sagt ja till medlemsbrev. Brevet börjar med ”Hej förnamn!” och slutar med en hälsning och en länk där medlemmen kan säga nej till fler brev. Skriv bara själva texten, som vanlig text utan formatering.</p>
+          <div class="field"><label for="lt-subject">Ämne</label><input id="lt-subject" type="text" maxlength="150" autocomplete="off" /></div>
+          <div class="field"><label for="lt-text">Text</label><textarea id="lt-text" rows="10" maxlength="10000"></textarea></div>
+          <p class="meta" id="letter-count" aria-live="polite"></p>
+          <p class="form-error" id="letter-error" role="alert" hidden></p>
+          <p class="admin-actions">
+            <button type="button" class="button-secondary" id="letter-test">Skicka ett testbrev till mig</button>
+            <button type="submit" class="button" id="letter-send">Skicka till medlemmarna</button>
+          </p>
+        </form>
+      </details>
       <div class="filters" id="members-filter" role="group" aria-label="Visa medlemmar efter e-poststatus"></div>
       <div id="members-admin"></div>
 
@@ -185,6 +199,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
           <li><label class="check"><input type="checkbox" data-test="11" /><span><strong>Mobil.</strong> Gå igenom sajten på en riktig telefon: meny, Matcher, Bortaresor, Laget och admin. Är något trångt eller svårläst?</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="12" /><span><strong>Sajten.</strong> Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="13" /><span><strong>Sajten.</strong> Den här fliken: bocka en punkt, ladda om sidan och kontrollera att bocken ligger kvar.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="14" /><span><strong>Medlemsbrev.</strong> Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med ”Hej förnamn!”, hälsning och länken längst ned?</span></label></li>
       </ul>
       <p><button type="button" class="button-secondary" id="tests-reset">Rensa alla bockar</button></p>
       </div>
@@ -734,6 +749,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     const mailable = active.filter((m) => m.wants_mail);
     $('members-summary').textContent = `${active.length} medlemmar för säsongen ${seasonLabel(thisSeason)}, varav ${mailable.length} vill ha medlemsbrev. ${members.length - active.length} har ingen betald avgift för säsongen.`;
     renderMembers();
+    updateLetterCount();
   }
 
   function renderMembers() {
@@ -911,6 +927,77 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     document.body.append(a);
     a.click();
     a.remove();
+  });
+
+  // Membership letters: one personal mail per member with a personal "no more letters" link, sent by the send-member-letter function.
+  // That function checks again who may be mailed. Addresses already mailed in this page session are skipped if a send is repeated.
+  const letterSent = new Set<string>(); // lower-case addresses
+  const letterRecipients = () => {
+    const seen = new Set<string>();
+    return members.filter((m) => {
+      const key = m.email?.toLowerCase();
+      if (!key || !isActive(m) || !m.wants_mail || m.declined_mail || letterSent.has(key) || seen.has(key)) return false;
+      seen.add(key); // a shared address gets one letter
+      return true;
+    });
+  };
+  const letterForm = () => ({ subject: $<HTMLInputElement>('lt-subject').value.trim(), text: $<HTMLTextAreaElement>('lt-text').value });
+  const letterFail = (msg: string) => {
+    const box = $('letter-error');
+    box.textContent = msg;
+    box.hidden = !msg;
+  };
+  const letterError = (error: unknown) => {
+    const status = (error as { context?: { status?: number } }).context?.status;
+    return status === 503 || status === 404 ? 'Utskicket är inte uppsatt än (e-posttjänsten eller funktionen saknas).' : 'Det gick inte att skicka.';
+  };
+  function updateLetterCount() {
+    const n = letterRecipients().length;
+    $('letter-count').textContent = n === 0 ? 'Ingen medlem kan få brevet just nu.' : `Brevet går till ${n} ${n === 1 ? 'medlem' : 'medlemmar'}.`;
+  }
+  $('letter-box').addEventListener('toggle', updateLetterCount);
+
+  $('letter-test').addEventListener('click', async () => {
+    const { subject, text } = letterForm();
+    if (!subject || !text.trim()) return letterFail('Skriv både ämne och text först.');
+    letterFail('');
+    const { data, error } = await supabase.functions.invoke('send-member-letter', { body: { subject, text, test: true } });
+    if (error) return letterFail(letterError(error));
+    alert(data?.sent ? 'Testbrevet är skickat till din inloggningsadress. Länken längst ned i testbrevet är en provlänk och ändrar ingenting.' : 'Det gick inte att skicka testbrevet.');
+  });
+
+  $('letter-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { subject, text } = letterForm();
+    if (!subject || !text.trim()) return letterFail('Skriv både ämne och text först.');
+    const list = letterRecipients();
+    if (list.length === 0) return letterFail('Ingen medlem kan få brevet just nu.');
+    letterFail('');
+    if (!confirm(`Skicka brevet "${subject}" till ${list.length} ${list.length === 1 ? 'medlem' : 'medlemmar'}? Det går inte att ångra. Har du skickat ett testbrev först?`)) return;
+    const button = $<HTMLButtonElement>('letter-send');
+    button.disabled = true;
+    let sent = 0;
+    const failed: string[] = [];
+    let stopped = false;
+    // The function takes at most 40 per call.
+    for (let i = 0; i < list.length && !stopped; i += 40) {
+      button.textContent = `Skickar ${Math.min(i + 40, list.length)} av ${list.length} …`;
+      const { data, error } = await supabase.functions.invoke('send-member-letter', { body: { subject, text, ids: list.slice(i, i + 40).map((m) => m.id) } });
+      if (error) {
+        letterFail(`${letterError(error)} ${sent} brev hann skickas. Tryck på knappen igen för att skicka till dem som återstår.`);
+        stopped = true;
+      } else {
+        sent += data?.sent ?? 0;
+        const done = new Set((data?.done ?? []) as string[]);
+        for (const m of list.slice(i, i + 40)) if (done.has(m.id)) letterSent.add(m.email!.toLowerCase());
+        failed.push(...((data?.failed ?? []) as { email: string }[]).map((f) => f.email));
+      }
+    }
+    button.disabled = false;
+    button.textContent = 'Skicka till medlemmarna';
+    updateLetterCount();
+    if (stopped) return;
+    alert(`${sent} brev skickades.${failed.length ? ` Det gick inte att skicka till: ${failed.join(', ')}. Kontrollera adresserna. Tryck på knappen igen för att försöka på nytt med dem.` : ''}`);
   });
 
   // Addresses for a membership letter: only current members who have said yes to letters. Paste them in the BCC field, never To or Cc.

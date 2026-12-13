@@ -39,7 +39,7 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 
 - **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
-- **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), export till CSV och kopiering av adresser till medlemsbrev.
+- **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), export till CSV, bekräftelsemejl, medlemsbrev och kopiering av adresser.
 - **Test:** checklista över saker som ska provas för hand. Bockarna sparas i webbläsaren (localStorage), inte i databasen. Punkterna står direkt i `src/pages/admin.astro`.
 
 Den gula remsan överst på sidorna visar av sig själv publicerade möten (från 14 dagar före) och nästa bortaresa (från 7 dagar före).
@@ -114,11 +114,13 @@ Att tänka på i ett nytt projekt:
 
 Från fliken Medlemmar i `/admin` kan man skicka ett mejl där medlemmen bekräftar sin adress och väljer om hen vill ha medlemsbrev. Mejlet går via [Resend](https://resend.com) genom edge-funktionen `supabase/functions/send-member-confirmation`, och länken leder till `/medlem/bekrafta`.
 
-**Avregistrering från medlemsbrev:** varje medlem har en personlig länk `/medlem/avregistrera/?kod=<confirm_token>` där en knapp anropar `unsubscribe_member_mail()` (sätter `wants_mail` falskt och `declined_mail` sant, rör inget annat). Admin kopierar länken under ”Mer” > ”Kopiera avregistreringslänk” på varje medlem. Medlemsbreven skickas ännu som en gemensam BCC, som inte kan bära personliga länkar; länken kan därför klistras in i personliga brev tills utskick från admin finns.
+**Avregistrering från medlemsbrev:** varje medlem har en personlig länk `/medlem/avregistrera/?kod=<confirm_token>` där en knapp anropar `unsubscribe_member_mail()` (sätter `wants_mail` falskt och `declined_mail` sant, rör inget annat). Admin kopierar länken under ”Mer” > ”Kopiera avregistreringslänk” på varje medlem. 
+
+**Medlemsbrev:** under ”Skriv och skicka medlemsbrev” i fliken Medlemmar skriver man ämne och text och kan skicka ett testbrev till sig själv. Utskicket går genom edge-funktionen `supabase/functions/send-member-letter`: ett personligt mejl per medlem, med ”Hej förnamn!”, en hälsning och medlemmens egen avregistreringslänk (även som `List-Unsubscribe`-huvud). Mottagare är de som har betald avgift för säsongen, har sagt ja till brev, inte avregistrerat sig och har en adress; funktionen kontrollerar det igen och tar högst 40 per anrop (sidan skickar i omgångar). Ingen databasändring behövs. Funktionen är driftsatt 2026-12-13 (version 1). Knappen ”Kopiera e-post till medlemsbrev” finns kvar som reserv (gemensam BCC, utan personlig länk).
 
 - Domänen måste vara verifierad i Resend.
 - `RESEND_API_KEY` ligger som hemlighet för edge-funktioner i Supabase (valfritt även `MAIL_FROM`, `REPLY_TO` och `SITE_URL`).
-- Edge-funktionen driftsätts separat. En push till `main` uppdaterar den inte.
+- Edge-funktionerna (`send-member-confirmation`, `send-member-letter`) driftsätts separat. En push till `main` uppdaterar dem inte.
 
 ## Publicering (GitHub Pages + Cloudflare)
 
