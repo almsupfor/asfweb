@@ -68,21 +68,26 @@ Deno.serve(async (req) => {
   const failed: { id: string; email: string }[] = [];
   for (const m of members ?? []) {
     const link = `${SITE_URL}/medlem/bekrafta/?kod=${m.confirm_token}`;
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: MAIL_FROM,
-        to: [m.email],
-        reply_to: REPLY_TO,
-        subject: 'Bekräfta din e-postadress till Almtuna Supporterförening',
-        text: body(m.first_name, link),
-      }),
-    });
-    if (res.ok) {
-      sent++;
-      await admin.from('members').update({ confirmation_sent_at: new Date().toISOString() }).eq('id', m.id);
-    } else {
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: MAIL_FROM,
+          to: [m.email],
+          reply_to: REPLY_TO,
+          subject: 'Bekräfta din e-postadress till Almtuna Supporterförening',
+          text: body(m.first_name, link),
+        }),
+      });
+      if (res.ok) {
+        sent++;
+        await admin.from('members').update({ confirmation_sent_at: new Date().toISOString() }).eq('id', m.id);
+      } else {
+        failed.push({ id: m.id, email: m.email });
+      }
+    } catch {
+      // A network error for one member must not stop the rest of the batch.
       failed.push({ id: m.id, email: m.email });
     }
     await new Promise((r) => setTimeout(r, 600)); // stay under Resend's request rate limit
