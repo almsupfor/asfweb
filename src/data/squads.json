@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T19:50:36.468Z",
+  "updated": "2026-12-14T21:11:15.448Z",
   "teams": {
     "herr": [
       {
@@ -1075,9 +1075,9 @@
       {
         "name": "Leon De La Gardie",
         "gp": 2,
-        "svs": 53,
+        "svs": 43,
         "ga": 4,
-        "svsPerc": "92.98",
+        "svsPerc": "91.49",
         "gaa": "2.02",
         "so": 0,
         "mip": null
