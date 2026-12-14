@@ -39,7 +39,7 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 
 - **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
-- **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), export till CSV, bekräftelsemejl, medlemsbrev och kopiering av adresser.
+- **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), anmälningar från `/bli-medlem` att godkänna, export till CSV, bekräftelsemejl, medlemsbrev och kopiering av adresser.
 - **Test:** checklista över saker som ska provas för hand. Bockarna sparas i webbläsaren (localStorage), inte i databasen. Punkterna står direkt i `src/pages/admin.astro`.
 
 Den gula remsan överst på sidorna visar av sig själv publicerade möten (från 14 dagar före) och nästa bortaresa (från 7 dagar före).
@@ -101,6 +101,7 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 11. `set_delete_old_bookings_search_path.sql`
 12. `refuse_past_trips_in_book_trip.sql`
 13. `add_member_unsubscribe.sql`
+14. `add_member_applications.sql`
 
 `base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
 
@@ -115,6 +116,8 @@ Att tänka på i ett nytt projekt:
 Från fliken Medlemmar i `/admin` kan man skicka ett mejl där medlemmen bekräftar sin adress och väljer om hen vill ha medlemsbrev. Mejlet går via [Resend](https://resend.com) genom edge-funktionen `supabase/functions/send-member-confirmation`, och länken leder till `/medlem/bekrafta`.
 
 **Avregistrering från medlemsbrev:** varje medlem har en personlig länk `/medlem/avregistrera/?kod=<confirm_token>` där en knapp anropar `unsubscribe_member_mail()` (sätter `wants_mail` falskt och `declined_mail` sant, rör inget annat). Admin kopierar länken under ”Mer” > ”Kopiera avregistreringslänk” på varje medlem. 
+
+**Medlemsanmälan på sajten:** formuläret på `/bli-medlem` anropar `apply_for_membership()` (öppen för anon, som `book_trip()`), som sparar namn, e-post och valet av medlemsbrev i `member_applications`. Tabellen kan bara läsas och raderas av admin. Funktionen avslöjar inte om adressen redan finns, tar högst 200 öppna anmälningar och har ett dolt fält mot robotar. I fliken Medlemmar visas anmälningarna överst; ”Lägg till som medlem” skapar medlemmen (utan betald avgift) och tar bort anmälan. Obehandlade anmälningar raderas efter 90 dagar av ett nattligt `pg_cron`-jobb (`delete-old-applications`). Migrationen `add_member_applications.sql` ska köras av en administratör i Supabase SQL Editor. Körd 2026-12-14.
 
 **Medlemsbrev:** under ”Skriv och skicka medlemsbrev” i fliken Medlemmar skriver man ämne och text och kan skicka ett testbrev till sig själv. Utskicket går genom edge-funktionen `supabase/functions/send-member-letter`: ett personligt mejl per medlem, med ”Hej förnamn!”, en hälsning och medlemmens egen avregistreringslänk (även som `List-Unsubscribe`-huvud). Mottagare är de som har betald avgift för säsongen, har sagt ja till brev, inte avregistrerat sig och har en adress; funktionen kontrollerar det igen och tar högst 40 per anrop (sidan skickar i omgångar). Ingen databasändring behövs. Funktionen är driftsatt 2026-12-13 (version 1). Knappen ”Kopiera e-post till medlemsbrev” finns kvar som reserv (gemensam BCC, utan personlig länk).
 

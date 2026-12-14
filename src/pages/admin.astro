@@ -134,6 +134,11 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       <h2>Medlemmar</h2>
       <p class="meta prose">Medlemsavgiften gäller en säsong, 1 juli till 30 juni. Uppgifterna syns bara för administratörer. Ta bort medlemmar som inte förnyat senast den 30 juni, så som det står i integritetspolicyn. Borttagning går inte att ångra, så exportera gärna en CSV-fil först. Knappen "Ta bort medlem" finns under "Mer" på varje medlem.</p>
       <p class="meta" id="members-summary" aria-live="polite"></p>
+      <div id="applications-box" hidden>
+        <h3>Anmälningar från sajten</h3>
+        <p class="meta prose">Någon har anmält sig på sidan Bli medlem. ”Lägg till som medlem” för över uppgifterna till registret (utan betald avgift) och tar bort anmälan; markera sedan betald på medlemmen när avgiften kommit in. Anmälningar som ingen hanterat raderas automatiskt efter 90 dagar.</p>
+        <div id="applications-list"></div>
+      </div>
       <p class="admin-actions">
         <button type="button" class="button-secondary" id="members-csv">Exportera alla (CSV)</button>
         <button type="button" class="button-secondary" id="members-mail">Kopiera e-post till medlemsbrev</button>
@@ -200,6 +205,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
           <li><label class="check"><input type="checkbox" data-test="12" /><span><strong>Sajten.</strong> Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="13" /><span><strong>Sajten.</strong> Den här fliken: bocka en punkt, ladda om sidan och kontrollera att bocken ligger kvar.</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="14" /><span><strong>Medlemsbrev.</strong> Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med ”Hej förnamn!”, hälsning och länken längst ned?</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="15" /><span><strong>Anmälan.</strong> Fyll i formuläret på /bli-medlem med en egen adress. Syns anmälan överst under Medlemmar? Fungerar ”Lägg till som medlem” och ”Ta bort anmälan”?</span></label></li>
       </ul>
       <p><button type="button" class="button-secondary" id="tests-reset">Rensa alla bockar</button></p>
       </div>
@@ -750,6 +756,37 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     $('members-summary').textContent = `${active.length} medlemmar för säsongen ${seasonLabel(thisSeason)}, varav ${mailable.length} vill ha medlemsbrev. ${members.length - active.length} har ingen betald avgift för säsongen.`;
     renderMembers();
     updateLetterCount();
+    await loadApplications();
+  }
+
+  // Applications made on /bli-medlem. The box stays hidden when there are none or the table does not exist yet.
+  async function loadApplications() {
+    const { data, error } = await supabase.from('member_applications').select('*').order('created_at');
+    const list = (error ? [] : data ?? []) as { id: string; first_name: string; last_name: string; email: string; wants_mail: boolean; created_at: string }[];
+    $('applications-box').hidden = list.length === 0;
+    $('applications-list').replaceChildren(...list.map((a) => {
+      const add = el('button', { type: 'button', class: 'button' }, 'Lägg till som medlem');
+      add.addEventListener('click', async () => {
+        const row = { first_name: a.first_name, last_name: a.last_name, email: a.email, paid_season: null, wants_mail: a.wants_mail, note: `Anmäld på sajten ${a.created_at.slice(0, 10)}` };
+        const { error: insertError } = await supabase.from('members').insert(row);
+        if (insertError) return alert(insertError.code === '23505' ? 'Den e-postadressen finns redan i registret. Ta bort anmälan om den är en dubblett.' : 'Det gick inte att lägga till medlemmen.');
+        const { error: deleteError } = await supabase.from('member_applications').delete().eq('id', a.id);
+        if (deleteError) alert('Medlemmen lades till, men anmälan gick inte att ta bort. Ta bort den för hand.');
+        await loadMembers();
+      });
+      const remove = el('button', { type: 'button', class: 'button-secondary' }, 'Ta bort anmälan');
+      remove.addEventListener('click', async () => {
+        if (!confirm(`Ta bort anmälan från ${a.first_name} ${a.last_name}? Det går inte att ångra.`)) return;
+        const { error: deleteError } = await supabase.from('member_applications').delete().eq('id', a.id);
+        if (deleteError) alert('Det gick inte att ta bort anmälan.');
+        await loadApplications();
+      });
+      return el('div', { class: 'admin-trip' },
+        el('h4', {}, `${a.first_name} ${a.last_name}`),
+        el('p', { class: 'meta' }, `${a.email} · Medlemsbrev: ${a.wants_mail ? 'ja' : 'nej'} · Anmäld ${a.created_at.slice(0, 10)}`),
+        el('p', { class: 'admin-actions' }, add, remove),
+      );
+    }));
   }
 
   function renderMembers() {

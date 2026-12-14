@@ -10,8 +10,78 @@ import PageHead from '../components/PageHead.astro';
   <div class="wrap page">
     <div class="prose">
       <p>Medlemsavgiften är 100 kr och gäller en säsong, från 1 juli till 30 juni.</p>
-      <p class="notice">Medlemsanmälan online öppnar snart. Det går redan nu att bli medlem i samband med våra bortaresor eller möten.<br /><br />Om du har frågor kring medlemskapet kan du mejla oss på <Mail subject="Medlemskap" />.</p>
-      <!-- TODO (senare): medlemsanmälan online med Swish när det går att ta emot betalning på sajten. -->
+      <form id="apply" class="signup" novalidate>
+        <h2>Anmäl dig</h2>
+        <p>Fyll i uppgifterna så får styrelsen din anmälan. Du blir medlem när avgiften är betald, och vi hör av oss om hur du betalar.</p>
+        <div class="field"><label for="ap-first">Förnamn</label><input id="ap-first" type="text" maxlength="80" autocomplete="given-name" required /></div>
+        <div class="field"><label for="ap-last">Efternamn</label><input id="ap-last" type="text" maxlength="80" autocomplete="family-name" required /></div>
+        <div class="field"><label for="ap-email">E-post</label><input id="ap-email" type="email" maxlength="200" autocomplete="email" required /></div>
+        <div class="field hp" aria-hidden="true">
+          <label for="ap-website">Lämna det här fältet tomt</label>
+          <input id="ap-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <label class="check" for="ap-mail">
+          <input id="ap-mail" type="checkbox" />
+          <span>Jag vill få medlemsbrev från föreningen (om möten, bortaresor och annat som rör medlemskapet). Du kan säga nej till fler brev när som helst.</span>
+        </label>
+        <label class="check" for="ap-privacy">
+          <input id="ap-privacy" type="checkbox" />
+          <span>Jag har läst <a href="/integritet">hur föreningen hanterar mina uppgifter</a>.</span>
+        </label>
+        <p class="form-error" id="ap-error" role="alert" hidden></p>
+        <p><button type="submit" class="button" id="ap-submit">Skicka anmälan</button></p>
+      </form>
+      <div id="ap-done" role="status" hidden>
+        <h2>Tack!</h2>
+        <p class="notice">Din anmälan är mottagen. Styrelsen hör av sig till dig om hur du betalar medlemsavgiften. Du blir medlem när den är betald.</p>
+      </div>
+      <noscript><p class="notice">Anmälan behöver JavaScript. Mejla oss på <Mail subject="Medlemskap" /> så hjälper vi dig.</p></noscript>
+      <p class="meta">Du kan också bli medlem i samband med våra bortaresor eller möten. Frågor om medlemskapet: <Mail subject="Medlemskap" />.</p>
     </div>
   </div>
 </Base>
+
+<script>
+  import { supabase } from '../lib/supabase';
+  import { errorText } from '../lib/trips';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('apply');
+  const errorBox = $('ap-error');
+  const showError = (msg: string) => {
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
+  };
+  const finish = () => {
+    form.hidden = true;
+    $('ap-done').hidden = false;
+    $('ap-done').scrollIntoView({ block: 'start' });
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox.hidden = true;
+    const first = $<HTMLInputElement>('ap-first').value.trim();
+    const last = $<HTMLInputElement>('ap-last').value.trim();
+    const email = $<HTMLInputElement>('ap-email').value.trim();
+    if (!first || !last) return showError(errorText('invalid_name'));
+    if (!email) return showError(errorText('invalid_email'));
+    if (!$<HTMLInputElement>('ap-privacy').checked) return showError(errorText('privacy_not_accepted'));
+    const button = $<HTMLButtonElement>('ap-submit');
+    button.disabled = true;
+    // A filled-in hidden field means a robot. Pretend it worked and send nothing.
+    if ($<HTMLInputElement>('ap-website').value) return finish();
+    const { error } = await supabase.rpc('apply_for_membership', {
+      p_first_name: first,
+      p_last_name: last,
+      p_email: email,
+      p_wants_mail: $<HTMLInputElement>('ap-mail').checked,
+      p_privacy_accepted: true,
+    });
+    if (error) {
+      button.disabled = false;
+      return showError(errorText(error.message));
+    }
+    finish();
+  });
+</script>

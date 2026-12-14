@@ -59,6 +59,8 @@ const ERRORS: Record<string, string> = {
   invalid_phone: 'Kontrollera mobilnumret.',
   invalid_passengers: 'Lägg till minst en och högst åtta passagerare.',
   invalid_passenger: 'Fyll i för- och efternamn för alla passagerare.',
+  invalid_name: 'Fyll i både förnamn och efternamn.',
+  too_many_applications: 'Det går inte att ta emot fler anmälningar just nu. Mejla föreningen så hjälper vi dig.',
   trip_not_found: 'Resan hittades inte.',
   trip_closed: 'Anmälan är stängd för den här resan.',
   trip_full: 'Det finns inte tillräckligt många platser kvar.',
