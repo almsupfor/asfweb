@@ -2,10 +2,11 @@
 // login is checked with am_i_admin(). Secrets (set with `supabase secrets set`): RESEND_API_KEY, and optionally MAIL_FROM,
 // REPLY_TO, SITE_URL. SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 //
-// Request body: { subject, text, ids?: string[], test?: boolean }
+// Request body: { subject, text, ids?: string[], test?: boolean, season?: number }
 //   test: true  -> one mail to the caller's own address with a dummy link; nothing else is touched.
 //   otherwise   -> the members in `ids` (at most MAX_PER_CALL per call; the admin page sends the list in chunks).
-// Whatever ids the caller sends, only members who are on a paid current season, have said yes to letters, have not unsubscribed
+//   season: the paid season of the recipients. Only the running season (default) or the one before it (a renewal reminder).
+// Whatever ids the caller sends, only members whose paid season matches, who have said yes to letters, have not unsubscribed
 // and have an address are mailed.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -29,7 +30,7 @@ const currentSeason = (d = new Date()) => (d.getUTCMonth() >= 6 ? d.getUTCFullYe
 
 const unsubscribeLink = (token: string) => `${SITE_URL}/medlem/avregistrera/?kod=${token}`;
 
-const letter = (firstName: string, text: string, token: string) => `Hej ${firstName}!
+const letter = (firstName: string, text: string, token: string, lapsed = false) => `Hej ${firstName}!
 
 ${text.trim()}
 
@@ -37,7 +38,7 @@ Hälsningar
 Almtuna Supporterförening
 
 --
-Du får det här brevet för att du är medlem och har sagt ja till medlemsbrev. Vill du inte ha fler brev kan du säga nej här (du är fortfarande medlem):
+Du får det här brevet för att du ${lapsed ? 'har varit' : 'är'} medlem och har sagt ja till medlemsbrev. Vill du inte ha fler brev kan du säga nej här${lapsed ? '' : ' (du är fortfarande medlem)'}:
 ${unsubscribeLink(token)}
 
 Så hanterar vi dina uppgifter: ${SITE_URL}/integritet/
@@ -59,6 +60,7 @@ Deno.serve(async (req) => {
   let text = '';
   let ids: string[] = [];
   let test = false;
+  let season = currentSeason();
   try {
     const parsed = await req.json();
     // A subject is one line: line breaks in it could be used to inject headers.
@@ -66,9 +68,12 @@ Deno.serve(async (req) => {
     text = typeof parsed?.text === 'string' ? parsed.text : '';
     ids = Array.isArray(parsed?.ids) ? parsed.ids.filter((x: unknown) => typeof x === 'string') : [];
     test = parsed?.test === true;
+    if (parsed?.season !== undefined) season = Number(parsed.season);
   } catch {
     return json({ error: 'bad_request' }, 400);
   }
+  if (season !== currentSeason() && season !== currentSeason() - 1) return json({ error: 'bad_season' }, 400);
+  const lapsed = season < currentSeason();
   if (!subject || !text.trim()) return json({ error: 'empty' }, 400);
   if (subject.length > MAX_SUBJECT || text.length > MAX_TEXT) return json({ error: 'too_long' }, 400);
 
@@ -92,7 +97,7 @@ Deno.serve(async (req) => {
     if (!to) return json({ error: 'no_address' }, 400);
     // The dummy token matches nobody, so the link in a test mail shows "link does not match" and changes nothing.
     const dummy = '00000000-0000-0000-0000-000000000000';
-    const res = await send(to, `[Test] ${subject}`, letter('Förnamn', text, dummy), dummy);
+    const res = await send(to, `[Test] ${subject}`, letter('Förnamn', text, dummy, lapsed), dummy);
     return res.ok ? json({ sent: 1, failed: [] }) : json({ sent: 0, failed: [{ id: 'test', email: to }] });
   }
 
@@ -104,7 +109,7 @@ Deno.serve(async (req) => {
     .from('members')
     .select('id, first_name, email, confirm_token')
     .in('id', ids)
-    .eq('paid_season', currentSeason())
+    .eq('paid_season', season)
     .eq('wants_mail', true)
     .eq('declined_mail', false)
     .not('email', 'is', null);
@@ -115,7 +120,7 @@ Deno.serve(async (req) => {
   const done: string[] = [];
   for (const m of members ?? []) {
     try {
-      const res = await send(m.email, subject, letter(m.first_name, text, m.confirm_token), m.confirm_token);
+      const res = await send(m.email, subject, letter(m.first_name, text, m.confirm_token, lapsed), m.confirm_token);
       if (res.ok) {
         sent++;
         done.push(m.id);

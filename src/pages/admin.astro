@@ -149,6 +149,8 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
         <summary>Skriv och skicka medlemsbrev</summary>
         <form id="letter-form" class="signup" novalidate>
           <p class="meta prose">Ett personligt mejl går till varje medlem som har betalat för säsongen och sagt ja till medlemsbrev. Brevet börjar med ”Hej förnamn!” och slutar med en hälsning och en länk där medlemmen kan säga nej till fler brev. Skriv bara själva texten, som vanlig text utan formatering.</p>
+          <div class="field"><label for="lt-audience">Mottagare</label><select id="lt-audience"></select></div>
+          <p class="admin-actions"><button type="button" class="button-secondary" id="letter-renewal-draft">Fyll i förslag på påminnelse</button></p>
           <div class="field"><label for="lt-subject">Ämne</label><input id="lt-subject" type="text" maxlength="150" autocomplete="off" /></div>
           <div class="field"><label for="lt-text">Text</label><textarea id="lt-text" rows="10" maxlength="10000"></textarea></div>
           <p class="meta" id="letter-count" aria-live="polite"></p>
@@ -208,6 +210,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
           <li><label class="check"><input type="checkbox" data-test="15" /><span><strong>Anmälan.</strong> Fyll i formuläret på /bli-medlem med en egen adress. Syns anmälan överst under Medlemmar? Fungerar ”Lägg till som medlem” och ”Ta bort anmälan”?</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="16" /><span><strong>Anmälan.</strong> Fyll i formuläret på /bli-medlem med en adress som redan finns i medlemsregistret. Du ska få samma tack som alla andra, men ingen ny anmälan ska dyka upp i admin (så att ingen kan ta reda på vem som är medlem).</span></label></li>
           <li><label class="check"><input type="checkbox" data-test="17" /><span><strong>Avregistrering.</strong> Lägg till en provmedlem med din egen adress och ”ja” till medlemsbrev. Under ”Mer”: kopiera avregistreringslänken och öppna den. Tryck på knappen. Står medlemmen därefter som ”Sagt nej, inget mejl”? Ta bort provmedlemmen efteråt. Skicka inget medlemsbrev under provet, eftersom det går till alla som är giltiga och har sagt ja.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-test="18" /><span><strong>Påminnelse.</strong> Medlemsbrev: tryck på ”Fyll i förslag på påminnelse”. Väljs rätt mottagargrupp och går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.</span></label></li>
       </ul>
       <p><button type="button" class="button-secondary" id="tests-reset">Rensa alla bockar</button></p>
       </div>
@@ -971,11 +974,34 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
   // Membership letters: one personal mail per member with a personal "no more letters" link, sent by the send-member-letter function.
   // That function checks again who may be mailed. Addresses already mailed in this page session are skipped if a send is repeated.
   const letterSent = new Set<string>(); // lower-case addresses
+  // Whose paid season the letter goes to: the running one, or last season's (members who have not renewed).
+  const audienceSelect = $<HTMLSelectElement>('lt-audience');
+  audienceSelect.replaceChildren(
+    el('option', { value: String(thisSeason) }, `Betalat ${seasonLabel(thisSeason)} (säsongen som pågår)`),
+    el('option', { value: String(thisSeason - 1) }, `Betalat ${seasonLabel(thisSeason - 1)} men inte förnyat (påminnelse)`),
+  );
+  const letterSeason = () => Number(audienceSelect.value);
+  audienceSelect.addEventListener('change', () => {
+    letterSent.clear();
+    updateLetterCount();
+  });
+  $('letter-renewal-draft').addEventListener('click', () => {
+    const subject = $<HTMLInputElement>('lt-subject');
+    const text = $<HTMLTextAreaElement>('lt-text');
+    if ((subject.value.trim() || text.value.trim()) && !confirm('Det du har skrivit ersätts av förslaget. Fortsätta?')) return;
+    // Before 1 July the reminder is for the season that starts then; after it, for the one that has just started.
+    const next = new Date().getMonth() >= 6 ? thisSeason : thisSeason + 1;
+    audienceSelect.value = String(next === thisSeason ? thisSeason - 1 : thisSeason);
+    subject.value = `Förnya ditt medlemskap ${seasonLabel(next)}`;
+    text.value = `Medlemskapet i Almtuna Supporterförening gäller en säsong, 1 juli till 30 juni. För att vara medlem ${seasonLabel(next)} kostar det 100 kr. [Så här betalar du: Swish eller kontant till …]\n\nVill du inte förnya tar vi bort dina uppgifter ur medlemsregistret.`;
+    letterSent.clear();
+    updateLetterCount();
+  });
   const letterRecipients = () => {
     const seen = new Set<string>();
     return members.filter((m) => {
       const key = m.email?.toLowerCase();
-      if (!key || !isActive(m) || !m.wants_mail || m.declined_mail || letterSent.has(key) || seen.has(key)) return false;
+      if (!key || m.paid_season !== letterSeason() || !m.wants_mail || m.declined_mail || letterSent.has(key) || seen.has(key)) return false;
       seen.add(key); // a shared address gets one letter
       return true;
     });
@@ -1000,7 +1026,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     const { subject, text } = letterForm();
     if (!subject || !text.trim()) return letterFail('Skriv både ämne och text först.');
     letterFail('');
-    const { data, error } = await supabase.functions.invoke('send-member-letter', { body: { subject, text, test: true } });
+    const { data, error } = await supabase.functions.invoke('send-member-letter', { body: { subject, text, test: true, season: letterSeason() } });
     if (error) return letterFail(letterError(error));
     alert(data?.sent ? 'Testbrevet är skickat till din inloggningsadress. Länken längst ned i testbrevet är en provlänk och ändrar ingenting.' : 'Det gick inte att skicka testbrevet.');
   });
@@ -1011,6 +1037,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     if (!subject || !text.trim()) return letterFail('Skriv både ämne och text först.');
     const list = letterRecipients();
     if (list.length === 0) return letterFail('Ingen medlem kan få brevet just nu.');
+    if (/\[[^\]]*…\]/.test(text)) return letterFail('Texten har kvar en plats att fylla i inom hakparentes. Skriv in uppgiften först.');
     letterFail('');
     if (!confirm(`Skicka brevet "${subject}" till ${list.length} ${list.length === 1 ? 'medlem' : 'medlemmar'}? Det går inte att ångra. Har du skickat ett testbrev först?`)) return;
     const button = $<HTMLButtonElement>('letter-send');
@@ -1021,7 +1048,7 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
     // The function takes at most 40 per call.
     for (let i = 0; i < list.length && !stopped; i += 40) {
       button.textContent = `Skickar ${Math.min(i + 40, list.length)} av ${list.length} …`;
-      const { data, error } = await supabase.functions.invoke('send-member-letter', { body: { subject, text, ids: list.slice(i, i + 40).map((m) => m.id) } });
+      const { data, error } = await supabase.functions.invoke('send-member-letter', { body: { subject, text, ids: list.slice(i, i + 40).map((m) => m.id), season: letterSeason() } });
       if (error) {
         letterFail(`${letterError(error)} ${sent} brev hann skickas. Tryck på knappen igen för att skicka till dem som återstår.`);
         stopped = true;
