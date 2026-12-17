@@ -207,3 +207,7 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .status-waiting { border-style: dashed; }
 .admin-table td, .admin-table th { text-align: left; }
 .checklist { list-style: none; padding: 0; margin: 0 0 1rem; }
+.checklist li { padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.test-extra { display: flex; flex-wrap: wrap; column-gap: 1.25rem; padding-inline-start: 1.85rem; }
+.test-extra > * { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.checklist textarea[hidden] { display: none; }

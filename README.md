@@ -1,6 +1,6 @@
 # Almtuna Supporterförening – almtunasupporter.se
 
-Webbplats för Almtuna Supporterförening, som är fristående från Almtuna IS. Byggd med [Astro](https://astro.build) 5 som statisk sajt, publicerad med GitHub Pages bakom Cloudflare. Bortaresor, möten och medlemsregister ligger i [Supabase](https://supabase.com).
+Webbplats för Almtuna Supporterförening, som är fristående från Almtuna IS. Byggd med [Astro](https://astro.build) 7 som statisk sajt, publicerad med GitHub Pages bakom Cloudflare. Bortaresor, möten och medlemsregister ligger i [Supabase](https://supabase.com).
 
 ## Läs det här först
 
@@ -37,10 +37,10 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 
 ### På `/admin` (ingen kod behövs)
 
-- **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
+- **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda, kopiera länken till anmälan och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
 - **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), anmälningar från `/bli-medlem` att godkänna, export till CSV, bekräftelsemejl, medlemsbrev och kopiering av adresser.
-- **Test:** checklista över saker som ska provas för hand. Bockarna sparas i webbläsaren (localStorage), inte i databasen. Punkterna står direkt i `src/pages/admin.astro`.
+- **Test:** checklista över saker som ska provas för hand, grupperad efter hur mycket provet påverkar, med anteckningsfält och knappen ”Kopiera resultat”. Adressen `/admin/#test` öppnar fliken direkt. Bockar och anteckningar sparas i webbläsaren (localStorage), inte i databasen. Punkterna står i listan `testGroups` överst i `src/pages/admin.astro`; ge en ny punkt ett nytt nummer och återanvänd aldrig ett gammalt.
 
 Den gula remsan överst på sidorna visar av sig själv publicerade möten (från 14 dagar före) och nästa bortaresa (från 7 dagar före).
 

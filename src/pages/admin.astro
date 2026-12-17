@@ -34,6 +34,45 @@ Matchbiljett ingår inte i priset och köps separat. [Mer information om biljett
 Hemfärd sker direkt efter matchen.
 
 Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
+// Manual test checklist on the Test tab. Ticks and notes are stored per id, so never renumber or reuse an id.
+const testLinks = {
+  start: ['/', 'Startsidan'],
+  matcher: ['/matcher/', 'Matcher'],
+  bortaresor: ['/bortaresor/', 'Bortaresor'],
+  laget: ['/laget/', 'Laget'],
+  blimedlem: ['/bli-medlem/', 'Bli medlem'],
+  integritet: ['/integritet/', 'Integritet'],
+  sitemap: ['/sitemap.xml', 'sitemap.xml'],
+  robots: ['/robots.txt', 'robots.txt'],
+} as const;
+const testGroups: { title: string; intro: string; items: { id: number; area: string; text: string; links?: (keyof typeof testLinks)[] }[] }[] = [
+  { title: 'Går att prova direkt', intro: 'Inget ändras på sajten. Testbrev går bara till dig själv.', items: [
+    { id: 11, area: 'Mobil', text: 'Gå igenom sajten på en riktig telefon: meny, Matcher, Bortaresor, Laget och admin. Är något trångt eller svårläst?', links: ['start', 'matcher', 'bortaresor', 'laget'] },
+    { id: 19, area: 'Matcher', text: 'Stämmer det senaste resultatet och nästa match? Står tabellen och truppen under Laget rätt? Sidorna uppdateras bara några gånger per dygn.', links: ['matcher', 'laget'] },
+    { id: 0, area: 'Kalender', text: 'Matcher: tryck på ”Prenumerera på matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid?', links: ['matcher'] },
+    { id: 1, area: 'Kalender', text: 'Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?', links: ['matcher'] },
+    { id: 14, area: 'Medlemsbrev', text: 'Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med ”Hej förnamn!”, hälsning och länken längst ned?' },
+    { id: 18, area: 'Påminnelse', text: 'Medlemsbrev: tryck på ”Fyll i förslag på påminnelse”. Väljs rätt mottagargrupp och går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
+    { id: 6, area: 'Export', text: 'Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?' },
+    { id: 13, area: 'Sajten', text: 'Den här fliken: bocka en punkt och skriv en anteckning, ladda om sidan och kontrollera att båda ligger kvar. Tryck sedan på ”Kopiera resultat” och klistra in någonstans.' },
+    { id: 12, area: 'Sajten', text: 'Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?', links: ['sitemap', 'robots'] },
+  ] },
+  { title: 'Med provuppgifter', intro: 'Städa efteråt. En publicerad provresa syns för alla besökare tills du tar bort den.', items: [
+    { id: 15, area: 'Anmälan', text: 'Fyll i formuläret på /bli-medlem med en egen adress. Syns anmälan överst under Medlemmar? Fungerar ”Lägg till som medlem” och ”Ta bort anmälan”?', links: ['blimedlem'] },
+    { id: 16, area: 'Anmälan', text: 'Fyll i formuläret på /bli-medlem med en adress som redan finns i medlemsregistret. Du ska få samma tack som alla andra, men ingen ny anmälan ska dyka upp i admin (så att ingen kan ta reda på vem som är medlem).', links: ['blimedlem'] },
+    { id: 7, area: 'Medlemmar', text: 'Lägg till en provmedlem, ändra den och ta bort den under ”Mer”. Fungerar alla tre stegen och visas felmeddelande om något går snett?' },
+    { id: 17, area: 'Avregistrering', text: 'Lägg till en provmedlem med din egen adress och ”ja” till medlemsbrev. Under ”Mer”: kopiera avregistreringslänken och öppna den. Tryck på knappen. Står medlemmen därefter som ”Sagt nej, inget mejl”? Ta bort provmedlemmen efteråt. Skicka inget medlemsbrev under provet, eftersom det går till alla som är giltiga och har sagt ja.' },
+    { id: 8, area: 'Utskick', text: 'Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.' },
+    { id: 3, area: 'Bortaresor', text: 'Det finns ingen resa förrän du skapar en. Skapa en provresa under Resor: titel ”PROVRESA – anmäl dig inte”, datum långt fram, publicerad och öppen. Den syns för alla besökare tills du tar bort den. Gör en provanmälan på Bortaresor. Syns den under resan i admin, med rätt pris för medlem eller övrig?', links: ['bortaresor'] },
+    { id: 4, area: 'Bortaresor', text: 'Ta bort provanmälan under ”Visa anmälda”. Försvinner den, och blir platsen ledig igen? Ta sedan bort provresan.' },
+    { id: 5, area: 'Bortaresor', text: 'Skapa en publicerad provresa med ett datum som har varit (den syns inte i listan på Bortaresor). Tryck på ”Kopiera anmälningslänk” på resan och öppna länken. Står det ”Resan har redan varit” utan formulär? Ta bort provresan efteråt.' },
+  ] },
+  { title: 'Riktiga utskick och andra personer', intro: 'Gör de här bara när du verkligen menar det. De är inga prov.', items: [
+    { id: 9, area: 'Utskick', text: 'Skicka bekräftelserna till övriga medlemmar. Kontrollera därefter i databasen.' },
+    { id: 2, area: 'Inloggning', text: 'Kollaboratören loggar in på /admin med inloggningslänken från e-post och ser flikarna Resor, Möten och Medlemmar.' },
+    { id: 10, area: 'Integritet', text: 'Styrelsen läser igenom /integritet och godkänner texten.', links: ['integritet'] },
+  ] },
+];
 ---
 <Base title="Admin" noindex>
   <PageHead title="Admin" />
@@ -189,30 +228,34 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
 
       <div role="tabpanel" id="pane-tests" aria-labelledby="tab-tests" hidden>
       <h2>Test</h2>
-      <p class="meta prose">Saker som behöver provas för hand. Bockarna sparas bara i den här webbläsaren, så de följer inte med till en annan enhet.</p>
+      <p class="meta prose">Saker som behöver provas för hand. Bockar och anteckningar sparas bara i den här webbläsaren. Tryck på ”Kopiera resultat” när du är klar, så kan du skicka vidare vad som gick bra och inte.</p>
       <p class="meta" id="tests-summary" aria-live="polite"></p>
-      <ul class="checklist" id="tests-list">
-          <li><label class="check"><input type="checkbox" data-test="0" /><span><strong>Kalender.</strong> Matcher: tryck på ”Prenumerera på matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="1" /><span><strong>Kalender.</strong> Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="2" /><span><strong>Inloggning.</strong> Kollaboratören loggar in på /admin med inloggningslänken från e-post och ser flikarna Resor, Möten och Medlemmar.</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="3" /><span><strong>Bortaresor.</strong> Gör en provanmälan till en kommande resa på sidan Bortaresor. Syns den under resan i admin, med rätt pris för medlem eller övrig?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="4" /><span><strong>Bortaresor.</strong> Ta bort provanmälan i admin. Försvinner den, och blir platsen ledig igen?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="5" /><span><strong>Bortaresor.</strong> Försök anmäla till en resa som redan varit. Vägrar sidan?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="6" /><span><strong>Export.</strong> Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="7" /><span><strong>Medlemmar.</strong> Lägg till en provmedlem, ändra den och ta bort den under ”Mer”. Fungerar alla tre stegen och visas felmeddelande om något går snett?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="8" /><span><strong>Utskick.</strong> Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="9" /><span><strong>Utskick.</strong> Skicka bekräftelserna till övriga medlemmar. Kontrollera därefter i databasen.</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="10" /><span><strong>Integritet.</strong> Styrelsen läser igenom /integritet och godkänner texten.</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="11" /><span><strong>Mobil.</strong> Gå igenom sajten på en riktig telefon: meny, Matcher, Bortaresor, Laget och admin. Är något trångt eller svårläst?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="12" /><span><strong>Sajten.</strong> Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="13" /><span><strong>Sajten.</strong> Den här fliken: bocka en punkt, ladda om sidan och kontrollera att bocken ligger kvar.</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="14" /><span><strong>Medlemsbrev.</strong> Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med ”Hej förnamn!”, hälsning och länken längst ned?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="15" /><span><strong>Anmälan.</strong> Fyll i formuläret på /bli-medlem med en egen adress. Syns anmälan överst under Medlemmar? Fungerar ”Lägg till som medlem” och ”Ta bort anmälan”?</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="16" /><span><strong>Anmälan.</strong> Fyll i formuläret på /bli-medlem med en adress som redan finns i medlemsregistret. Du ska få samma tack som alla andra, men ingen ny anmälan ska dyka upp i admin (så att ingen kan ta reda på vem som är medlem).</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="17" /><span><strong>Avregistrering.</strong> Lägg till en provmedlem med din egen adress och ”ja” till medlemsbrev. Under ”Mer”: kopiera avregistreringslänken och öppna den. Tryck på knappen. Står medlemmen därefter som ”Sagt nej, inget mejl”? Ta bort provmedlemmen efteråt. Skicka inget medlemsbrev under provet, eftersom det går till alla som är giltiga och har sagt ja.</span></label></li>
-          <li><label class="check"><input type="checkbox" data-test="18" /><span><strong>Påminnelse.</strong> Medlemsbrev: tryck på ”Fyll i förslag på påminnelse”. Väljs rätt mottagargrupp och går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.</span></label></li>
-      </ul>
-      <p><button type="button" class="button-secondary" id="tests-reset">Rensa alla bockar</button></p>
+      <div id="tests-list">
+        {testGroups.map((g) => (
+          <>
+            <h3 class="section-gap">{g.title}</h3>
+            <p class="meta prose">{g.intro}</p>
+            <ul class="checklist prose">
+              {g.items.map((t) => (
+                <li data-item={t.id}>
+                  <label class="check"><input type="checkbox" data-test={t.id} /><span><strong>{t.area}.</strong> {t.text}</span></label>
+                  <div class="test-extra">
+                    {t.links?.map((k) => (
+                      <a href={testLinks[k][0]} target="_blank" rel="noopener">{testLinks[k][1]}<span class="sr-only"> (öppnas i ny flik)</span></a>
+                    ))}
+                    <button type="button" class="link-button" aria-expanded="false" aria-controls={`test-note-${t.id}`}>Anteckna</button>
+                  </div>
+                  <textarea id={`test-note-${t.id}`} data-note={t.id} rows="3" aria-label={`Anteckning: ${t.area}`} hidden></textarea>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </div>
+      <p class="admin-actions">
+        <button type="button" class="button" id="tests-copy">Kopiera resultat</button>
+        <button type="button" class="button-secondary" id="tests-reset">Rensa bockar och anteckningar</button>
+      </p>
       </div>
     </section>
   </div>
@@ -352,11 +395,16 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       t.tabIndex = on ? 0 : -1;
       $(t.getAttribute('aria-controls')!).hidden = !on;
     }
+    history.replaceState(null, '', tab.id === 'tab-tests' ? '#test' : location.pathname);
   }
-  // Manual test checklist; ticks are kept in this browser only.
+  // Manual test checklist; ticks and notes are kept in this browser only.
   const testBoxes = [...document.querySelectorAll<HTMLInputElement>('#tests-list input[data-test]')];
+  const testNotes = [...document.querySelectorAll<HTMLTextAreaElement>('#tests-list textarea[data-note]')];
   const TESTS_KEY = 'asf-admin-tests';
-  const testsDone: string[] = (() => { try { return JSON.parse(localStorage.getItem(TESTS_KEY) || '[]'); } catch { return []; } })();
+  const NOTES_KEY = 'asf-admin-test-notes';
+  const stored = <T,>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') ?? fallback; } catch { return fallback; } };
+  const testsDone = stored<string[]>(TESTS_KEY, []);
+  const notes = stored<Record<string, string>>(NOTES_KEY, {});
   function testsSummary() {
     $('tests-summary').textContent = `${testBoxes.filter((b) => b.checked).length} av ${testBoxes.length} klara`;
   }
@@ -367,9 +415,53 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       testsSummary();
     });
   });
+  testNotes.forEach((n) => {
+    const toggle = n.closest('li')!.querySelector('button')!;
+    const show = (on: boolean) => {
+      n.hidden = !on;
+      toggle.setAttribute('aria-expanded', String(on));
+    };
+    n.value = notes[n.dataset.note!] ?? '';
+    show(!!n.value);
+    toggle.addEventListener('click', () => {
+      show(n.hidden);
+      if (!n.hidden) n.focus();
+    });
+    n.addEventListener('input', () => {
+      notes[n.dataset.note!] = n.value;
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    });
+  });
+  // Plain text with every item that is ticked or has a note, followed by the ones left.
+  $('tests-copy').addEventListener('click', async () => {
+    const done: string[] = [];
+    const left: string[] = [];
+    for (const box of testBoxes) {
+      const li = box.closest('li')!;
+      const note = li.querySelector('textarea')!.value.trim();
+      const name = `${box.dataset.test} ${li.querySelector('.check span')!.textContent!.trim()}`;
+      if (box.checked || note) done.push(`${box.checked ? '[klar]' : '[inte klar]'} ${name}${note ? `\n  Anteckning: ${note}` : ''}`);
+      else left.push(box.dataset.test!);
+    }
+    const text = [`Testresultat ${new Date().toLocaleDateString('sv-SE')}`, ...done, `Inte provade: ${left.join(', ') || 'inga'}`].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('Resultatet är kopierat. Klistra in det där du vill skicka det.');
+    } catch {
+      prompt('Kopiera resultatet:', text);
+    }
+  });
   $('tests-reset').addEventListener('click', () => {
+    if (!confirm('Rensa alla bockar och anteckningar?')) return;
     testBoxes.forEach((b) => (b.checked = false));
+    testNotes.forEach((n) => {
+      n.value = '';
+      n.hidden = true;
+      n.closest('li')!.querySelector('button')!.setAttribute('aria-expanded', 'false');
+      delete notes[n.dataset.note!];
+    });
     localStorage.removeItem(TESTS_KEY);
+    localStorage.removeItem(NOTES_KEY);
     testsSummary();
   });
   testsSummary();
@@ -383,6 +475,8 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       next.focus();
     });
   });
+  // /admin/#test opens the Test tab, and it stays open after a reload (a phone often reloads a page left in the background).
+  if (location.hash === '#test') selectTab($<HTMLButtonElement>('tab-tests'));
 
   // ---- Trips --------------------------------------------------------------
 
@@ -438,10 +532,22 @@ Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
       if (error) alert('Det gick inte att ta bort resan.');
       await loadTrips();
     });
+    const link = el('button', { type: 'button', class: 'button-secondary' }, 'Kopiera anmälningslänk');
+    link.addEventListener('click', async () => {
+      const url = `${location.origin}/bortaresor/anmalan/?resa=${t.id}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert('Länken till anmälan är kopierad.');
+      } catch {
+        prompt('Kopiera länken:', url);
+      }
+    });
+    // A draft has no working sign-up page, and an external trip is signed up for elsewhere.
+    const actions = t.published && !t.external_url ? [show, link, edit, del] : [show, edit, del];
     return el('div', { class: 'admin-trip' },
       el('h3', {}, t.title),
       el('p', { class: 'meta' }, `${fmtTripDate(t.trip_date)} · ${t.published ? 'Publicerad' : 'Utkast'} · ${t.is_open ? 'Öppen' : 'Stängd'} · ${t.external_url ? 'Anmälan via extern länk' : `Anmälda ${taken} / ${t.capacity}`} · Medlem ${kr(t.price_member)}, övriga ${kr(t.price_other)}`),
-      el('p', { class: 'admin-actions' }, show, edit, del),
+      el('p', { class: 'admin-actions' }, ...actions),
       bookings,
     );
   }
