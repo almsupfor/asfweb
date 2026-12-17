@@ -49,19 +49,19 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
   { title: 'Går att prova direkt', intro: 'Inget ändras på sajten. Testbrev går bara till dig själv.', items: [
     { id: 11, area: 'Mobil', text: 'Gå igenom sajten på en riktig telefon: meny, Matcher, Bortaresor, Laget och admin. Är något trångt eller svårläst?', links: ['start', 'matcher', 'bortaresor', 'laget'] },
     { id: 19, area: 'Matcher', text: 'Stämmer det senaste resultatet och nästa match? Står tabellen och truppen under Laget rätt? Sidorna uppdateras bara några gånger per dygn.', links: ['matcher', 'laget'] },
-    { id: 0, area: 'Kalender', text: 'Matcher: tryck på ”Prenumerera på matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid?', links: ['matcher'] },
+    { id: 0, area: 'Kalender', text: 'Matcher: tryck på ”Prenumerera på matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid? På Android: prova ”Lägg till i Google Kalender”. Skriv i anteckningen vilken telefon du har.', links: ['matcher'] },
     { id: 1, area: 'Kalender', text: 'Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?', links: ['matcher'] },
-    { id: 14, area: 'Medlemsbrev', text: 'Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med ”Hej förnamn!”, hälsning och länken längst ned?' },
-    { id: 18, area: 'Påminnelse', text: 'Medlemsbrev: tryck på ”Fyll i förslag på påminnelse”. Väljs rätt mottagargrupp och går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
+    { id: 14, area: 'Medlemsbrev', text: 'Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med hälsning och länk längst ned? I testbrevet står det ”Hej Förnamn!” och länken ändrar ingenting. Det är meningen.' },
+    { id: 18, area: 'Påminnelse', text: 'Medlemsbrev: tryck på ”Fyll i förslag på påminnelse”. Före 1 juli ska mottagarna vara de som betalat för säsongen som pågår, och ämnet gälla nästa säsong. Går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
     { id: 6, area: 'Export', text: 'Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?' },
     { id: 13, area: 'Sajten', text: 'Den här fliken: bocka en punkt och skriv en anteckning, ladda om sidan och kontrollera att båda ligger kvar. Tryck sedan på ”Kopiera resultat” och klistra in någonstans.' },
     { id: 12, area: 'Sajten', text: 'Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?', links: ['sitemap', 'robots'] },
   ] },
   { title: 'Med provuppgifter', intro: 'Städa efteråt. En publicerad provresa syns för alla besökare tills du tar bort den.', items: [
-    { id: 15, area: 'Anmälan', text: 'Fyll i formuläret på /bli-medlem med en egen adress. Syns anmälan överst under Medlemmar? Fungerar ”Lägg till som medlem” och ”Ta bort anmälan”?', links: ['blimedlem'] },
+    { id: 15, area: 'Anmälan', text: 'Fyll i formuläret på /bli-medlem med en adress som inte finns i registret (till exempel din Gmail-adress med +test före @). Syns anmälan överst under Medlemmar? Fungerar ”Lägg till som medlem” och ”Ta bort anmälan”?', links: ['blimedlem'] },
     { id: 16, area: 'Anmälan', text: 'Fyll i formuläret på /bli-medlem med en adress som redan finns i medlemsregistret. Du ska få samma tack som alla andra, men ingen ny anmälan ska dyka upp i admin (så att ingen kan ta reda på vem som är medlem).', links: ['blimedlem'] },
     { id: 7, area: 'Medlemmar', text: 'Lägg till en provmedlem, ändra den och ta bort den under ”Mer”. Fungerar alla tre stegen och visas felmeddelande om något går snett?' },
-    { id: 17, area: 'Avregistrering', text: 'Lägg till en provmedlem med din egen adress och ”ja” till medlemsbrev. Under ”Mer”: kopiera avregistreringslänken och öppna den. Tryck på knappen. Står medlemmen därefter som ”Sagt nej, inget mejl”? Ta bort provmedlemmen efteråt. Skicka inget medlemsbrev under provet, eftersom det går till alla som är giltiga och har sagt ja.' },
+    { id: 17, area: 'Avregistrering', text: 'Lägg till en provmedlem med en egen adress som inte redan finns i registret (till exempel med +test före @) och ”ja” till medlemsbrev. Under ”Mer”: kopiera avregistreringslänken och öppna den. Tryck på knappen. Står medlemmen därefter som ”Sagt nej, inget mejl”? Ta bort provmedlemmen efteråt. Skicka inget medlemsbrev under provet, eftersom det går till alla som är giltiga och har sagt ja.' },
     { id: 8, area: 'Utskick', text: 'Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.' },
     { id: 3, area: 'Bortaresor', text: 'Det finns ingen resa förrän du skapar en. Skapa en provresa under Resor: titel ”PROVRESA – anmäl dig inte”, datum långt fram, publicerad och öppen. Den syns för alla besökare tills du tar bort den. Gör en provanmälan på Bortaresor. Syns den under resan i admin, med rätt pris för medlem eller övrig?', links: ['bortaresor'] },
     { id: 4, area: 'Bortaresor', text: 'Ta bort provanmälan under ”Visa anmälda”. Försvinner den, och blir platsen ledig igen? Ta sedan bort provresan.' },
@@ -387,6 +387,14 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
 
   // ---- Tabs ---------------------------------------------------------------
 
+  // Fetch again when a tab is opened, so sign-ups made meanwhile (for example in another browser tab) show up.
+  function reloadTab(tab: HTMLButtonElement) {
+    if (panel.hidden) return;
+    if (tab.id === 'tab-trips') loadTrips();
+    else if (tab.id === 'tab-meetings') loadMeetings();
+    else if (tab.id === 'tab-members') loadMembers();
+  }
+
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   function selectTab(tab: HTMLButtonElement) {
     for (const t of tabs) {
@@ -467,11 +475,15 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
   testsSummary();
 
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('click', () => {
+      selectTab(tab);
+      reloadTab(tab);
+    });
     tab.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
       selectTab(next);
+      reloadTab(next);
       next.focus();
     });
   });
