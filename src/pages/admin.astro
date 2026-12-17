@@ -51,7 +51,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 20, area: 'Tryckytor', text: 'Matcher och Laget i mobilen: går länkarna i listorna (till exempel Matchbiljetter och Lagsida) lätt att träffa med tummen?', links: ['matcher', 'laget'] },
     { id: 22, area: 'Resultat', text: 'Titta på Matcher sent på kvällen efter nästa match, eller nästa morgon. Har resultatet kommit in? Anteckna ungefär när du såg det.', links: ['matcher'] },
     { id: 19, area: 'Matcher', text: 'Stämmer det senaste resultatet och nästa match? Står tabellen och truppen under Laget rätt? Sidorna uppdateras bara några gånger per dygn.', links: ['matcher', 'laget'] },
-    { id: 0, area: 'Kalender', text: 'Matcher: tryck på ”Prenumerera på matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid? På Android: prova ”Lägg till i Google Kalender”. Skriv i anteckningen vilken telefon du har.', links: ['matcher'] },
+    { id: 0, area: 'Kalender', text: 'Matcher: tryck på ”Prenumerera på matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid? På Android: prova ”Lägg till i Google Kalender”. Telefonens typ följer med i ”Kopiera resultat”.', links: ['matcher'] },
     { id: 1, area: 'Kalender', text: 'Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?', links: ['matcher'] },
     { id: 14, area: 'Medlemsbrev', text: 'Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med hälsning och länk längst ned? I testbrevet står det ”Hej Förnamn!” och länken ändrar ingenting. Det är meningen.' },
     { id: 18, area: 'Påminnelse', text: 'Medlemsbrev: tryck på ”Fyll i förslag på påminnelse”. Före 1 juli ska mottagarna vara de som betalat för säsongen som pågår, och ämnet gälla nästa säsong. Går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
@@ -76,6 +76,8 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 10, area: 'Integritet', text: 'Styrelsen läser igenom /integritet och godkänner texten.', links: ['integritet'] },
   ] },
 ];
+// Shown on the Test tab: tells the tester whether the page is the latest one and whether the scheduled builds run.
+const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' });
 ---
 <Base title="Admin" noindex>
   <PageHead title="Admin" />
@@ -232,6 +234,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
       <div role="tabpanel" id="pane-tests" aria-labelledby="tab-tests" hidden>
       <h2>Test</h2>
       <p class="meta prose">Saker som behöver provas för hand. Bockar och anteckningar sparas bara i den här webbläsaren. Tryck på ”Kopiera resultat” när du är klar, så kan du skicka vidare vad som gick bra och inte.</p>
+      <p class="meta prose">Sidan byggdes <span id="tests-built">{built}</span>. Ladda om sidan för att få med nya punkter.</p>
       <p class="meta" id="tests-summary" aria-live="polite"></p>
       <div id="tests-list">
         {testGroups.map((g) => (
@@ -454,7 +457,9 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
       if (box.checked || note) done.push(`${box.checked ? '[klar]' : '[inte klar]'} ${name}${note ? `\n  Anteckning: ${note}` : ''}`);
       else left.push(box.dataset.test!);
     }
-    const text = [`Testresultat ${new Date().toLocaleDateString('sv-SE')}`, ...done, `Inte provade: ${left.join(', ') || 'inga'}`].join('\n');
+    // Which build and which device, so a fault can be reproduced without asking.
+    const where = `Sidan byggd ${$('tests-built').textContent}. Skärm ${innerWidth}×${innerHeight}. ${navigator.userAgent}`;
+    const text = [`Testresultat ${new Date().toLocaleDateString('sv-SE')}`, where, ...done, `Inte provade: ${left.join(', ') || 'inga'}`].join('\n');
     try {
       await navigator.clipboard.writeText(text);
       alert('Resultatet är kopierat. Klistra in det där du vill skicka det.');
