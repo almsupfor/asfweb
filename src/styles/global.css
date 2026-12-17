@@ -101,6 +101,8 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .standings .pts { font-weight: 700; }
 .list.compact h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .list.compact li > .meta { margin-top: 0; }
+/* A taller tap area for the link. Padding on an inline element does not change the layout. */
+.list.compact h3 a { padding-block: .6rem; }
 .list a, .tiles a { color: var(--ink); text-decoration: underline 1px color-mix(in srgb, var(--muted) 55%, transparent); text-underline-offset: .22em; }
 .item-link { display: block; font-size: 1.125rem; font-weight: 600; line-height: 1.35; text-wrap: pretty; }
 .list li > .meta { display: block; margin-top: .25rem; }
