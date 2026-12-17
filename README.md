@@ -62,7 +62,7 @@ GitHub Actions (`.github/workflows/deploy.yml`) hämtar data, sparar ändringar 
 | Data | Kommando | När | Källa |
 |---|---|---|---|
 | Artiklar och poddavsnitt (I media) | `npm run media` | var tredje timme | mediernas RSS-flöden och några nyhetssidor |
-| Matcher och resultat | `npm run matches` | var tredje timme | inklistrat schema, kalenderfil och TheSportsDB |
+| Matcher och resultat | `npm run matches` | var tredje timme, plus extra försök på kvällen | inklistrat schema, kalenderfil och TheSportsDB |
 | Trupper och målvakter | `npm run squads` | en gång per dygn | statistik-API:t på almtuna.com |
 | Serietabeller | `npm run tables` | en gång per dygn | statistik-API:t på almtuna.com |
 

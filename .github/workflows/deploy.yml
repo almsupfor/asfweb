@@ -6,6 +6,9 @@ on:
   schedule:
     # Hämtar nya artiklar och matcher var tredje timme och bygger om sidan.
     - cron: '17 */3 * * *'
+    # Extra körningar efter vanliga matchtider, så att resultat kommer in samma kväll. GitHub hoppar ofta över
+    # schemalagda körningar, därför flera försök. Inga anrop till klubbens statistik-API.
+    - cron: '47 17,20,21,22 * * *'
     # En gång per dygn (ca 05-06 svensk tid) hämtas dessutom trupper, målvakter och tabeller från klubbens statistik-API.
     # Samma värde används i villkoren nedan; ändra båda om tiden ändras.
     - cron: '23 4 * * *'
