@@ -500,6 +500,9 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
   // ---- Trips --------------------------------------------------------------
 
+  // Trips whose list of sign-ups is open, so it stays open when the trips are fetched again.
+  const openBookings = new Set<string>();
+
   async function loadTrips() {
     const [tripsRes, passRes] = await Promise.all([
       supabase.from('trips').select('*').order('trip_date', { ascending: false }),
@@ -535,14 +538,20 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const show = el('button', { type: 'button', class: 'button-secondary' }, 'Visa anmälda');
     show.addEventListener('click', async () => {
       if (!bookings.hidden) {
+        openBookings.delete(t.id);
         bookings.hidden = true;
         show.textContent = 'Visa anmälda';
         return;
       }
+      openBookings.add(t.id);
+      await open();
+    });
+    const open = async () => {
       await loadBookings(t, bookings);
       bookings.hidden = false;
       show.textContent = 'Dölj anmälda';
-    });
+    };
+    if (openBookings.has(t.id)) open();
     const edit = el('button', { type: 'button', class: 'button-secondary' }, 'Redigera');
     edit.addEventListener('click', () => startEdit(t));
     const del = el('button', { type: 'button', class: 'button-secondary' }, 'Ta bort resa');
