@@ -1,54 +1,54 @@
 {
-  "updated": "2026-12-16T00:32:35.061Z",
+  "updated": "2026-12-17T11:04:44.422Z",
   "teams": {
     "herr": [
+      {
+        "name": "Marwin Jarbsjö",
+        "number": null,
+        "nationality": "SE",
+        "gp": 30,
+        "g": 8,
+        "a": 10,
+        "tp": 18,
+        "pm": 5,
+        "pim": 31,
+        "toi": "17:02"
+      },
       {
         "name": "Karl Sterner",
         "number": null,
         "nationality": "SE",
-        "gp": 29,
+        "gp": 30,
         "g": 11,
         "a": 6,
         "tp": 17,
         "pm": -15,
         "pim": 14,
-        "toi": "18:02"
-      },
-      {
-        "name": "Marwin Jarbsjö",
-        "number": null,
-        "nationality": "SE",
-        "gp": 29,
-        "g": 7,
-        "a": 9,
-        "tp": 16,
-        "pm": 3,
-        "pim": 31,
-        "toi": "17:02"
-      },
-      {
-        "name": "Samuel Salonen",
-        "number": null,
-        "nationality": null,
-        "gp": 29,
-        "g": 7,
-        "a": 8,
-        "tp": 15,
-        "pm": -6,
-        "pim": 6,
-        "toi": "15:53"
+        "toi": "18:04"
       },
       {
         "name": "Bruno Osmanis",
         "number": null,
         "nationality": "LV",
-        "gp": 27,
-        "g": 6,
+        "gp": 28,
+        "g": 7,
         "a": 9,
-        "tp": 15,
+        "tp": 16,
         "pm": -1,
         "pim": 6,
-        "toi": "13:45"
+        "toi": "13:46"
+      },
+      {
+        "name": "Samuel Salonen",
+        "number": null,
+        "nationality": null,
+        "gp": 30,
+        "g": 7,
+        "a": 9,
+        "tp": 16,
+        "pm": -6,
+        "pim": 6,
+        "toi": "16:03"
       },
       {
         "name": "Charlie Forslund",
@@ -66,7 +66,7 @@
         "name": "Anton Ohlsson",
         "number": null,
         "nationality": "SE",
-        "gp": 29,
+        "gp": 30,
         "g": 4,
         "a": 11,
         "tp": 15,
@@ -78,13 +78,13 @@
         "name": "Oskar Asplund",
         "number": null,
         "nationality": "SE",
-        "gp": 29,
+        "gp": 30,
         "g": 1,
         "a": 13,
         "tp": 14,
-        "pm": -4,
+        "pm": -3,
         "pim": 6,
-        "toi": "22:53"
+        "toi": "22:44"
       },
       {
         "name": "Leo Sundqvist",
@@ -111,112 +111,148 @@
         "toi": "17:03"
       },
       {
-        "name": "Lukas Smith",
-        "number": null,
-        "nationality": "SE",
-        "gp": 27,
-        "g": 4,
-        "a": 4,
-        "tp": 8,
-        "pm": 1,
-        "pim": 8,
-        "toi": "13:05"
-      },
-      {
-        "name": "Viktor Johansson",
-        "number": null,
-        "nationality": "SE",
-        "gp": 29,
-        "g": 4,
-        "a": 2,
-        "tp": 6,
-        "pm": -6,
-        "pim": 4,
-        "toi": "9:50"
-      },
-      {
         "name": "Jacob Ragnarsson",
         "number": null,
         "nationality": "SE",
-        "gp": 16,
+        "gp": 17,
         "g": 4,
-        "a": 2,
-        "tp": 6,
+        "a": 4,
+        "tp": 8,
         "pm": -6,
-        "pim": 62,
-        "toi": "20:10"
+        "pim": 64,
+        "toi": "20:21"
+      },
+      {
+        "name": "Lukas Smith",
+        "number": null,
+        "nationality": "SE",
+        "gp": 28,
+        "g": 4,
+        "a": 4,
+        "tp": 8,
+        "pm": 2,
+        "pim": 8,
+        "toi": "13:13"
       },
       {
         "name": "Oscar Pentler",
         "number": 17,
         "nationality": "SE",
-        "gp": 27,
-        "g": 3,
+        "gp": 28,
+        "g": 4,
         "a": 3,
-        "tp": 6,
-        "pm": -5,
+        "tp": 7,
+        "pm": -4,
         "pim": 35,
-        "toi": "13:42"
+        "toi": "13:33"
       },
       {
-        "name": "Fredrik Schlyter",
+        "name": "Viktor Johansson",
         "number": null,
         "nationality": "SE",
-        "gp": 28,
-        "g": 2,
+        "gp": 30,
+        "g": 4,
         "a": 2,
-        "tp": 4,
-        "pm": -12,
-        "pim": 0,
-        "toi": "14:37"
+        "tp": 6,
+        "pm": -5,
+        "pim": 4,
+        "toi": "9:43"
       },
       {
         "name": "Elias Degnell",
         "number": null,
         "nationality": "SE",
-        "gp": 24,
+        "gp": 25,
         "g": 0,
-        "a": 4,
-        "tp": 4,
-        "pm": -2,
+        "a": 6,
+        "tp": 6,
+        "pm": -1,
         "pim": 10,
-        "toi": "18:33"
+        "toi": "18:44"
+      },
+      {
+        "name": "Fredrik Schlyter",
+        "number": null,
+        "nationality": "SE",
+        "gp": 29,
+        "g": 2,
+        "a": 3,
+        "tp": 5,
+        "pm": -11,
+        "pim": 0,
+        "toi": "14:38"
       },
       {
         "name": "Edvin Hammarlund",
         "number": null,
         "nationality": "SE",
-        "gp": 28,
+        "gp": 29,
         "g": 0,
-        "a": 4,
-        "tp": 4,
-        "pm": -16,
-        "pim": 24,
+        "a": 5,
+        "tp": 5,
+        "pm": -17,
+        "pim": 26,
         "toi": "22:16"
       },
       {
         "name": "Leon Lerebäck",
         "number": null,
         "nationality": "SE",
-        "gp": 18,
+        "gp": 19,
         "g": 0,
         "a": 3,
         "tp": 3,
-        "pm": -3,
+        "pm": -2,
         "pim": 14,
-        "toi": "13:55"
+        "toi": "14:04"
       },
       {
         "name": "Nikodemus Wernquist",
         "number": null,
         "nationality": "SE",
-        "gp": 27,
+        "gp": 28,
         "g": 0,
         "a": 3,
         "tp": 3,
         "pm": -9,
         "pim": 10,
-        "toi": "13:40"
+        "toi": "13:10"
+      },
+      {
+        "name": "Nils Bartholdsson",
+        "number": 17,
+        "nationality": "SE",
+        "gp": 6,
+        "g": 1,
+        "a": 1,
+        "tp": 2,
+        "pm": -2,
+        "pim": 2,
+        "toi": "18:24"
+      },
+      {
+        "name": "Melker Morin",
+        "number": null,
+        "nationality": null,
+        "gp": 11,
+        "g": 1,
+        "a": 1,
+        "tp": 2,
+        "pm": -1,
+        "pim": 10,
+        "toi": "13:45"
+      },
+      {
+        "name": "William Pecirep",
+        "number": null,
+        "nationality": null,
+        "gp": 12,
+        "g": 1,
+        "a": 1,
+        "tp": 2,
+        "pm": -5,
+        "pim": 6,
+        "toi": "8:32"
       },
       {
         "name": "Hugo Blixt",
@@ -229,18 +265,6 @@
         "pm": 1,
         "pim": 12,
         "toi": "21:51"
-      },
-      {
-        "name": "Melker Morin",
-        "number": null,
-        "nationality": null,
-        "gp": 10,
-        "g": 1,
-        "a": 0,
-        "tp": 1,
-        "pm": -2,
-        "pim": 8,
-        "toi": "13:46"
       },
       {
         "name": "Alexander Proos",
@@ -265,30 +289,6 @@
         "pm": -6,
         "pim": 8,
         "toi": "12:55"
-      },
-      {
-        "name": "Nils Bartholdsson",
-        "number": 17,
-        "nationality": "SE",
-        "gp": 5,
-        "g": 0,
-        "a": 1,
-        "tp": 1,
-        "pm": -2,
-        "pim": 2,
-        "toi": "18:23"
-      },
-      {
-        "name": "William Pecirep",
-        "number": null,
-        "nationality": null,
-        "gp": 11,
-        "g": 0,
-        "a": 1,
-        "tp": 1,
-        "pm": -5,
-        "pim": 6,
-        "toi": "8:38"
       },
       {
         "name": "Felix Söderlund",
@@ -318,7 +318,7 @@
         "name": "Simon Carlsson",
         "number": null,
         "nationality": "SE",
-        "gp": 4,
+        "gp": 5,
         "g": 0,
         "a": 0,
         "tp": 0,
@@ -342,7 +342,7 @@
         "name": "Tim Forslund",
         "number": null,
         "nationality": null,
-        "gp": 29,
+        "gp": 30,
         "g": 0,
         "a": 0,
         "tp": 0,
@@ -402,13 +402,13 @@
         "name": "Adam Sikl",
         "number": null,
         "nationality": null,
-        "gp": 2,
+        "gp": 3,
         "g": 0,
         "a": 0,
         "tp": 0,
-        "pm": -1,
-        "pim": 0,
-        "toi": "11:48"
+        "pm": 0,
+        "pim": 2,
+        "toi": "12:52"
       },
       {
         "name": "Oliver Wiita",
@@ -1020,13 +1020,13 @@
     "herr": [
       {
         "name": "Tim Forslund",
-        "gp": 18,
-        "svs": 419,
-        "ga": 50,
-        "svsPerc": "89.34",
-        "gaa": "2.85",
+        "gp": 19,
+        "svs": 450,
+        "ga": 52,
+        "svsPerc": "89.64",
+        "gaa": "2.81",
         "so": 3,
-        "mip": "1050:53"
+        "mip": "1110:53"
       },
       {
         "name": "Hugo Hävelid",
