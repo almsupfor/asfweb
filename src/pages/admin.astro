@@ -176,7 +176,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
       <div role="tabpanel" id="pane-members" aria-labelledby="tab-members" hidden>
       <h2>Medlemmar</h2>
-      <p class="meta prose">Medlemsavgiften gäller en säsong, 1 juli till 30 juni. Uppgifterna syns bara för administratörer. Ta bort medlemmar som inte förnyat senast den 30 juni, så som det står i integritetspolicyn. Borttagning går inte att ångra, så exportera gärna en CSV-fil först. Knappen "Ta bort medlem" finns under "Mer" på varje medlem.</p>
+      <p class="meta prose">Medlemsavgiften gäller en säsong, 1 juli till 30 juni. Uppgifterna syns bara för administratörer. Ta bort medlemmar som inte förnyat senast den 30 september, så som det står i integritetspolicyn. Borttagning går inte att ångra, så exportera gärna en CSV-fil först. Knappen "Ta bort medlem" finns under "Mer" på varje medlem.</p>
       <p class="meta" id="members-summary" aria-live="polite"></p>
       <div id="applications-box" hidden>
         <h3>Anmälningar från sajten</h3>
@@ -1128,7 +1128,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const next = new Date().getMonth() >= 6 ? thisSeason : thisSeason + 1;
     audienceSelect.value = String(next === thisSeason ? thisSeason - 1 : thisSeason);
     subject.value = `Förnya ditt medlemskap ${seasonLabel(next)}`;
-    text.value = `Medlemskapet i Almtuna Supporterförening gäller en säsong, 1 juli till 30 juni. För att vara medlem ${seasonLabel(next)} kostar det 100 kr. [Så här betalar du: Swish eller kontant till …]\n\nVill du inte förnya tar vi bort dina uppgifter ur medlemsregistret.`;
+    text.value = `Medlemskapet i Almtuna Supporterförening gäller en säsong, 1 juli till 30 juni. För att vara medlem ${seasonLabel(next)} kostar det 100 kr. [Så här betalar du: Swish eller kontant till …]\n\nVill du inte förnya tar vi bort dina uppgifter ur medlemsregistret senast den 30 september.`;
     letterSent.clear();
     updateLetterCount();
   });
