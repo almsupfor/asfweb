@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T11:04:47.876Z",
+  "updated": "2026-12-18T10:39:46.076Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -181,13 +181,13 @@
           "rank": 1,
           "team": "Almtuna IS Dam",
           "ours": true,
-          "gp": 7,
-          "w": 7,
+          "gp": 8,
+          "w": 8,
           "otw": 0,
           "otl": 0,
           "l": 0,
-          "diff": 61,
-          "pts": 21
+          "diff": 65,
+          "pts": 24
         },
         {
           "rank": 2,
@@ -217,12 +217,12 @@
           "rank": 4,
           "team": "Hässelby Kälvesta HC",
           "ours": false,
-          "gp": 6,
+          "gp": 7,
           "w": 5,
           "otw": 0,
           "otl": 0,
-          "l": 1,
-          "diff": 26,
+          "l": 2,
+          "diff": 22,
           "pts": 15
         },
         {
