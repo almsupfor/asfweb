@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T00:10:05.171Z",
+  "updated": "2026-12-19T00:55:22.771Z",
   "schedule": [
     {
       "date": "2026-08-13",
@@ -603,6 +603,14 @@
     }
   ],
   "results": [
+    {
+      "id": "2523309",
+      "date": "2026-12-18",
+      "home": "Almtuna IS",
+      "away": "Kalmar HC",
+      "homeScore": 1,
+      "awayScore": 4
+    },
     {
       "id": "2523297",
       "date": "2026-12-16",
