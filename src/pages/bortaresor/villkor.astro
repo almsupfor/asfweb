@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Mail from '../../components/Mail.astro';
+import { site } from '../../data/site';
+---
+<Base title="Villkor för bortaresor" description="Vad som gäller när du bokar och betalar en bortaresa med Almtuna Supporterförening.">
+  <PageHead title="Villkor för bortaresor">
+    <p class="lead prose">Det här gäller när du bokar och betalar en bussresa på sajten.</p>
+  </PageHead>
+  <div class="wrap page">
+    <div class="prose">
+      <h2>Bokning och betalning</h2>
+      <p>Arrangör är {site.name} (organisationsnummer {site.orgNr}). Priset per person står på resans sida. Du betalar direkt när du bokar, och bokningen gäller när betalningen har gått igenom. Platserna hålls åt dig i ungefär 30 minuter medan du betalar.</p>
+      <p>Du får en bekräftelse på e-post med din referens och en länk till bokningen. Betalningen sker hos Stripe, så föreningen ser aldrig dina kortuppgifter.</p>
+      <p>Medlemspriset gäller den som har betalat medlemsavgiften för säsongen. Föreningen kontrollerar det mot medlemsregistret.</p>
+
+      <h2>Vad som ingår</h2>
+      <p>Priset gäller bussresan fram och tillbaka. Matchbiljett ingår inte, om det inte står på resans sida.</p>
+
+      <h2>Avbokning</h2>
+      <p>Hur länge du kan avboka och få tillbaka pengarna står när du anmäler dig, i bekräftelsen och på bokningens sida. Du avbokar själv via länken i bekräftelsen. Avbokningen gäller hela bokningen. Behöver du ändra något, till exempel byta namn på en passagerare, mejla <Mail subject="Ändra bokning" />.</p>
+
+      <h2>Om resan ställs in</h2>
+      <p>Ställer föreningen in resan, till exempel för att för få har bokat eller för att matchen flyttas, får du tillbaka hela beloppet.</p>
+
+      <h2>Återbetalning</h2>
+      <p>Pengarna går tillbaka samma väg som du betalade. Det kan ta några bankdagar innan de syns på ditt konto.</p>
+
+      <h2>Dina uppgifter</h2>
+      <p>Läs om <a href="/integritet">hur föreningen hanterar dina uppgifter</a>.</p>
+    </div>
+  </div>
+</Base>

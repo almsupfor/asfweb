@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Mail from '../../components/Mail.astro';
+---
+<Base title="Din bokning" noindex>
+  <PageHead title="Din bokning" />
+  <div class="wrap page">
+    <div class="prose">
+      <p class="notice" id="booking-status" role="status">Laddar bokningen …</p>
+      <div id="booking" hidden></div>
+      <p class="form-error" id="booking-error" role="alert" hidden></p>
+      <p class="admin-actions" id="booking-actions" hidden></p>
+      <noscript><p class="notice">Sidan behöver JavaScript. Mejla oss i stället så hjälper vi dig.</p></noscript>
+      <p class="meta">Frågor om bokningen? Mejla <Mail subject="Min bokning" /> och ange din referens. <a href="/bortaresor/villkor">Villkor för bortaresor</a></p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+  import { callPayment, type PaymentAnswer, type PaymentStatus } from '../../lib/payment';
+  import { el, errorText, fmtTripDate, fmtTripTime, kr } from '../../lib/trips';
+
+  interface MyBooking {
+    reference: string;
+    status: PaymentStatus;
+    total_price: number;
+    passengers: number;
+    title: string;
+    trip_date: string;
+    departure_time: string | null;
+    departure_place: string | null;
+    info: string | null;
+    cancel_until: string | null;
+    can_cancel: boolean;
+  }
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const status = $('booking-status');
+  const box = $('booking');
+  const actions = $('booking-actions');
+  const errorBox = $('booking-error');
+  const params = new URLSearchParams(location.search);
+  const token = params.get('kod') ?? '';
+  // Set by Stripe's page after a payment. Our own confirmation from Stripe can arrive a few seconds later than the visitor.
+  let waitUntil = params.has('betald') ? Date.now() + 60_000 : 0;
+
+  const NO_BOOKING = 'Bokningen hittades inte. Länken kan vara fel, eller så hann betalningen inte göras i tid och platserna har släppts.';
+
+  if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)) load();
+  else say(NO_BOOKING);
+
+  function say(text: string) {
+    status.textContent = text;
+    status.hidden = false;
+  }
+
+  function fail(text: string) {
+    errorBox.textContent = text;
+    errorBox.hidden = false;
+  }
+
+  async function load() {
+    const { data, error } = await supabase.rpc('my_trip_booking', { p_token: token });
+    if (error) return say('Det gick inte att hämta bokningen just nu. Ladda om sidan om en stund.');
+    if (!data) {
+      box.hidden = actions.hidden = true;
+      return say(NO_BOOKING);
+    }
+    show(data as MyBooking);
+  }
+
+  function show(b: MyBooking) {
+    const waiting = b.status === 'pending' && Date.now() < waitUntil;
+    say({
+      manual: '',
+      pending: waiting ? 'Vi väntar på besked om betalningen …' : waitUntil
+        ? 'Vi har inte fått besked om betalningen än. Betala inte igen. Ladda om sidan om några minuter, eller mejla oss.'
+        : 'Bokningen är inte betald. Platserna hålls i ungefär 30 minuter från att du anmälde dig.',
+      paid: 'Klart! Din bokning är betald. Du får också en bekräftelse på e-post.',
+      refunding: 'Bokningen är avbokad och pengarna är på väg tillbaka.',
+      refunded: 'Bokningen är avbokad och pengarna är återbetalda. Det kan ta några bankdagar innan de syns på ditt konto.',
+      refund_failed: 'Bokningen är avbokad, men återbetalningen gick inte igenom. Föreningen ser det och hjälper dig. Mejla oss gärna.',
+    }[b.status]);
+
+    const time = fmtTripTime(b.departure_time);
+    box.replaceChildren(
+      el('h2', {}, b.title),
+      el('p', {}, [fmtTripDate(b.trip_date), time && `avgång ${time}`, b.departure_place].filter(Boolean).join(' · ')),
+      el('p', {}, `${b.passengers} ${b.passengers === 1 ? 'person' : 'personer'}, ${kr(b.total_price)}. Referens ${b.reference}.`),
+      ...(b.info ?? '').split(/\n{2,}/).filter(Boolean).map((t) => el('p', {}, t)),
+    );
+    if (b.status === 'paid') box.append(el('p', {}, cancelText(b)));
+    box.hidden = false;
+
+    actions.replaceChildren();
+    if (b.status === 'pending' && !waitUntil) {
+      actions.append(
+        button('button', 'Till betalningen', () => callPayment({ action: 'resume', token })),
+        button('button-secondary', 'Släpp platserna', () => callPayment({ action: 'release', token })),
+      );
+    }
+    if (b.can_cancel) {
+      actions.append(button('button-secondary', 'Avboka och få pengarna tillbaka', () => callPayment({ action: 'cancel', token }),
+        `Avboka hela bokningen (${b.passengers} ${b.passengers === 1 ? 'person' : 'personer'})? Det går inte att ångra.`));
+    }
+    actions.hidden = actions.children.length === 0;
+    if (waiting) setTimeout(load, 2000);
+  }
+
+  function cancelText(b: MyBooking) {
+    if (!b.cancel_until) return 'Bokningen kan inte avbokas. Ställer föreningen in resan får du tillbaka pengarna.';
+    const until = new Date(b.cancel_until).toLocaleString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' });
+    return b.can_cancel ? `Du kan avboka och få tillbaka pengarna till och med ${until}.` : `Sista tiden för avbokning var ${until}.`;
+  }
+
+  function button(cls: string, text: string, run: () => Promise<PaymentAnswer>, question?: string) {
+    const b = el('button', { type: 'button', class: cls }, text);
+    b.addEventListener('click', async () => {
+      if (question && !confirm(question)) return;
+      const all = actions.querySelectorAll('button');
+      all.forEach((x) => (x.disabled = true));
+      errorBox.hidden = true;
+      const answer = await run();
+      if (answer.url) return location.assign(answer.url);
+      if (answer.status === 'released') {
+        box.hidden = actions.hidden = true;
+        return say('Platserna är släppta och du har inte betalat något.');
+      }
+      if (answer.error) fail(errorText(answer.error));
+      // Paid in another tab just now: wait for the confirmation instead of offering the payment again.
+      if (answer.error === 'payment_in_progress') waitUntil = Date.now() + 60_000;
+      all.forEach((x) => (x.disabled = false));
+      await load();
+    });
+    return b;
+  }
+</script>

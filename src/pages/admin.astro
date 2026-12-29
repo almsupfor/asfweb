@@ -11,12 +11,21 @@ const awayMatches = upcoming()
 // Pre-filled draft for the Information box on a new trip. Text in [brackets] is filled in or removed per trip.
 // Exposed as data-draft on the textarea and inserted when a match is picked, so a fresh form stays empty.
 // infoDraft is for sign-up on the site. infoDraftExternal (data-draft-external) is used instead while an external link is filled in:
-// sign-up happens elsewhere and payment is at the bus.
+// sign-up happens elsewhere and payment is at the bus. infoDraftOnline (data-draft-online) is for trips paid on the site.
 const infoDraft = `Sista anmälningsdag är [veckodag datum]. Resan genomförs vid tillräckligt många anmälda, och vi bekräftar [veckodag datum].
 
 Anmälan är bindande efter bekräftelsen.
 
 Du betalar inget nu. Information om betalning kommer efter bekräftelsen. [Du får den på den e-postadress du anmäler med.]
+
+Matchbiljett ingår inte i priset och köps separat. [Mer information om biljetter kommer.]
+
+Hemfärd sker direkt efter matchen.
+
+Frågor? Kontakta oss på [e-post / Facebook-gruppen].`;
+const infoDraftOnline = `Sista anmälningsdag är [veckodag datum]. Resan genomförs vid tillräckligt många bokade. Ställs den in får du tillbaka pengarna.
+
+Du betalar när du bokar, med de betalsätt som visas på betalsidan.
 
 Matchbiljett ingår inte i priset och köps separat. [Mer information om biljetter kommer.]
 
@@ -68,6 +77,9 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 8, area: 'Utskick', text: 'Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.' },
     { id: 3, area: 'Bortaresor', text: 'Det finns ingen resa förrän du skapar en. Skapa en provresa under Resor: titel ”PROVRESA – anmäl dig inte”, datum långt fram, publicerad och öppen. Den syns för alla besökare tills du tar bort den. Gör en provanmälan på Bortaresor. Syns den under resan i admin, med rätt pris för medlem eller övrig?', links: ['bortaresor'] },
     { id: 4, area: 'Bortaresor', text: 'Ta bort provanmälan under ”Visa anmälda”. Försvinner den, och blir platsen ledig igen? Ta sedan bort provresan.' },
+    { id: 23, area: 'Betalning', text: 'Bara när Stripe är i testläge: skapa en publicerad provresa (”PROVRESA – boka inte”) med ”Betalning på sajten” och boka den. Betala med testkortet 4242 4242 4242 4242, valfritt framtida datum och valfri kod, eller med Swish på Stripes testsida. Visar bokningssidan att den är betald, och kommer bekräftelsen på e-post?', links: ['bortaresor'] },
+    { id: 24, area: 'Betalning', text: 'Boka provresan igen men gå tillbaka från betalsidan utan att betala. Går det att fortsätta till betalningen, och att släppa platserna? Blir platserna lediga igen?', links: ['bortaresor'] },
+    { id: 25, area: 'Betalning', text: 'Avboka den betalda provbokningen via länken i bekräftelsen. Står den som ”Återbetald” i admin, och syns återbetalningen i Stripe? Boka och betala en till och prova ”Återbetala” i admin. Ta bort provresan efteråt.' },
     { id: 5, area: 'Bortaresor', text: 'Skapa en publicerad provresa med ett datum som har varit (den syns inte i listan på Bortaresor). Tryck på ”Kopiera anmälningslänk” på resan och öppna länken. Står det ”Resan har redan varit” utan formulär? Ta bort provresan efteråt.' },
   ] },
   { title: 'Riktiga utskick och andra personer', intro: 'Gör de här bara när du verkligen menar det. De är inga prov.', items: [
@@ -135,10 +147,12 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
         <div class="field"><label for="t-pm">Pris för medlemmar (kr)</label><input id="t-pm" type="number" min="0" step="1" required /></div>
         <div class="field"><label for="t-po">Pris för övriga (kr)</label><input id="t-po" type="number" min="0" step="1" required /></div>
         <div class="field"><label for="t-cap">Antal platser</label><input id="t-cap" type="number" min="1" step="1" required /></div>
-        <div class="field"><label for="t-info">Information (till exempel hur man betalar och var vi samlas)</label><textarea id="t-info" rows="5" maxlength="2000" data-draft={infoDraft} data-draft-external={infoDraftExternal}></textarea></div>
+        <div class="field"><label for="t-info">Information (till exempel hur man betalar och var vi samlas)</label><textarea id="t-info" rows="5" maxlength="2000" data-draft={infoDraft} data-draft-external={infoDraftExternal} data-draft-online={infoDraftOnline}></textarea></div>
         <label class="check" for="t-pub"><input id="t-pub" type="checkbox" /><span>Publicerad (syns för besökare)</span></label>
         <label class="check" for="t-open"><input id="t-open" type="checkbox" checked /><span>Anmälan öppen</span></label>
         <div class="field"><label for="t-ext">Extern länk för anmälan (valfritt). Om den är ifylld sker anmälan där i stället för i formuläret.</label><input id="t-ext" type="url" maxlength="300" placeholder="https://..." /></div>
+        <label class="check" for="t-pay"><input id="t-pay" type="checkbox" /><span>Betalning på sajten (Stripe). Resenären betalar när hen bokar.</span></label>
+        <div class="field" id="t-cancel-row" hidden><label for="t-cancel">Avbokning med återbetalning, antal timmar före avgång (tomt = går inte att avboka)</label><input id="t-cancel" type="number" min="0" max="720" step="1" value="36" /></div>
         <p class="form-error" id="trip-error" role="alert" hidden></p>
         <p>
           <button type="submit" class="button" id="trip-save">Spara resa</button>
@@ -269,8 +283,9 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
 <script>
   import { supabase } from '../lib/supabase';
-  import { el, externalLink, fmtTripDate, kr, type Trip } from '../lib/trips';
+  import { el, errorText, externalLink, fmtTripDate, kr, type Trip } from '../lib/trips';
   import { csvCell } from '../lib/csv';
+  import { callPayment, holdsSeat, PAYMENT_LABELS, type PaymentStatus } from '../lib/payment';
   import { fmtMeetingDay, fmtMeetingTime, type Meeting } from '../lib/meetings';
   import { isActive, mailChoice, mailStatus, MAIL_STATUS_LABELS, seasonLabel, seasonStart, unansweredLabel, type MailStatus, type Member } from '../lib/members';
   import type { Session } from '@supabase/supabase-js';
@@ -293,6 +308,9 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     phone: string;
     total_price: number;
     paid: boolean;
+    payment_status: PaymentStatus;
+    hold_expires_at: string | null;
+    confirmation_sent_at: string | null;
     created_at: string;
     passengers: { first_name: string; last_name: string; is_member: boolean; price: number }[];
   }
@@ -506,14 +524,17 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   async function loadTrips() {
     const [tripsRes, passRes] = await Promise.all([
       supabase.from('trips').select('*').order('trip_date', { ascending: false }),
-      supabase.from('passengers').select('trip_id'),
+      supabase.from('bookings').select('trip_id, payment_status, hold_expires_at, passengers(count)'),
     ]);
     if (tripsRes.error) {
       tripsBox.replaceChildren(el('p', { class: 'notice' }, 'Det gick inte att hämta resorna.'));
       return;
     }
     const counts = new Map<string, number>();
-    for (const p of (passRes.data ?? []) as { trip_id: string }[]) counts.set(p.trip_id, (counts.get(p.trip_id) ?? 0) + 1);
+    // Cancelled bookings and unpaid ones whose time has run out are listed, but do not take up seats.
+    for (const b of (passRes.data ?? []) as unknown as { trip_id: string; payment_status: PaymentStatus; hold_expires_at: string | null; passengers: { count: number }[] }[]) {
+      if (holdsSeat(b)) counts.set(b.trip_id, (counts.get(b.trip_id) ?? 0) + (b.passengers[0]?.count ?? 0));
+    }
     const trips = (tripsRes.data ?? []) as Trip[];
     markMatchesWithTrip(trips);
     if (trips.length === 0) {
@@ -557,8 +578,10 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const del = el('button', { type: 'button', class: 'button-secondary' }, 'Ta bort resa');
     del.addEventListener('click', async () => {
       if (!confirm(`Ta bort "${t.title}" och alla anmälningar till den? Det går inte att ångra.`)) return;
-      const { error } = await supabase.from('trips').delete().eq('id', t.id);
+      // The database refuses, without an error, to delete a trip with money in it.
+      const { data, error } = await supabase.from('trips').delete().eq('id', t.id).select('id');
       if (error) alert('Det gick inte att ta bort resan.');
+      else if (data.length === 0) alert('Resan har bokningar som är betalda eller väntar på betalning. Tryck på ”Ställ in och återbetala alla” först.');
       await loadTrips();
     });
     const link = el('button', { type: 'button', class: 'button-secondary' }, 'Kopiera anmälningslänk');
@@ -573,18 +596,54 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     });
     // A draft has no working sign-up page, and an external trip is signed up for elsewhere.
     const actions = t.published && !t.external_url ? [show, link, edit, del] : [show, edit, del];
+    if (t.online_payment) {
+      const cancel = el('button', { type: 'button', class: 'button-secondary' }, 'Ställ in och återbetala alla');
+      cancel.addEventListener('click', () => cancelTrip(t, cancel));
+      actions.push(cancel);
+    }
     return el('div', { class: 'admin-trip' },
       el('h3', {}, t.title),
-      el('p', { class: 'meta' }, `${fmtTripDate(t.trip_date)} · ${t.published ? 'Publicerad' : 'Utkast'} · ${t.is_open ? 'Öppen' : 'Stängd'} · ${t.external_url ? 'Anmälan via extern länk' : `Anmälda ${taken} / ${t.capacity}`} · Medlem ${kr(t.price_member)}, övriga ${kr(t.price_other)}`),
+      el('p', { class: 'meta' }, `${fmtTripDate(t.trip_date)} · ${t.published ? 'Publicerad' : 'Utkast'} · ${t.is_open ? 'Öppen' : 'Stängd'} · ${t.external_url ? 'Anmälan via extern länk' : `Anmälda ${taken} / ${t.capacity}`} · Medlem ${kr(t.price_member)}, övriga ${kr(t.price_other)}${t.online_payment ? ' · Betalning på sajten' : ''}`),
       el('p', { class: 'admin-actions' }, ...actions),
       bookings,
     );
   }
 
+  // Closes the trip, then cancels every booking that is paid or on its way to be. Can be pressed again if some of them fail.
+  async function cancelTrip(t: Trip, button: HTMLButtonElement) {
+    if (!confirm(`Ställ in "${t.title}"? Anmälan stängs, alla betalda bokningar betalas tillbaka och resenärerna får ett mejl. Det går inte att ångra.`)) return;
+    button.disabled = true;
+    const { error: closeError } = await supabase.from('trips').update({ is_open: false }).eq('id', t.id);
+    const { data, error } = await supabase.from('bookings').select('id').eq('trip_id', t.id).in('payment_status', ['pending', 'paid', 'refunding', 'refund_failed']);
+    if (closeError || error) {
+      button.disabled = false;
+      return alert('Det gick inte att ställa in resan. Inga pengar har betalats tillbaka. Försök igen.');
+    }
+    let ok = 0;
+    for (const b of data) {
+      button.textContent = `Återbetalar ${ok + 1} av ${data.length} …`;
+      const answer = await callPayment({ action: 'refund', booking_id: b.id });
+      if (answer.status && answer.status !== 'refund_failed') ok++;
+    }
+    alert(ok === data.length
+      ? `Resan är inställd. ${ok} ${ok === 1 ? 'bokning' : 'bokningar'} avbokade.`
+      : `${ok} av ${data.length} bokningar är avbokade. Resten gick inte igenom. Kontrollera saldot i Stripe och tryck på knappen igen.`);
+    openBookings.add(t.id);
+    await loadTrips();
+  }
+
+  // Whether someone who booked at the member price is in the register with a paid fee for the season of the trip. Compared by name,
+  // so a different spelling gives a false alarm: it is a hint to check, and nothing is refused because of it.
+  function inRegister(p: { first_name: string; last_name: string }, t: Trip) {
+    const norm = (x: { first_name: string; last_name: string }) => `${x.first_name} ${x.last_name}`.toLowerCase().replace(/\s+/g, ' ').trim();
+    const season = seasonStart(new Date(`${t.trip_date}T12:00:00`));
+    return members.some((m) => m.paid_season === season && norm(m) === norm(p));
+  }
+
   async function loadBookings(t: Trip, box: HTMLElement) {
     const { data, error } = await supabase
       .from('bookings')
-      .select('id, email, phone, total_price, paid, created_at, passengers(first_name, last_name, is_member, price)')
+      .select('id, email, phone, total_price, paid, payment_status, hold_expires_at, confirmation_sent_at, created_at, passengers(first_name, last_name, is_member, price)')
       .eq('trip_id', t.id)
       .order('created_at');
     if (error) {
@@ -601,8 +660,8 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       const del = el('button', { type: 'button', class: 'link-button' }, 'Ta bort anmälan');
       del.addEventListener('click', async () => {
         if (!confirm('Ta bort hela anmälan? Det går inte att ångra.')) return;
-        const { error: delErr } = await supabase.from('bookings').delete().eq('id', b.id);
-        if (delErr) alert('Det gick inte att ta bort anmälan.');
+        const { data: gone, error: delErr } = await supabase.from('bookings').delete().eq('id', b.id).select('id');
+        if (delErr || gone.length === 0) alert('Det gick inte att ta bort anmälan.');
         await loadTrips();
       });
       const paid = el('input', { type: 'checkbox', 'aria-label': `Betald, referens ${b.id.slice(0, 8).toUpperCase()}` });
@@ -619,18 +678,31 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
         }
         b.paid = want;
       });
+      // Paid on the site: Stripe decides the status, and the booking is cancelled with a refund before it can be deleted.
+      const online = b.payment_status !== 'manual';
+      const refund = el('button', { type: 'button', class: 'link-button' }, b.payment_status === 'pending' ? 'Avbryt bokningen' : b.payment_status === 'paid' ? 'Återbetala' : 'Försök återbetala igen');
+      refund.addEventListener('click', async () => {
+        if (!confirm(b.payment_status === 'pending' ? 'Avbryt bokningen och släpp platserna? Den är inte betald.' : `Avboka och betala tillbaka ${kr(b.total_price)} till ${b.email}? Det går inte att ångra.`)) return;
+        refund.disabled = true;
+        const answer = await callPayment({ action: 'refund', booking_id: b.id });
+        if (answer.error) alert(errorText(answer.error));
+        else if (answer.status === 'refund_failed') alert('Stripe kunde inte betala tillbaka. Kontrollera saldot i Stripe och försök igen.');
+        await loadTrips();
+      });
+      const state = b.payment_status === 'paid' && !b.confirmation_sent_at ? 'Betald (bekräftelsen har inte skickats)' : PAYMENT_LABELS[b.payment_status];
+      const action = online && b.payment_status !== 'refunded' ? refund : del;
       b.passengers.forEach((p, i) =>
         rows.push(
           el('tr', {},
             el('th', { scope: 'row' }, `${p.first_name} ${p.last_name}`),
-            el('td', {}, p.is_member ? 'Medlem' : 'Övrig'),
+            el('td', {}, memberLabel(p, t)),
             el('td', {}, kr(p.price)),
             el('td', {}, i === 0 ? b.email : ''),
             el('td', {}, i === 0 ? b.phone : ''),
             el('td', {}, i === 0 ? new Date(b.created_at).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) : ''),
             el('td', {}, i === 0 ? b.id.slice(0, 8).toUpperCase() : ''),
-            el('td', {}, i === 0 ? paid : ''),
-            el('td', {}, i === 0 ? del : ''),
+            el('td', {}, i === 0 ? (online ? state : paid) : ''),
+            el('td', {}, i === 0 ? action : ''),
           ),
         ),
       );
@@ -640,7 +712,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     box.replaceChildren(
       el('div', { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': 'Anmälda' },
         el('table', { class: 'standings admin-table' },
-          el('thead', {}, el('tr', {}, ...['Namn', 'Typ', 'Pris', 'E-post', 'Mobil', 'Anmäld', 'Referens', 'Betald', ''].map((h) => el('th', { scope: 'col' }, h)))),
+          el('thead', {}, el('tr', {}, ...['Namn', 'Typ', 'Pris', 'E-post', 'Mobil', 'Anmäld', 'Referens', 'Betalning', ''].map((h) => el('th', { scope: 'col' }, h)))),
           el('tbody', {}, ...rows),
         ),
       ),
@@ -648,11 +720,13 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     );
   }
 
+  const memberLabel = (p: Booking['passengers'][number], t: Trip) => (!p.is_member ? 'Övrig' : inRegister(p, t) ? 'Medlem' : 'Medlem (hittas inte i registret)');
+
   function downloadCsv(t: Trip, bookings: Booking[]) {
-    const lines = [['Namn', 'Typ', 'Pris', 'E-post', 'Mobil', 'Anmäld', 'Referens', 'Betald'].map(csvCell).join(';')];
+    const lines = [['Namn', 'Typ', 'Pris', 'E-post', 'Mobil', 'Anmäld', 'Referens', 'Betald', 'Betalning'].map(csvCell).join(';')];
     for (const b of bookings) {
       for (const p of b.passengers) {
-        lines.push([`${p.first_name} ${p.last_name}`, p.is_member ? 'Medlem' : 'Övrig', p.price, b.email, b.phone, b.created_at, b.id.slice(0, 8).toUpperCase(), b.paid ? 'Ja' : 'Nej'].map(csvCell).join(';'));
+        lines.push([`${p.first_name} ${p.last_name}`, memberLabel(p, t), p.price, b.email, b.phone, b.created_at, b.id.slice(0, 8).toUpperCase(), b.paid ? 'Ja' : 'Nej', PAYMENT_LABELS[b.payment_status]].map(csvCell).join(';'));
       }
     }
     // The leading BOM makes Excel read the file as UTF-8.
@@ -681,6 +755,9 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     f('t-ext').value = t.external_url ?? '';
     f('t-pub').checked = t.published;
     f('t-open').checked = t.is_open;
+    f('t-pay').checked = !!t.online_payment;
+    f('t-cancel').value = t.online_payment ? String(t.cancel_hours ?? '') : '36';
+    showCancelHours();
     $('trip-cancel').hidden = false;
     tripForm.scrollIntoView({ block: 'start' });
   }
@@ -689,6 +766,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     editingId = null;
     tripForm.reset();
     f('t-open').checked = true;
+    showCancelHours();
     const pick = document.getElementById('t-match') as HTMLSelectElement | null;
     if (pick) pick.value = '';
     $('t-match-hint').hidden = true;
@@ -711,17 +789,26 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     hint.textContent = option.dataset.hint ?? '';
     if (option.dataset.departure) f('t-time').value = option.dataset.departure;
     const info = $<HTMLTextAreaElement>('t-info');
-    if (!info.value.trim()) info.value = draftFor(f('t-ext').value.trim() ? 'external' : 'form');
+    if (!info.value.trim()) info.value = draftFor(draftKind());
   });
 
   // The information template that fits how sign-up works for this trip.
-  const draftFor = (kind: 'form' | 'external') => $<HTMLTextAreaElement>('t-info').dataset[kind === 'external' ? 'draftExternal' : 'draft'] ?? '';
+  type DraftKind = 'draft' | 'draftExternal' | 'draftOnline';
+  const draftFor = (kind: DraftKind) => $<HTMLTextAreaElement>('t-info').dataset[kind] ?? '';
+  const draftKind = (): DraftKind => (f('t-ext').value.trim() ? 'draftExternal' : f('t-pay').checked ? 'draftOnline' : 'draft');
+  function showCancelHours() {
+    $('t-cancel-row').hidden = !f('t-pay').checked;
+  }
 
-  // Adding or removing the external link swaps the template, but only while the text is still an untouched template.
-  f('t-ext').addEventListener('input', () => {
-    const want = f('t-ext').value.trim() ? 'external' : 'form';
+  // Changing how sign-up or payment works swaps the template, but only while the text is still an untouched template.
+  function swapDraft() {
     const box = $<HTMLTextAreaElement>('t-info');
-    if (box.value === draftFor(want === 'external' ? 'form' : 'external')) box.value = draftFor(want);
+    if ((['draft', 'draftExternal', 'draftOnline'] as const).some((k) => box.value === draftFor(k))) box.value = draftFor(draftKind());
+  }
+  f('t-ext').addEventListener('input', swapDraft);
+  f('t-pay').addEventListener('change', () => {
+    showCancelHours();
+    swapDraft();
   });
 
   tripForm.addEventListener('submit', async (e) => {
@@ -739,6 +826,8 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       external_url: f('t-ext').value.trim() || null,
       published: f('t-pub').checked,
       is_open: f('t-open').checked,
+      online_payment: f('t-pay').checked,
+      cancel_hours: f('t-pay').checked && f('t-cancel').value !== '' ? Number(f('t-cancel').value) : null,
     };
     if (!row.title || !row.trip_date || !Number.isFinite(row.price_member) || !Number.isFinite(row.price_other) || !(row.capacity > 0) || f('t-pm').value === '' || f('t-po').value === '') {
       tripError.textContent = 'Fyll i titel, datum, båda priserna och antal platser.';
@@ -747,6 +836,16 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     }
     if (row.external_url && !externalLink(row.external_url)) {
       tripError.textContent = 'Den externa länken måste börja med https://.';
+      tripError.hidden = false;
+      return;
+    }
+    if (row.online_payment && (row.external_url || row.price_member < 3 || row.price_other < 3)) {
+      tripError.textContent = 'Med betalning på sajten måste båda priserna vara minst 3 kr och den externa länken vara tom.';
+      tripError.hidden = false;
+      return;
+    }
+    if (row.cancel_hours !== null && !(Number.isInteger(row.cancel_hours) && row.cancel_hours >= 0 && row.cancel_hours <= 720)) {
+      tripError.textContent = 'Antal timmar för avbokning ska vara ett heltal mellan 0 och 720, eller tomt.';
       tripError.hidden = false;
       return;
     }

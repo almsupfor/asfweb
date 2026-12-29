@@ -34,6 +34,10 @@ import { site } from '../../data/site';
         <input id="privacy" type="checkbox" />
         <span>Jag har läst <a href="/integritet">hur föreningen hanterar mina uppgifter</a>.</span>
       </label>
+      <label class="check" for="terms" id="terms-row" hidden>
+        <input id="terms" type="checkbox" />
+        <span>Jag godkänner <a href="/bortaresor/villkor" target="_blank" rel="noopener">villkoren för bortaresor<span class="sr-only"> (öppnas i ny flik)</span></a>. <span id="terms-cancel"></span></span>
+      </label>
 
       <p class="sum" id="sum" aria-live="polite"></p>
       <p class="form-error" id="form-error" role="alert" hidden></p>
@@ -51,6 +55,7 @@ import { site } from '../../data/site';
 
 <script>
   import { supabase } from '../../lib/supabase';
+  import { callPayment } from '../../lib/payment';
   import { el, errorText, externalLink, fmtTripDate, fmtTripTime, kr, type Trip, type Spots } from '../../lib/trips';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -119,6 +124,13 @@ import { site } from '../../data/site';
     if (left <= 0) return fail('Resan är full.');
 
     maxPassengers = Math.min(MAX_PASSENGERS, left);
+    if (trip.online_payment) {
+      submit.textContent = 'Boka och betala';
+      $('terms-row').hidden = false;
+      $('terms-cancel').textContent = trip.cancel_hours == null
+        ? 'Den här resan kan inte avbokas.'
+        : `Jag kan avboka och få tillbaka pengarna fram till ${trip.cancel_hours} timmar före ${trip.departure_time ? 'avgång' : 'resans dag'}.`;
+    }
     status.hidden = true;
     form.hidden = false;
     addPassenger();
@@ -209,9 +221,20 @@ import { site } from '../../data/site';
     if (!phone) return showError(errorText('invalid_phone'));
     if (!$<HTMLInputElement>('privacy').checked) return showError(errorText('privacy_not_accepted'));
 
+    if (trip.online_payment && !$<HTMLInputElement>('terms').checked) return showError('Du måste godkänna villkoren för bortaresor.');
+
     submit.disabled = true;
     // A filled-in hidden field means a robot. Pretend it worked and send nothing.
     if ($<HTMLInputElement>('website').value) return finish(people[0].first_name, total(), 'BOT00000');
+
+    if (trip.online_payment) {
+      submit.textContent = 'Öppnar betalningen …';
+      const answer = await callPayment({ action: 'start', trip_id: trip.id, email, phone, passengers: people, privacy_accepted: true });
+      if (answer.url) return location.assign(answer.url);
+      submit.textContent = 'Boka och betala';
+      submit.disabled = false;
+      return showError(errorText(answer.error));
+    }
 
     const { data, error } = await supabase.rpc('book_trip', {
       p_trip_id: trip.id,
@@ -226,6 +249,9 @@ import { site } from '../../data/site';
     }
     finish(people[0].first_name, data.total_price as number, String(data.booking_id).slice(0, 8).toUpperCase());
   });
+
+  // "Back" from the payment page can restore this page as it was left, with the button still switched off. Load it again instead.
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
   function finish(first: string, totalPrice: number, reference: string) {
     form.hidden = true;

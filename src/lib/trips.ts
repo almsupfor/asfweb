@@ -13,6 +13,8 @@ export interface Trip {
   published: boolean;
   info: string | null;
   external_url: string | null; // external page where this trip's sign-up happens instead of the form
+  online_payment?: boolean; // paid on the site when booking (Stripe), see lib/payment.ts
+  cancel_hours?: number | null; // hours before departure the booker can still cancel; null = not at all
 }
 
 export interface Spots {
@@ -64,6 +66,14 @@ const ERRORS: Record<string, string> = {
   trip_not_found: 'Resan hittades inte.',
   trip_closed: 'Anmälan är stängd för den här resan.',
   trip_full: 'Det finns inte tillräckligt många platser kvar.',
+  wrong_payment_method: 'Resan har ändrats sedan du öppnade sidan. Ladda om sidan och försök igen.',
+  payment_unavailable: 'Det går inte att betala just nu. Inget har dragits och platserna är inte bokade. Försök igen om en stund.',
+  not_configured: 'Det går inte att betala på sajten just nu. Mejla föreningen så hjälper vi dig.',
+  payment_in_progress: 'Betalningen är redan påbörjad eller klar. Vänta en stund och ladda om sidan.',
+  not_pending: 'Betalningssidan har stängts. Ladda om sidan för att se vad som gäller för bokningen.',
+  booking_not_found: 'Bokningen hittades inte.',
+  cancel_too_late: 'Det är för sent att avboka. Mejla föreningen om något har hänt.',
+  not_refundable: 'Bokningen är redan avbokad.',
 };
 
 export const errorText = (message: string | undefined) => {

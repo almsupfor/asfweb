@@ -1,0 +1,10 @@
+# Settings for `supabase functions deploy`. The database is not managed from here (see README.md).
+project_id = "wwzyddczkgucflhzmcga"
+
+# These two are called without a login: visitors book trips, and Stripe signs its own messages.
+# trip-payment checks the administrator's login itself when a booking is refunded from /admin.
+[functions.trip-payment]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false

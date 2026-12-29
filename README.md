@@ -37,7 +37,7 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 
 ### På `/admin` (ingen kod behövs)
 
-- **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda, kopiera länken till anmälan och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
+- **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda, kopiera länken till anmälan och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk. Med ”Betalning på sajten” betalar resenären när hen bokar, se *Betalning av bortaresor*.
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
 - **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), anmälningar från `/bli-medlem` att godkänna, export till CSV, bekräftelsemejl, medlemsbrev och kopiering av adresser.
 - **Test:** checklista över saker som ska provas för hand, grupperad efter hur mycket provet påverkar, med anteckningsfält och knappen ”Kopiera resultat”. Adressen `/admin/#test` öppnar fliken direkt. Bockar och anteckningar sparas i webbläsaren (localStorage), inte i databasen. Punkterna står i listan `testGroups` överst i `src/pages/admin.astro`; ge en ny punkt ett nytt nummer och återanvänd aldrig ett gammalt.
@@ -102,6 +102,7 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 12. `refuse_past_trips_in_book_trip.sql`
 13. `add_member_unsubscribe.sql`
 14. `add_member_applications.sql`
+15. `add_online_payment.sql` (**inte körd än**, se *Betalning av bortaresor*)
 
 `base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
 
@@ -123,7 +124,35 @@ Från fliken Medlemmar i `/admin` kan man skicka ett mejl där medlemmen bekräf
 
 - Domänen måste vara verifierad i Resend.
 - `RESEND_API_KEY` ligger som hemlighet för edge-funktioner i Supabase (valfritt även `MAIL_FROM`, `REPLY_TO` och `SITE_URL`).
-- Edge-funktionerna (`send-member-confirmation`, `send-member-letter`) driftsätts separat. En push till `main` uppdaterar dem inte.
+- Edge-funktionerna (`send-member-confirmation`, `send-member-letter`, `trip-payment`, `stripe-webhook`) driftsätts separat. En push till `main` uppdaterar dem inte.
+
+### Betalning av bortaresor (Stripe)
+
+**Läget 2026-12-29: byggt men inte i drift.** Migrationen är inte körd, funktionerna är inte driftsatta och föreningen har inget Stripe-konto kopplat. Betalningen är avstängd för varje resa tills ”Betalning på sajten” kryssas i på resan i `/admin`.
+
+Så fungerar det:
+
+1. Anmälan anropar edge-funktionen `trip-payment`. Databasen räknar ut priset och håller platserna i 45 minuter, och resenären skickas till Stripes betalsida, som stänger efter 31 minuter.
+2. Stripe meddelar edge-funktionen `stripe-webhook`. Den markerar bokningen som betald och skickar bekräftelsen via Resend. Betalas inget tas bokningen bort och platserna blir lediga.
+3. Resenären har en personlig länk, `/bortaresor/bokning/?kod=…`, för att betala klart, se bokningen eller avboka. Hur sent det går att avboka anges per resa.
+4. I `/admin` går det att återbetala en bokning, eller ställa in resan och återbetala alla. En betald bokning går inte att radera förrän den är återbetald. ”Hittas inte i registret” betyder att namnet inte finns bland dem som har betalat medlemsavgiften för säsongen; kontrollera för hand.
+
+Stripe behåller sin avgift vid en återbetalning. Räcker inte saldot i Stripe kan en återbetalning nekas; då syns det i `/admin` och går att försöka igen.
+
+**Sätta i drift**, först med Stripes testnycklar och sedan samma sak med de skarpa:
+
+1. Kör `add_online_payment.sql` i Supabase SQL Editor. Det måste ske **före** push till `main`, annars går det inte att spara resor i `/admin`.
+2. I Stripe: slå på Swish och kort som betalsätt och stäng av de andra.
+3. Lägg in hemligheterna för edge-funktioner i Supabase: `STRIPE_SECRET_KEY` och `STRIPE_WEBHOOK_SECRET` (från steg 5). `RESEND_API_KEY` finns redan. Valfritt: `TRIP_MAIL_FROM` (annars `bortaresor@almtunasupporter.se`) och `DEV_ORIGIN` (till exempel `http://localhost:4321`, bara medan betalningen provas från en lokal kopia; ta bort den sedan).
+4. Driftsätt: `supabase functions deploy trip-payment stripe-webhook`. `supabase/config.toml` ser till att de går att anropa utan inloggning.
+5. I Stripe: lägg till en webhook till `https://wwzyddczkgucflhzmcga.supabase.co/functions/v1/stripe-webhook` med händelserna `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `refund.updated` och `refund.failed`.
+6. Gå igenom punkt 23–25 under Test i `/admin`. Ta bort provresan innan de skarpa nycklarna läggs in, eftersom provbokningar inte går att återbetala med dem.
+
+**Tester:** kräver [Deno](https://deno.com). De kör alla migrationer i listan ovan i en databas i minnet och låtsas vara Stripe och Resend, så inget lämnar datorn:
+
+```
+deno test --no-lock --node-modules-dir=none -A supabase/functions/tests/
+```
 
 ## Publicering (GitHub Pages + Cloudflare)
 
