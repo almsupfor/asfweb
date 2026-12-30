@@ -25,6 +25,7 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
     <nav class="sub-nav" aria-label="På sidan">
       <a href="#kommande">Kommande</a>
       <a href="#resultat">Resultat</a>
+      {kommande.length > 0 && <a href="#kalender">Kalender</a>}
       <a href="#infor-matchen">Inför matchen</a>
       <a href="/bortaresor">Bortaresor</a>
     </nav>
@@ -59,14 +60,6 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
       </>
     )}
 
-    {kommande.length > 0 && (
-      <p class="prose">
-        <a href="webcal://almtunasupporter.se/matcher/herrlaget.ics">Prenumerera på matcherna i din kalender</a>,
-        <a href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Falmtunasupporter.se%2Fmatcher%2Fherrlaget.ics">lägg till i Google Kalender</a>
-        eller <a href="/matcher/herrlaget.ics" download>ladda ner kalenderfilen</a>.
-      </p>
-    )}
-
     {results.length > 0 && (
       <>
         <h2 class="section-gap" id="resultat">Resultat</h2>
@@ -99,6 +92,18 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
     <ul class="list compact">
       <li><h3><a href={herr.schema} rel="noopener">Herrlaget</a></h3><span class="meta">almtuna.com</span></li>
     </ul>
+    {kommande.length > 0 && (
+      <>
+        <h2 class="section-gap" id="kalender">Matcherna i din kalender</h2>
+        <p class="prose">Välj den som passar din kalender. Prenumererar du så följer ändrade tider med.</p>
+        <ul class="list compact">
+          <li><h3><a href="webcal://almtunasupporter.se/matcher/herrlaget.ics">Prenumerera i kalenderappen</a></h3><span class="meta">iPhone, Mac och Outlook</span></li>
+          <li><h3><a href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Falmtunasupporter.se%2Fmatcher%2Fherrlaget.ics">Prenumerera i Google Kalender</a></h3><span class="meta">Android och Google</span></li>
+          <li><h3><a href="/matcher/herrlaget.ics" download>Ladda ner kalenderfil</a></h3><span class="meta">Uppdateras inte</span></li>
+        </ul>
+      </>
+    )}
+
     <h2 class="section-gap" id="infor-matchen">Inför matchen</h2>
     <ul class="list compact">
       <li><h3><a href="https://liveday.se/sv/stores/2bRJOsbrW5CNEjuZcGarec7mRcw" rel="noopener">Matchbiljetter</a></h3></li>
