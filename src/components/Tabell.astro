@@ -4,7 +4,7 @@ interface Props { table: LeagueTable; }
 const { table } = Astro.props;
 const diff = (n: number) => (n > 0 ? `+${n}` : String(n));
 // Tidsstämpeln ändras bara när tabellen ändrats, så den visar senaste ändring och inte senaste försök.
-const uppdaterad = tablesUpdated ? new Date(tablesUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }) : null;
+const uppdaterad = tablesUpdated ? new Date(tablesUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl') : null;
 ---
 <h3 class="section-gap">Tabell</h3>
 <p class="meta">{table.name}</p>

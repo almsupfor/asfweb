@@ -25,7 +25,7 @@ const sektioner = [aLaget, ...ovriga];
 const hopp = sektioner.filter((s) => s.visa.length > 0);
 const enhetFor = (s: (typeof sektioner)[number], n: number) => (s.enhet === 'artiklar' && n === 1 ? 'artikel' : s.enhet);
 const antalText = (s: (typeof sektioner)[number]) => (s.kapad ? `${s.visa.length} av ${s.total}` : `${s.visa.length}`);
-const uppdaterad = mediaUpdated ? new Date(mediaUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }) : null;
+const uppdaterad = mediaUpdated ? new Date(mediaUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl') : null;
 ---
 <Base title="I media" description="Artiklar och poddavsnitt om Almtuna IS från tidningar och andra medier.">
   <PageHead title="I media">

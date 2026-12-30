@@ -44,7 +44,7 @@ export function holdText(token: string, onEnd: () => void): HTMLElement {
   const clock = new Date(p.until).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
   // Off, or a screen reader would read every second aloud.
   const left = el('span', { class: 'countdown', role: 'timer', 'aria-live': 'off' });
-  const line = el('span', {}, `Betala senast kl. ${clock}. Tid kvar: `, left);
+  const line = el('span', {}, `Betala senast kl ${clock}. Tid kvar: `, left);
   const tick = () => {
     const s = Math.max(0, Math.ceil((p.until - Date.now()) / 1000));
     left.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

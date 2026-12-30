@@ -97,6 +97,8 @@ import Mail from '../../components/Mail.astro';
       refunded: 'Bokningen är avbokad och pengarna är återbetalda. Det kan ta några bankdagar innan de syns på ditt konto.',
       refund_failed: 'Bokningen är avbokad, men återbetalningen gick inte igenom. Föreningen ser det och hjälper dig. Mejla oss gärna.',
     }[b.status]);
+    // Decoration only, so screen readers skip it.
+    if (b.status === 'paid') status.prepend(el('span', { 'aria-hidden': 'true' }, '✅ '));
 
     if (b.status === 'pending' && !waitUntil && !expired) {
       status.append(el('br'), holdText(token, () => {
@@ -107,10 +109,9 @@ import Mail from '../../components/Mail.astro';
     }
 
     const time = fmtTripTime(b.departure_time);
-    const date = fmtTripDate(b.trip_date);
     const facts: [string, string | null][] = [
-      ['Datum', date[0].toUpperCase() + date.slice(1)],
-      ['Avgång', time && `Kl. ${time}`],
+      ['Datum', fmtTripDate(b.trip_date)],
+      ['Avgång', time && `kl ${time}`],
       ['Avgångsplats', b.departure_place],
       ['Resenärer', persons(b.passengers)],
       [PRICE_LABELS[b.status], kr(b.total_price)],
@@ -155,7 +156,7 @@ import Mail from '../../components/Mail.astro';
 
   function cancelText(b: MyBooking) {
     if (!b.cancel_until) return 'Bokningen kan inte avbokas. Ställer föreningen in resan får du tillbaka pengarna.';
-    const until = new Date(b.cancel_until).toLocaleString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' });
+    const until = new Date(b.cancel_until).toLocaleString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl');
     return b.can_cancel ? `Du kan avboka och få tillbaka pengarna till och med ${until}.` : `Sista tiden för avbokning var ${until}.`;
   }
 

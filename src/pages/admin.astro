@@ -89,7 +89,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
   ] },
 ];
 // Shown on the Test tab: tells the tester whether the page is the latest one and whether the scheduled builds run.
-const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' });
+const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl');
 ---
 <Base title="Admin" noindex>
   <PageHead title="Admin" />
@@ -926,7 +926,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     });
     return el('div', { class: 'admin-trip' },
       el('h3', {}, m.kind),
-      el('p', { class: 'meta' }, `${fmtMeetingDay(m.meeting_date)} kl. ${fmtMeetingTime(m.meeting_time)} · ${m.place ?? 'Plats meddelas senare'} · ${m.published ? 'Publicerat' : 'Utkast'}`),
+      el('p', { class: 'meta' }, `${fmtMeetingDay(m.meeting_date)} kl ${fmtMeetingTime(m.meeting_time)} · ${m.place ?? 'Plats meddelas senare'} · ${m.published ? 'Publicerat' : 'Utkast'}`),
       el('p', { class: 'admin-actions' }, edit, del),
     );
   }
