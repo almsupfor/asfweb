@@ -61,6 +61,7 @@ const refunds: { key: string; intent: string }[] = [];
 const mails: { to: string[]; subject: string; text: string; key: string }[] = [];
 let refundAnswer: 'succeeded' | 'pending' | 'refuse' | 'offline' = 'succeeded';
 let stripeDown = false;
+let emailRefused = false;
 let mailStatus = 200;
 const answer = (body: unknown, code = 200) => new Response(JSON.stringify(body), { status: code, headers: { 'Content-Type': 'application/json' } });
 
@@ -87,6 +88,7 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => 
   }
   if (url.host !== 'api.stripe.com') throw new Error(`unexpected request to ${url}`);
   if (stripeDown) return answer({ error: { type: 'invalid_request_error', message: 'no' } }, 400);
+  if (emailRefused) return answer({ error: { type: 'invalid_request_error', code: 'email_invalid', param: 'customer_email', message: 'Invalid email address' } }, 400);
   const [, , ...path] = url.pathname.split('/');
   if (path[0] === 'refunds') {
     if (refundAnswer === 'offline') throw new TypeError('network');
@@ -154,6 +156,7 @@ function reset() {
   mails.length = refunds.length = 0;
   refundAnswer = 'succeeded';
   stripeDown = false;
+  emailRefused = false;
   mailStatus = 200;
 }
 const test = (name: string, fn: () => Promise<void>) => Deno.test({ name, sanitizeOps: false, sanitizeResources: false, fn: async () => { reset(); await fn(); } });
@@ -227,6 +230,13 @@ test('seats are given back when Stripe cannot be reached', async () => {
   const trip = await newTrip();
   stripeDown = true;
   assertEquals((await start(trip)).error, 'payment_unavailable');
+  assertEquals(await taken(trip), 0);
+});
+
+test('an address that only Stripe refuses is reported as such, and the seats are given back', async () => {
+  const trip = await newTrip();
+  emailRefused = true;
+  assertEquals((await start(trip)).error, 'invalid_email');
   assertEquals(await taken(trip), 0);
 });
 

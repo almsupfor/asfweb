@@ -536,8 +536,10 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       return;
     }
     const counts = new Map<string, number>();
+    const withMoney = new Set<string>();
     // Cancelled bookings and unpaid ones whose time has run out are listed, but do not take up seats.
     for (const b of (passRes.data ?? []) as unknown as { trip_id: string; payment_status: PaymentStatus; hold_expires_at: string | null; passengers: { count: number }[] }[]) {
+      if (b.payment_status !== 'manual' && b.payment_status !== 'refunded') withMoney.add(b.trip_id);
       if (holdsSeat(b)) counts.set(b.trip_id, (counts.get(b.trip_id) ?? 0) + (b.passengers[0]?.count ?? 0));
     }
     const trips = (tripsRes.data ?? []) as Trip[];
@@ -546,7 +548,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       tripsBox.replaceChildren(el('p', { class: 'notice prose' }, 'Inga resor är skapade än. Skapa en nedan.'));
       return;
     }
-    tripsBox.replaceChildren(...trips.map((t) => tripCard(t, counts.get(t.id) ?? 0)));
+    tripsBox.replaceChildren(...trips.map((t) => tripCard(t, counts.get(t.id) ?? 0, withMoney.has(t.id))));
   }
 
   // Shows in the match picker which away games already have a trip, drafts included, so none is created twice.
@@ -559,7 +561,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     }
   }
 
-  function tripCard(t: Trip, taken: number) {
+  function tripCard(t: Trip, taken: number, hasMoney: boolean) {
     const bookings = el('div', { class: 'admin-bookings', hidden: '' });
     const show = el('button', { type: 'button', class: 'button-secondary' }, 'Visa anmälda');
     show.addEventListener('click', async () => {
@@ -603,7 +605,8 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const actions = t.published && !t.external_url ? [show, link, edit] : [show, edit];
     // What cannot be undone is kept one press away.
     const drastic = [del];
-    if (t.online_payment) {
+    // Also when payment on the site has been switched off after people have paid.
+    if (t.online_payment || hasMoney) {
       const cancel = el('button', { type: 'button', class: 'button-secondary' }, 'Ställ in och återbetala alla');
       cancel.addEventListener('click', () => cancelTrip(t, cancel));
       drastic.push(cancel);
@@ -640,9 +643,12 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       const answer = await callPayment({ action: 'refund', booking_id: b.id });
       if (answer.status && answer.status !== 'refund_failed') ok++;
     }
+    // Bookings made while the trip was paid outside the site are not touched here.
+    const { count: manual } = await supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('trip_id', t.id).eq('payment_status', 'manual');
+    const rest = manual ? ` ${manual} ${manual === 1 ? 'anmälan' : 'anmälningar'} med betalning utanför sajten måste du kontakta själv.` : '';
     alert(ok === data.length
-      ? `Resan är inställd. ${ok} ${ok === 1 ? 'bokning' : 'bokningar'} avbokade.`
-      : `${ok} av ${data.length} bokningar är avbokade. Resten gick inte igenom. Kontrollera saldot i Stripe och tryck på knappen igen.`);
+      ? `Resan är inställd. ${ok} ${ok === 1 ? 'bokning avbokad' : 'bokningar avbokade'}.${rest}`
+      : `${ok} av ${data.length} bokningar är avbokade. Resten gick inte igenom. Kontrollera saldot i Stripe och tryck på knappen igen.${rest}`);
     openBookings.add(t.id);
     await loadTrips();
   }

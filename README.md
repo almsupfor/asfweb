@@ -102,7 +102,7 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 12. `refuse_past_trips_in_book_trip.sql`
 13. `add_member_unsubscribe.sql`
 14. `add_member_applications.sql`
-15. `add_online_payment.sql` (**inte körd än**, se *Betalning av bortaresor*)
+15. `add_online_payment.sql` (körd, se *Betalning av bortaresor*)
 
 `base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
 

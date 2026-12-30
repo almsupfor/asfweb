@@ -6,7 +6,7 @@
 //   refund   cancel any booking, at any time                               (administrator, booking_id)
 // Prices, seats and deadlines are decided in the database, never by the caller. A booking becomes paid only through stripe-webhook.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import type Stripe from 'npm:stripe@23.4.0';
+import Stripe from 'npm:stripe@23.4.0';
 import { type BookingDetails, bookingUrl, db, reference, refund, refundText, sendMail, SITE_URL, stripeClient, tripWhen } from '../_shared/trip-payment.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -70,6 +70,8 @@ export async function handler(req: Request): Promise<Response> {
       // Nobody has seen the payment page, so give the seats back at once.
       if (session) await stripe.checkout.sessions.expire(session.id).catch(() => {});
       await admin.rpc('release_trip_booking', { p_booking_id: booking.booking_id });
+      // Stripe is stricter than the database about what an e-mail address may look like. The visitor can correct that.
+      if (e instanceof Stripe.errors.StripeError && (e.code === 'email_invalid' || e.param === 'customer_email')) return json({ error: 'invalid_email' }, 400);
       return json({ error: 'payment_unavailable' }, 502);
     }
   }
