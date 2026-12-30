@@ -37,7 +37,7 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 
 ### På `/admin` (ingen kod behövs)
 
-- **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda, kopiera länken till anmälan och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk. Med ”Anmälan och betalning på sajten” betalar resenären när hen bokar, se *Betalning av bortaresor*.
+- **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda, kopiera länken till anmälan och exportera CSV. Listan kollar själv efter ändringar var tionde sekund medan fliken är framme. Anmälan kan ske i formuläret på sajten eller via en extern länk. Med ”Anmälan och betalning på sajten” betalar resenären när hen bokar, se *Betalning av bortaresor*.
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
 - **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), anmälningar från `/bli-medlem` att godkänna, export till CSV, bekräftelsemejl, medlemsbrev och kopiering av adresser.
 - **Test:** checklista över saker som ska provas för hand, grupperad efter hur mycket provet påverkar, med anteckningsfält och knappen ”Kopiera resultat”. Adressen `/admin/#test` öppnar fliken direkt. Bockar och anteckningar sparas i webbläsaren (localStorage), inte i databasen. Punkterna står i listan `testGroups` överst i `src/pages/admin.astro`; ge en ny punkt ett nytt nummer och återanvänd aldrig ett gammalt.

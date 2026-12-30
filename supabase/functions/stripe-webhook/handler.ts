@@ -3,7 +3,7 @@
 // Register these events in Stripe: checkout.session.completed, checkout.session.async_payment_succeeded,
 // checkout.session.async_payment_failed, checkout.session.expired, charge.refunded, refund.updated, refund.failed.
 import Stripe from 'npm:stripe@23.4.0';
-import { type BookingDetails, confirmationText, db, sendMail, stripeClient } from '../_shared/trip-payment.ts';
+import { type BookingDetails, confirmationText, db, mailSubject, sendMail, stripeClient } from '../_shared/trip-payment.ts';
 
 const crypto = Stripe.createSubtleCryptoProvider();
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === 'string' ? x : x?.id ?? null);
@@ -62,7 +62,7 @@ async function handle(stripe: Stripe, event: Stripe.Event) {
 
       const b = await call<BookingDetails>('get_trip_payment', { p_booking_id: bookingId });
       if (b.status !== 'paid' || b.confirmation_sent_at) return;
-      const mail = await sendMail(b.email, `Bokningsbekräftelse: ${b.title}`, confirmationText(b), `trip-confirmation-${b.booking_id}`);
+      const mail = await sendMail(b.email, mailSubject('Bokningsbekräftelse', b), confirmationText(b), `trip-confirmation-${b.booking_id}`);
       if (mail === 'retry') throw new Error('confirmation not sent');
       if (mail === 'sent') await call('set_trip_confirmation_sent', { p_booking_id: bookingId });
       else console.error('confirmation rejected', bookingId); // shown in /admin as not sent

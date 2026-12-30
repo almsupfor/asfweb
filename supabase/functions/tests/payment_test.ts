@@ -273,7 +273,8 @@ test('cancelling in time repays once and frees the seat', async () => {
   assertEquals(refunds.length, 1);
   assertEquals(await status(id), 'refunded');
   assertEquals(await taken(trip), 0);
-  assertEquals(mails.map((m) => m.subject.split(':')[0]), ['Bokningsbekräftelse', 'Avbokad']);
+  const ref = id.slice(0, 8).toUpperCase();
+  assertEquals(mails.map((m) => m.subject), [`Bokningsbekräftelse: Mora IK – Almtuna IS [Ref ${ref}]`, `Avbokad: Mora IK – Almtuna IS [Ref ${ref}]`]);
   // A late copy of the payment message must not bring the booking back.
   assertEquals(await pay(s), 200);
   assertEquals(await status(id), 'refunded');

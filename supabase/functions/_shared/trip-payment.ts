@@ -35,6 +35,8 @@ export const stripeClient = () => {
 };
 
 export const reference = (b: BookingDetails) => b.booking_id.slice(0, 8).toUpperCase();
+/** The reference makes every subject unique. Otherwise mail programs put several bookings of one trip in the same conversation. */
+export const mailSubject = (what: string, b: BookingDetails) => `${what}: ${b.title} [Ref ${reference(b)}]`;
 export const bookingUrl = (b: BookingDetails, site = SITE_URL) => `${site}/bortaresor/bokning/?kod=${b.manage_token}`;
 
 export const tripWhen = (b: BookingDetails) =>

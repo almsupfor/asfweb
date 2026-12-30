@@ -7,7 +7,7 @@
 // Prices, seats and deadlines are decided in the database, never by the caller. A booking becomes paid only through stripe-webhook.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@23.4.0';
-import { type BookingDetails, bookingUrl, db, reference, refund, refundText, sendMail, SITE_URL, stripeClient, tripWhen } from '../_shared/trip-payment.ts';
+import { type BookingDetails, bookingUrl, db, mailSubject, reference, refund, refundText, sendMail, SITE_URL, stripeClient, tripWhen } from '../_shared/trip-payment.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // The shortest life Stripe allows is 30 minutes. One extra covers clocks that differ. The database holds the seats for 45.
@@ -112,7 +112,7 @@ export async function handler(req: Request): Promise<Response> {
     const result = await refund(stripe, admin, cancelled);
     // The letter says that the money is on its way, so it is only sent when Stripe has not refused. A lost letter does not undo the refund.
     if (result !== 'refund_failed') {
-      await sendMail(cancelled.email, `Avbokad: ${cancelled.title}`, refundText(cancelled, asAdmin), `trip-refund-mail-${cancelled.booking_id}`);
+      await sendMail(cancelled.email, mailSubject('Avbokad', cancelled), refundText(cancelled, asAdmin), `trip-refund-mail-${cancelled.booking_id}`);
     }
     return json({ status: result });
   }

@@ -80,6 +80,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 23, area: 'Betalning', text: 'Bara när Stripe är i testläge: skapa en publicerad provresa (”PROVRESA – boka inte”) med ”Anmälan och betalning på sajten” och boka den. Betala med testkortet 4242 4242 4242 4242, valfritt framtida datum och valfri kod, eller med Swish på Stripes testsida. Visar bokningssidan att den är betald, och kommer bekräftelsen på e-post?', links: ['bortaresor'] },
     { id: 24, area: 'Betalning', text: 'Boka provresan igen men gå tillbaka från betalsidan utan att betala. Går det att fortsätta till betalningen, och att släppa platserna? Blir platserna lediga igen?', links: ['bortaresor'] },
     { id: 25, area: 'Betalning', text: 'Avboka den betalda provbokningen via länken i bekräftelsen. Står den som ”Återbetald” i admin, och syns återbetalningen i Stripe? Boka och betala en till och prova ”Återbetala” i admin. Ta bort provresan efteråt.' },
+    { id: 26, area: 'Bortaresor', text: 'Ha Resor framme i admin med ”Visa anmälda” öppet och gör en provanmälan i en annan webbläsare eller på en annan enhet. Dyker den upp i listan inom ungefär tio sekunder, utan att du gör något?', links: ['bortaresor'] },
     { id: 5, area: 'Bortaresor', text: 'Skapa en publicerad provresa med ett datum som har varit (den syns inte i listan på Bortaresor). Tryck på ”Kopiera anmälningslänk” på resan och öppna länken. Står det ”Resan har redan varit” utan formulär? Ta bort provresan efteråt.' },
   ] },
   { title: 'Riktiga utskick och andra personer', intro: 'Gör de här bara när du verkligen menar det. De är inga prov.', items: [
@@ -121,7 +122,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
       <div role="tabpanel" id="pane-trips" aria-labelledby="tab-trips">
       <h2>Resor</h2>
-      <p class="meta prose">En publicerad resa visas på sidan Bortaresor och i den gula remsan från {TRIP_DAYS_BEFORE} dagar före resan. Anmälan är möjlig så länge den är öppen och det finns lediga platser.</p>
+      <p class="meta prose">En publicerad resa visas på sidan Bortaresor och i den gula remsan från {TRIP_DAYS_BEFORE} dagar före resan. Anmälan är möjlig så länge den är öppen och det finns lediga platser. Nya anmälningar och betalningar dyker upp av sig själva.</p>
       <div id="trips-admin"></div>
 
       <h2 class="section-gap" id="form-title">Ny resa</h2>
@@ -525,13 +526,52 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
   // Trips whose list of sign-ups is open, so it stays open when the trips are fetched again.
   const openBookings = new Set<string>();
+  const openMore = new Set<string>(); // the same for "Mer"
+  let shownTrips = ''; // what the list on the page was made from
+  let tripsTurn = 0;
+  let tripsLoading = 0;
 
   async function loadTrips() {
+    tripsTurn++;
+    tripsLoading++;
+    try {
+      await drawTrips(false);
+    } finally {
+      tripsLoading--;
+    }
+  }
+
+  // Sign-ups, payments and cancellations show up by themselves while the list is being looked at. It is only drawn again when
+  // something has changed, and never in the middle of a refund or while a tick is being saved (their buttons are switched off).
+  const TRIPS_EVERY_MS = 10_000;
+  let tripsPolling = false;
+  async function pollTrips() {
+    if (tripsPolling || tripsLoading > 0 || document.hidden || panel.hidden || $('tab-trips').getAttribute('aria-selected') !== 'true') return;
+    tripsPolling = true;
+    try {
+      await drawTrips(true);
+    } catch {
+      // No connection right now. The next round tries again.
+    } finally {
+      tripsPolling = false;
+    }
+  }
+  setInterval(pollTrips, TRIPS_EVERY_MS);
+  document.addEventListener('visibilitychange', pollTrips);
+
+  async function drawTrips(quiet: boolean) {
+    const turn = tripsTurn;
+    const opened = () => [...openBookings, '|', ...openMore].join();
+    const openedBefore = opened();
+    // True when the answer is no longer wanted: a newer load has begun, or the administrator is in the middle of something.
+    const outdated = () => turn !== tripsTurn || (quiet && (!!tripsBox.querySelector(':disabled') || opened() !== openedBefore));
     const [tripsRes, passRes] = await Promise.all([
       supabase.from('trips').select('*').order('trip_date', { ascending: false }),
-      supabase.from('bookings').select('trip_id, payment_status, hold_expires_at, passengers(count)'),
+      supabase.from('bookings').select('id, trip_id, paid, payment_status, hold_expires_at, confirmation_sent_at, passengers(count)').order('id'),
     ]);
+    if (outdated() || (quiet && (tripsRes.error || passRes.error))) return;
     if (tripsRes.error) {
+      shownTrips = '';
       tripsBox.replaceChildren(el('p', { class: 'notice' }, 'Det gick inte att hämta resorna.'));
       return;
     }
@@ -543,12 +583,26 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       if (holdsSeat(b)) counts.set(b.trip_id, (counts.get(b.trip_id) ?? 0) + (b.passengers[0]?.count ?? 0));
     }
     const trips = (tripsRes.data ?? []) as Trip[];
+    // The counts are part of it because a hold can run out without anything changing in the database.
+    const now = JSON.stringify([trips, passRes.data, [...counts]]);
+    if (quiet && now === shownTrips) return;
     markMatchesWithTrip(trips);
     if (trips.length === 0) {
+      shownTrips = now;
       tripsBox.replaceChildren(el('p', { class: 'notice prose' }, 'Inga resor är skapade än. Skapa en nedan.'));
       return;
     }
-    tripsBox.replaceChildren(...trips.map((t) => tripCard(t, counts.get(t.id) ?? 0, withMoney.has(t.id))));
+    const cards = trips.map((t) => tripCard(t, counts.get(t.id) ?? 0, withMoney.has(t.id)));
+    // Open lists are filled before they are shown, so the page does not jump.
+    await Promise.all(cards.map((c) => c.ready));
+    if (outdated()) return;
+    shownTrips = now;
+    // Keep the keyboard focus and the sideways position of the tables.
+    const focused = tripsBox.contains(document.activeElement) ? document.activeElement!.id : '';
+    const scrolled = [...tripsBox.querySelectorAll('.table-scroll')].map((x) => [x.id, x.scrollLeft] as const);
+    tripsBox.replaceChildren(...cards.map((c) => c.card));
+    for (const [id, left] of scrolled) document.getElementById(id)?.scrollTo({ left, behavior: 'instant' });
+    if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
   }
 
   // Shows in the match picker which away games already have a trip, drafts included, so none is created twice.
@@ -563,7 +617,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
   function tripCard(t: Trip, taken: number, hasMoney: boolean) {
     const bookings = el('div', { class: 'admin-bookings', hidden: '' });
-    const show = el('button', { type: 'button', class: 'button-secondary' }, 'Visa anmälda');
+    const show = el('button', { type: 'button', class: 'button-secondary', id: `show-${t.id}` }, 'Visa anmälda');
     show.addEventListener('click', async () => {
       if (!bookings.hidden) {
         openBookings.delete(t.id);
@@ -579,10 +633,10 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       bookings.hidden = false;
       show.textContent = 'Dölj anmälda';
     };
-    if (openBookings.has(t.id)) open();
-    const edit = el('button', { type: 'button', class: 'button-secondary' }, 'Redigera');
+    const ready = openBookings.has(t.id) ? open() : Promise.resolve();
+    const edit = el('button', { type: 'button', class: 'button-secondary', id: `edit-${t.id}` }, 'Redigera');
     edit.addEventListener('click', () => startEdit(t));
-    const del = el('button', { type: 'button', class: 'button-secondary' }, 'Ta bort resa');
+    const del = el('button', { type: 'button', class: 'button-secondary', id: `delete-${t.id}` }, 'Ta bort resa');
     del.addEventListener('click', async () => {
       if (!confirm(`Ta bort "${t.title}" och alla anmälningar till den? Det går inte att ångra.`)) return;
       // The database refuses, without an error, to delete a trip with money in it.
@@ -591,7 +645,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       else if (data.length === 0) alert('Resan har bokningar som är betalda eller väntar på betalning. Tryck på ”Ställ in och återbetala alla” under ”Mer” först.');
       await loadTrips();
     });
-    const link = el('button', { type: 'button', class: 'button-secondary' }, 'Kopiera anmälningslänk');
+    const link = el('button', { type: 'button', class: 'button-secondary', id: `link-${t.id}` }, 'Kopiera anmälningslänk');
     link.addEventListener('click', async () => {
       const url = `${location.origin}/bortaresor/anmalan/?resa=${t.id}`;
       try {
@@ -607,24 +661,30 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const drastic = [del];
     // Also when payment on the site has been switched off after people have paid.
     if (t.online_payment || hasMoney) {
-      const cancel = el('button', { type: 'button', class: 'button-secondary' }, 'Ställ in och återbetala alla');
+      const cancel = el('button', { type: 'button', class: 'button-secondary', id: `cancel-${t.id}` }, 'Ställ in och återbetala alla');
       cancel.addEventListener('click', () => cancelTrip(t, cancel));
       drastic.push(cancel);
     }
     const extra = el('p', { class: 'admin-actions admin-more', id: `more-${t.id}`, hidden: '' }, ...drastic);
-    const more = el('button', { type: 'button', class: 'button-secondary', 'aria-expanded': 'false', 'aria-controls': extra.id }, 'Mer');
-    more.addEventListener('click', () => {
-      extra.hidden = !extra.hidden;
+    const more = el('button', { type: 'button', class: 'button-secondary', id: `toggle-${t.id}`, 'aria-controls': extra.id });
+    const showMore = () => {
+      extra.hidden = !openMore.has(t.id);
       more.setAttribute('aria-expanded', String(!extra.hidden));
       more.textContent = extra.hidden ? 'Mer' : 'Mindre';
+    };
+    showMore();
+    more.addEventListener('click', () => {
+      if (!openMore.delete(t.id)) openMore.add(t.id);
+      showMore();
     });
-    return el('div', { class: 'admin-trip' },
+    const card = el('div', { class: 'admin-trip' },
       el('h3', {}, t.title),
       el('p', { class: 'meta' }, `${fmtTripDate(t.trip_date)} · ${t.published ? 'Publicerad' : 'Utkast'} · ${t.is_open ? 'Öppen' : 'Stängd'} · ${t.external_url ? 'Anmälan via extern länk' : `Anmälda ${taken} / ${t.capacity}`} · Medlem ${kr(t.price_member)}, övriga ${kr(t.price_other)}${t.online_payment ? ' · Betalning på sajten' : ''}`),
       el('p', { class: 'admin-actions' }, ...actions, more),
       extra,
       bookings,
     );
+    return { card, ready };
   }
 
   // Closes the trip, then cancels every booking that is paid or on its way to be. Can be pressed again if some of them fail.
@@ -678,14 +738,14 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     }
     const rows: Node[] = [];
     for (const b of bookings) {
-      const del = el('button', { type: 'button', class: 'link-button' }, 'Ta bort anmälan');
+      const del = el('button', { type: 'button', class: 'link-button', id: `remove-${b.id}` }, 'Ta bort anmälan');
       del.addEventListener('click', async () => {
         if (!confirm('Ta bort hela anmälan? Det går inte att ångra.')) return;
         const { data: gone, error: delErr } = await supabase.from('bookings').delete().eq('id', b.id).select('id');
         if (delErr || gone.length === 0) alert('Det gick inte att ta bort anmälan.');
         await loadTrips();
       });
-      const paid = el('input', { type: 'checkbox', 'aria-label': `Betald, referens ${b.id.slice(0, 8).toUpperCase()}` });
+      const paid = el('input', { type: 'checkbox', id: `paid-${b.id}`, 'aria-label': `Betald, referens ${b.id.slice(0, 8).toUpperCase()}` });
       paid.checked = b.paid;
       paid.addEventListener('change', async () => {
         const want = paid.checked;
@@ -701,7 +761,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       });
       // Paid on the site: Stripe decides the status, and the booking is cancelled with a refund before it can be deleted.
       const online = b.payment_status !== 'manual';
-      const refund = el('button', { type: 'button', class: 'link-button' }, b.payment_status === 'pending' ? 'Avbryt bokningen' : b.payment_status === 'paid' ? 'Återbetala' : 'Försök återbetala igen');
+      const refund = el('button', { type: 'button', class: 'link-button', id: `refund-${b.id}` }, b.payment_status === 'pending' ? 'Avbryt bokningen' : b.payment_status === 'paid' ? 'Återbetala' : 'Försök återbetala igen');
       refund.addEventListener('click', async () => {
         if (!confirm(b.payment_status === 'pending' ? 'Avbryt bokningen och släpp platserna? Den är inte betald.' : `Avboka och betala tillbaka ${kr(b.total_price)} till ${b.email}? Det går inte att ångra.`)) return;
         refund.disabled = true;
@@ -728,10 +788,10 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
         ),
       );
     }
-    const csv = el('button', { type: 'button', class: 'button-secondary' }, 'Exportera som CSV');
+    const csv = el('button', { type: 'button', class: 'button-secondary', id: `csv-${t.id}` }, 'Exportera som CSV');
     csv.addEventListener('click', () => downloadCsv(t, bookings));
     box.replaceChildren(
-      el('div', { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': 'Anmälda' },
+      el('div', { class: 'table-scroll', id: `table-${t.id}`, tabindex: '0', role: 'region', 'aria-label': 'Anmälda' },
         el('table', { class: 'standings admin-table' },
           el('thead', {}, el('tr', {}, ...['Namn', 'Typ', 'Pris', 'E-post', 'Mobil', 'Anmäld', 'Referens', 'Betalning', ''].map((h) => el('th', { scope: 'col' }, h)))),
           el('tbody', {}, ...rows),
