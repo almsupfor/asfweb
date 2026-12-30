@@ -19,6 +19,7 @@ export const holdsSeat = (b: { payment_status?: PaymentStatus; hold_expires_at?:
 
 export interface PaymentAnswer {
   url?: string;
+  token?: string; // of a new booking
   status?: 'released' | 'refunded' | 'refunding' | 'refund_failed';
   error?: string; // a code for errorText()
 }

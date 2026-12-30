@@ -16,6 +16,7 @@ const fler = bortamatcher.slice(DIREKT);
   </PageHead>
   <div class="wrap page">
     <h2>Föreningens resor</h2>
+    <div id="pending" role="status"></div>
     <div id="trips" aria-live="polite">
       <p class="notice prose">Mer information om nästa bortaresa kommer.<br /><br />Håll utkik här eller mejla <Mail /> om du har frågor eller funderingar.</p>
     </div>
@@ -58,9 +59,13 @@ const fler = bortamatcher.slice(DIREKT);
   // first, which can stall this public list for visitors who have used /admin.
   import { SUPABASE_URL, SUPABASE_KEY } from '../data/supabase';
   import { el, externalLink, kr, tripAction, tripWhen, type Trip, type Spots } from '../lib/trips';
+  import { showPending } from '../lib/pendingBooking';
   import { dropStarted } from '../lib/matchTime';
 
   dropStarted();
+
+  const pending = document.getElementById('pending');
+  if (pending) showPending(pending);
 
   const root = document.getElementById('trips');
   if (root) load(root);

@@ -1,13 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import { site } from '../../data/site';
 ---
 <Base title="Anmälan till bortaresa" description="Anmäl dig till föreningens bortaresa." noindex>
   <PageHead title="Anmälan">
     <p class="lead prose" id="trip-heading">Laddar resan …</p>
   </PageHead>
   <div class="wrap page">
+    <div id="pending" role="status"></div>
     <p class="notice prose" id="trip-status" role="status">Laddar resan …</p>
     <div class="prose" id="trip-info" hidden></div>
 
@@ -32,7 +32,7 @@ import { site } from '../../data/site';
 
       <label class="check" for="privacy">
         <input id="privacy" type="checkbox" />
-        <span>Jag har läst <a href="/integritet">hur föreningen hanterar mina uppgifter</a>.</span>
+        <span>Jag har läst <a href="/integritet" target="_blank" rel="noopener">hur föreningen hanterar mina uppgifter<span class="sr-only"> (öppnas i ny flik)</span></a>.</span>
       </label>
       <label class="check" for="terms" id="terms-row" hidden>
         <input id="terms" type="checkbox" />
@@ -46,15 +46,13 @@ import { site } from '../../data/site';
     </form>
 
     <div class="prose" id="done" hidden></div>
-    {site.facebookGroup && (
-      <p class="meta">Frågor och samåkning: <a href={site.facebookGroup} rel="noopener">föreningens Facebook-grupp</a>.</p>
-    )}
     <p class="meta"><a href="/bortaresor">Till alla bortaresor</a></p>
   </div>
 </Base>
 
 <script>
   import { supabase } from '../../lib/supabase';
+  import { rememberPending, showPending } from '../../lib/pendingBooking';
   import { callPayment } from '../../lib/payment';
   import { el, errorText, externalLink, fmtTripDate, fmtTripTime, kr, type Trip, type Spots } from '../../lib/trips';
 
@@ -78,8 +76,10 @@ import { site } from '../../data/site';
   let nextFieldId = 0;
 
   const tripId = new URLSearchParams(location.search).get('resa');
-  if (tripId) load(tripId);
-  else fail('Ingen resa är vald. Gå till bortaresorna och välj en resa.');
+  if (tripId) {
+    load(tripId);
+    showPending($('pending'), tripId);
+  } else fail('Ingen resa är vald. Gå till bortaresorna och välj en resa.');
 
   function fail(text: string) {
     heading.textContent = 'Anmälan';
@@ -230,7 +230,10 @@ import { site } from '../../data/site';
     if (trip.online_payment) {
       submit.textContent = 'Öppnar betalningen …';
       const answer = await callPayment({ action: 'start', trip_id: trip.id, email, phone, passengers: people, privacy_accepted: true });
-      if (answer.url) return location.assign(answer.url);
+      if (answer.url) {
+        if (answer.token) rememberPending(answer.token, trip.id);
+        return location.assign(answer.url);
+      }
       submit.textContent = 'Boka och betala';
       submit.disabled = false;
       return showError(errorText(answer.error));

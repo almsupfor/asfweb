@@ -66,6 +66,7 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .match-card .match { font-size: 1.0625rem; font-weight: 600; }
 .meta { color: var(--muted); font-size: .9rem; }
 .site-footer p, .site-footer a { color: var(--muted); }
+.footer-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .notice { border: 1px solid var(--line); background: var(--bg-soft); padding: .75rem 1rem; border-radius: .4rem; }
 /* Gul remsa för viktiga meddelanden. Egna färger i alla färglägen så att den alltid sticker ut. */
 .info-bar { background: #ffd54a; color: #16161a; border-bottom: 1px solid #c9a21a; }
@@ -198,6 +199,23 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .admin-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 /* Classes that set display (such as .button-secondary) would otherwise override the hidden attribute. */
 .admin-actions [hidden], .signup [hidden] { display: none; }
+/* A traveller's own booking: the facts as labelled pairs, then one section each for the trip and for cancelling. */
+.booking-card { margin-block: 1rem; }
+.booking-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+.booking-head h2 { margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: .9rem; }
+.facts dd { margin: 0; font-weight: 600; }
+.booking-section { margin-top: 2.5rem; }
+.booking-section h3 { margin: 0 0 .5rem; }
+.booking-section p { margin-block: 0 1rem; }
+#booking ~ .meta { margin-top: 2.5rem; }
+#booking ~ .meta + .meta { margin-top: 1.5rem; }
+@media (min-width: 40rem) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.countdown { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pending-booking { margin-block: 1rem 1.5rem; }
+.pending-booking p { margin-block: 0 .75rem; }
+.pending-booking .button { margin-bottom: .25rem; }
 .admin-bookings { margin-top: 1rem; }
 /* Member register: filter buttons and the e-mail status label. The label text carries the meaning, the border only supports it. */
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }

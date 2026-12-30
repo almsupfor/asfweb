@@ -118,7 +118,7 @@ async function send(type: string, object: unknown, secret = 'whsec_test') {
 }
 async function call(body: unknown, auth = '') {
   const res = await payment(new Request('http://fn.test', { method: 'POST', body: JSON.stringify(body), headers: auth ? { Authorization: `Bearer ${auth}` } : {} }));
-  return { code: res.status, ...(await res.json()) } as { code: number; error?: string; url?: string; status?: string };
+  return { code: res.status, ...(await res.json()) } as { code: number; error?: string; url?: string; token?: string; status?: string };
 }
 
 // ---- Steps used by several tests ------------------------------------------------
@@ -143,6 +143,7 @@ async function book(trip: string, n = 1, members = 0) {
   assertEquals(r.url, s.url);
   const id = s.metadata.booking_id;
   const token = (await db.query<{ manage_token: string }>('select manage_token from bookings where id = $1', [id])).rows[0].manage_token;
+  assertEquals(r.token, token);
   return { s, id, token };
 }
 async function pay(s: Session) {

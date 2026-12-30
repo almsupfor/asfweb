@@ -64,7 +64,7 @@ ${bookingUrl(b)}
 
 Skicka inte länken vidare. Den som har den kan se och avboka bokningen.
 
-Frågor? Svara på det här mejlet.
+Frågor? Svara på det här mejlet eller skriv till ${REPLY_TO}.
 
 Hälsningar
 Almtuna Supporterförening
@@ -82,7 +82,7 @@ Referens: ${reference(b)}
 
 Pengarna går tillbaka samma väg som du betalade. Det kan ta några bankdagar innan de syns på ditt konto.
 
-Frågor? Svara på det här mejlet.
+Frågor? Svara på det här mejlet eller skriv till ${REPLY_TO}.
 
 Hälsningar
 Almtuna Supporterförening

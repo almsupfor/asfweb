@@ -128,13 +128,13 @@ Från fliken Medlemmar i `/admin` kan man skicka ett mejl där medlemmen bekräf
 
 ### Betalning av bortaresor (Stripe)
 
-**Läget 2026-12-29: byggt men inte i drift.** Migrationen är inte körd, funktionerna är inte driftsatta och föreningen har inget Stripe-konto kopplat. Betalningen är avstängd för varje resa tills ”Betalning på sajten” kryssas i på resan i `/admin`.
+**Läget 2026-12-30: i testläge, inte öppet för resenärer.** Migrationen är körd och funktionerna är driftsatta med Stripes testnycklar. Sidorna ligger i grenen `stripe-betalning`. En provbetalning med testkort och bekräftelsen på e-post har fungerat; avbokning och återbetalning är inte provade än, och Swish är inte påslaget i Stripe. Betalningen är avstängd för varje resa tills ”Betalning på sajten” kryssas i på resan i `/admin`.
 
 Så fungerar det:
 
 1. Anmälan anropar edge-funktionen `trip-payment`. Databasen räknar ut priset och håller platserna i 45 minuter, och resenären skickas till Stripes betalsida, som stänger efter 31 minuter.
 2. Stripe meddelar edge-funktionen `stripe-webhook`. Den markerar bokningen som betald och skickar bekräftelsen via Resend. Betalas inget tas bokningen bort och platserna blir lediga.
-3. Resenären har en personlig länk, `/bortaresor/bokning/?kod=…`, för att betala klart, se bokningen eller avboka. Hur sent det går att avboka anges per resa.
+3. Resenären har en personlig länk, `/bortaresor/bokning/?kod=…`, för att betala klart, se bokningen eller avboka. Hur sent det går att avboka anges per resa. Medan bokningen är obetald minns webbläsaren den i 30 minuter och visar en nedräkning på bokningssidan, på Bortaresor och på resans anmälningssida (`src/lib/pendingBooking.ts`).
 4. I `/admin` går det att återbetala en bokning, eller ställa in resan och återbetala alla. En betald bokning går inte att radera förrän den är återbetald. ”Hittas inte i registret” betyder att namnet inte finns bland dem som har betalat medlemsavgiften för säsongen; kontrollera för hand.
 
 Stripe behåller sin avgift vid en återbetalning. Räcker inte saldot i Stripe kan en återbetalning nekas; då syns det i `/admin` och går att försöka igen.

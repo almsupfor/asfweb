@@ -10,16 +10,17 @@ import Mail from '../../components/Mail.astro';
       <p class="notice" id="booking-status" role="status">Laddar bokningen …</p>
       <div id="booking" hidden></div>
       <p class="form-error" id="booking-error" role="alert" hidden></p>
-      <p class="admin-actions" id="booking-actions" hidden></p>
       <noscript><p class="notice">Sidan behöver JavaScript. Mejla oss i stället så hjälper vi dig.</p></noscript>
-      <p class="meta">Frågor om bokningen? Mejla <Mail subject="Min bokning" /> och ange din referens. <a href="/bortaresor/villkor">Villkor för bortaresor</a></p>
+      <p class="meta">Frågor om bokningen? Mejla <Mail subject="Min bokning" /> och ange din referens.</p>
+      <p class="meta"><a href="/bortaresor/villkor">Villkor för bortaresor</a></p>
     </div>
   </div>
 </Base>
 
 <script>
   import { supabase } from '../../lib/supabase';
-  import { callPayment, type PaymentAnswer, type PaymentStatus } from '../../lib/payment';
+  import { callPayment, PAYMENT_LABELS, type PaymentAnswer, type PaymentStatus } from '../../lib/payment';
+  import { forgetPending, holdText, rememberPending } from '../../lib/pendingBooking';
   import { el, errorText, fmtTripDate, fmtTripTime, kr } from '../../lib/trips';
 
   interface MyBooking {
@@ -39,13 +40,20 @@ import Mail from '../../components/Mail.astro';
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
   const status = $('booking-status');
   const box = $('booking');
-  const actions = $('booking-actions');
+  // The buttons sit in the section they belong to, so show() places them.
+  const actions = el('div', { class: 'admin-actions', id: 'booking-actions' });
   const errorBox = $('booking-error');
   const params = new URLSearchParams(location.search);
   const token = params.get('kod') ?? '';
   // Set by Stripe's page after a payment. Our own confirmation from Stripe can arrive a few seconds later than the visitor.
   let waitUntil = params.has('betald') ? Date.now() + 60_000 : 0;
 
+  // The countdown has reached zero. The booking may still have been paid, in another tab.
+  let expired = false;
+
+  const PRICE_LABELS: Record<PaymentStatus, string> = {
+    manual: 'Pris', pending: 'Att betala', paid: 'Betalt', refunding: 'Återbetalas', refunded: 'Återbetalt', refund_failed: 'Att återbetala',
+  };
   const NO_BOOKING = 'Bokningen hittades inte. Länken kan vara fel, eller så hann betalningen inte göras i tid och platserna har släppts.';
 
   if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)) load();
@@ -65,37 +73,53 @@ import Mail from '../../components/Mail.astro';
     const { data, error } = await supabase.rpc('my_trip_booking', { p_token: token });
     if (error) return say('Det gick inte att hämta bokningen just nu. Ladda om sidan om en stund.');
     if (!data) {
-      box.hidden = actions.hidden = true;
+      box.hidden = true;
+      forgetPending(token);
       return say(NO_BOOKING);
     }
     show(data as MyBooking);
   }
 
   function show(b: MyBooking) {
+    // Someone who has just paid must not be asked to pay again on the other pages.
+    if (b.status === 'pending' && !waitUntil && !expired) rememberPending(token);
+    else forgetPending(token);
     const waiting = b.status === 'pending' && Date.now() < waitUntil;
     say({
       manual: '',
       pending: waiting ? 'Vi väntar på besked om betalningen …' : waitUntil
         ? 'Vi har inte fått besked om betalningen än. Betala inte igen. Ladda om sidan om några minuter, eller mejla oss.'
-        : 'Bokningen är inte betald. Platserna hålls i ungefär 30 minuter från att du anmälde dig.',
+        : expired ? 'Tiden för betalningen har gått ut och platserna släpps inom kort. Har du precis betalat? Betala inte igen, utan ladda om sidan om några minuter.'
+        : 'Bokningen är inte betald.',
       paid: 'Klart! Din bokning är betald. Du får också en bekräftelse på e-post.',
       refunding: 'Bokningen är avbokad och pengarna är på väg tillbaka.',
       refunded: 'Bokningen är avbokad och pengarna är återbetalda. Det kan ta några bankdagar innan de syns på ditt konto.',
       refund_failed: 'Bokningen är avbokad, men återbetalningen gick inte igenom. Föreningen ser det och hjälper dig. Mejla oss gärna.',
     }[b.status]);
 
+    if (b.status === 'pending' && !waitUntil && !expired) {
+      status.append(el('br'), holdText(token, () => {
+        expired = true;
+        actions.remove();
+        load();
+      }));
+    }
+
     const time = fmtTripTime(b.departure_time);
-    box.replaceChildren(
-      el('h2', {}, b.title),
-      el('p', {}, [fmtTripDate(b.trip_date), time && `avgång ${time}`, b.departure_place].filter(Boolean).join(' · ')),
-      el('p', {}, `${b.passengers} ${b.passengers === 1 ? 'person' : 'personer'}, ${kr(b.total_price)}. Referens ${b.reference}.`),
-      ...(b.info ?? '').split(/\n{2,}/).filter(Boolean).map((t) => el('p', {}, t)),
-    );
-    if (b.status === 'paid') box.append(el('p', {}, cancelText(b)));
-    box.hidden = false;
+    const date = fmtTripDate(b.trip_date);
+    const facts: [string, string | null][] = [
+      ['Datum', date[0].toUpperCase() + date.slice(1)],
+      ['Avgång', time && `Kl. ${time}`],
+      ['Avgångsplats', b.departure_place],
+      ['Resenärer', persons(b.passengers)],
+      [PRICE_LABELS[b.status], kr(b.total_price)],
+      ['Referens', b.reference],
+    ];
+    const urgent = b.status === 'pending' || b.status === 'refund_failed';
+    const info = (b.info ?? '').split(/\n{2,}/).filter(Boolean);
 
     actions.replaceChildren();
-    if (b.status === 'pending' && !waitUntil) {
+    if (b.status === 'pending' && !waitUntil && !expired) {
       actions.append(
         button('button', 'Till betalningen', () => callPayment({ action: 'resume', token })),
         button('button-secondary', 'Släpp platserna', () => callPayment({ action: 'release', token })),
@@ -103,10 +127,29 @@ import Mail from '../../components/Mail.astro';
     }
     if (b.can_cancel) {
       actions.append(button('button-secondary', 'Avboka och få pengarna tillbaka', () => callPayment({ action: 'cancel', token }),
-        `Avboka hela bokningen (${b.passengers} ${b.passengers === 1 ? 'person' : 'personer'})? Det går inte att ångra.`));
+        `Avboka hela bokningen (${persons(b.passengers)})? Det går inte att ångra.`));
     }
-    actions.hidden = actions.children.length === 0;
+
+    const buttons = [actions.children.length > 0 && actions, errorBox];
+    const parts: (Node | false)[] = [
+      el('section', { class: 'card booking-card' },
+        el('div', { class: 'booking-head' },
+          el('h2', {}, b.title),
+          el('span', { class: urgent ? 'status status-waiting' : 'status' }, PAYMENT_LABELS[b.status])),
+        el('dl', { class: 'facts' }, ...facts.filter(([, value]) => value).map(([label, value]) =>
+          el('div', {}, el('dt', {}, label), el('dd', {}, value))))),
+      // Paying comes before the reading; cancelling comes last.
+      ...(b.status === 'paid' ? [] : buttons),
+      info.length > 0 && el('section', { class: 'booking-section' }, el('h3', {}, 'Om resan'), ...info.map((t) => el('p', {}, t))),
+      b.status === 'paid' && el('section', { class: 'booking-section' }, el('h3', {}, 'Avbokning'), el('p', {}, cancelText(b)), ...buttons),
+    ];
+    box.replaceChildren(...parts.filter((part) => part !== false));
+    box.hidden = false;
     if (waiting) setTimeout(load, 2000);
+  }
+
+  function persons(n: number) {
+    return `${n} ${n === 1 ? 'person' : 'personer'}`;
   }
 
   function cancelText(b: MyBooking) {
@@ -125,7 +168,8 @@ import Mail from '../../components/Mail.astro';
       const answer = await run();
       if (answer.url) return location.assign(answer.url);
       if (answer.status === 'released') {
-        box.hidden = actions.hidden = true;
+        box.hidden = true;
+        forgetPending(token);
         return say('Platserna är släppta och du har inte betalat något.');
       }
       if (answer.error) fail(errorText(answer.error));

@@ -63,7 +63,8 @@ export async function handler(req: Request): Promise<Response> {
       session = await createSession(stripe, booking, site);
       const { data: saved, error: saveError } = await admin.rpc('set_trip_payment_session', { p_booking_id: booking.booking_id, p_session_id: session.id });
       if (saveError || saved !== true || !session.url) throw new Error(saveError?.message ?? 'session not saved');
-      return json({ url: session.url });
+      // The token lets the visitor's browser find the unpaid booking again.
+      return json({ url: session.url, token: booking.manage_token });
     } catch (e) {
       console.error('start', booking.booking_id, e instanceof Error ? e.message : e);
       // Nobody has seen the payment page, so give the seats back at once.
