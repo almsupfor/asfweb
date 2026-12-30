@@ -10,7 +10,7 @@ const awayMatches = upcoming()
   .map((m) => ({ m, travel: travelEstimate(m) }));
 // Pre-filled draft for the Information box on a new trip. Text in [brackets] is filled in or removed per trip.
 // Exposed as data-draft on the textarea and inserted when a match is picked, so a fresh form stays empty.
-// infoDraft is for sign-up on the site. infoDraftExternal (data-draft-external) is used instead while an external link is filled in:
+// infoDraft is for sign-up on the site. infoDraftExternal (data-draft-external) is used instead when sign-up through an external link is chosen:
 // sign-up happens elsewhere and payment is at the bus. infoDraftOnline (data-draft-online) is for trips paid on the site.
 const infoDraft = `Sista anmälningsdag är [veckodag datum]. Resan genomförs vid tillräckligt många anmälda, och vi bekräftar [veckodag datum].
 
@@ -77,7 +77,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 8, area: 'Utskick', text: 'Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.' },
     { id: 3, area: 'Bortaresor', text: 'Det finns ingen resa förrän du skapar en. Skapa en provresa under Resor: titel ”PROVRESA – anmäl dig inte”, datum långt fram, publicerad och öppen. Den syns för alla besökare tills du tar bort den. Gör en provanmälan på Bortaresor. Syns den under resan i admin, med rätt pris för medlem eller övrig?', links: ['bortaresor'] },
     { id: 4, area: 'Bortaresor', text: 'Ta bort provanmälan under ”Visa anmälda”. Försvinner den, och blir platsen ledig igen? Ta sedan bort provresan.' },
-    { id: 23, area: 'Betalning', text: 'Bara när Stripe är i testläge: skapa en publicerad provresa (”PROVRESA – boka inte”) med ”Betalning på sajten” och boka den. Betala med testkortet 4242 4242 4242 4242, valfritt framtida datum och valfri kod, eller med Swish på Stripes testsida. Visar bokningssidan att den är betald, och kommer bekräftelsen på e-post?', links: ['bortaresor'] },
+    { id: 23, area: 'Betalning', text: 'Bara när Stripe är i testläge: skapa en publicerad provresa (”PROVRESA – boka inte”) med ”Anmälan och betalning på sajten” och boka den. Betala med testkortet 4242 4242 4242 4242, valfritt framtida datum och valfri kod, eller med Swish på Stripes testsida. Visar bokningssidan att den är betald, och kommer bekräftelsen på e-post?', links: ['bortaresor'] },
     { id: 24, area: 'Betalning', text: 'Boka provresan igen men gå tillbaka från betalsidan utan att betala. Går det att fortsätta till betalningen, och att släppa platserna? Blir platserna lediga igen?', links: ['bortaresor'] },
     { id: 25, area: 'Betalning', text: 'Avboka den betalda provbokningen via länken i bekräftelsen. Står den som ”Återbetald” i admin, och syns återbetalningen i Stripe? Boka och betala en till och prova ”Återbetala” i admin. Ta bort provresan efteråt.' },
     { id: 5, area: 'Bortaresor', text: 'Skapa en publicerad provresa med ett datum som har varit (den syns inte i listan på Bortaresor). Tryck på ”Kopiera anmälningslänk” på resan och öppna länken. Står det ”Resan har redan varit” utan formulär? Ta bort provresan efteråt.' },
@@ -150,9 +150,14 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
         <div class="field"><label for="t-info">Information (till exempel hur man betalar och var vi samlas)</label><textarea id="t-info" rows="5" maxlength="2000" data-draft={infoDraft} data-draft-external={infoDraftExternal} data-draft-online={infoDraftOnline}></textarea></div>
         <label class="check" for="t-pub"><input id="t-pub" type="checkbox" /><span>Publicerad (syns för besökare)</span></label>
         <label class="check" for="t-open"><input id="t-open" type="checkbox" checked /><span>Anmälan öppen</span></label>
-        <div class="field"><label for="t-ext">Extern länk för anmälan (valfritt). Om den är ifylld sker anmälan där i stället för i formuläret.</label><input id="t-ext" type="url" maxlength="300" placeholder="https://..." /></div>
-        <label class="check" for="t-pay"><input id="t-pay" type="checkbox" /><span>Betalning på sajten (Stripe). Resenären betalar när hen bokar.</span></label>
-        <div class="field" id="t-cancel-row" hidden><label for="t-cancel">Avbokning med återbetalning, antal timmar före avgång (tomt = går inte att avboka)</label><input id="t-cancel" type="number" min="0" max="720" step="1" value="36" /></div>
+        <fieldset class="choice">
+          <legend>Anmälan och betalning</legend>
+          <label class="check" for="t-form"><input id="t-form" name="t-how" type="radio" checked /><span>Anmälan på sajten, betalning utanför (till exempel vid bussen)</span></label>
+          <label class="check" for="t-pay"><input id="t-pay" name="t-how" type="radio" /><span>Anmälan och betalning på sajten (Stripe)</span></label>
+          <label class="check" for="t-elsewhere"><input id="t-elsewhere" name="t-how" type="radio" /><span>Anmälan via extern länk (till exempel Facebook)</span></label>
+        </fieldset>
+        <div class="field" id="t-ext-row" hidden><label for="t-ext">Extern länk för anmälan</label><input id="t-ext" type="url" maxlength="300" placeholder="https://..." /></div>
+        <div class="field" id="t-cancel-row" hidden><label for="t-cancel">Avbokning med återbetalning, antal timmar före avgång (0 = ända fram till avgång, tomt = går inte att avboka)</label><input id="t-cancel" type="number" min="0" max="720" step="1" value="36" /></div>
         <p class="form-error" id="trip-error" role="alert" hidden></p>
         <p>
           <button type="submit" class="button" id="trip-save">Spara resa</button>
@@ -581,7 +586,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       // The database refuses, without an error, to delete a trip with money in it.
       const { data, error } = await supabase.from('trips').delete().eq('id', t.id).select('id');
       if (error) alert('Det gick inte att ta bort resan.');
-      else if (data.length === 0) alert('Resan har bokningar som är betalda eller väntar på betalning. Tryck på ”Ställ in och återbetala alla” först.');
+      else if (data.length === 0) alert('Resan har bokningar som är betalda eller väntar på betalning. Tryck på ”Ställ in och återbetala alla” under ”Mer” först.');
       await loadTrips();
     });
     const link = el('button', { type: 'button', class: 'button-secondary' }, 'Kopiera anmälningslänk');
@@ -595,16 +600,26 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       }
     });
     // A draft has no working sign-up page, and an external trip is signed up for elsewhere.
-    const actions = t.published && !t.external_url ? [show, link, edit, del] : [show, edit, del];
+    const actions = t.published && !t.external_url ? [show, link, edit] : [show, edit];
+    // What cannot be undone is kept one press away.
+    const drastic = [del];
     if (t.online_payment) {
       const cancel = el('button', { type: 'button', class: 'button-secondary' }, 'Ställ in och återbetala alla');
       cancel.addEventListener('click', () => cancelTrip(t, cancel));
-      actions.push(cancel);
+      drastic.push(cancel);
     }
+    const extra = el('p', { class: 'admin-actions admin-more', id: `more-${t.id}`, hidden: '' }, ...drastic);
+    const more = el('button', { type: 'button', class: 'button-secondary', 'aria-expanded': 'false', 'aria-controls': extra.id }, 'Mer');
+    more.addEventListener('click', () => {
+      extra.hidden = !extra.hidden;
+      more.setAttribute('aria-expanded', String(!extra.hidden));
+      more.textContent = extra.hidden ? 'Mer' : 'Mindre';
+    });
     return el('div', { class: 'admin-trip' },
       el('h3', {}, t.title),
       el('p', { class: 'meta' }, `${fmtTripDate(t.trip_date)} · ${t.published ? 'Publicerad' : 'Utkast'} · ${t.is_open ? 'Öppen' : 'Stängd'} · ${t.external_url ? 'Anmälan via extern länk' : `Anmälda ${taken} / ${t.capacity}`} · Medlem ${kr(t.price_member)}, övriga ${kr(t.price_other)}${t.online_payment ? ' · Betalning på sajten' : ''}`),
-      el('p', { class: 'admin-actions' }, ...actions),
+      el('p', { class: 'admin-actions' }, ...actions, more),
+      extra,
       bookings,
     );
   }
@@ -755,9 +770,9 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     f('t-ext').value = t.external_url ?? '';
     f('t-pub').checked = t.published;
     f('t-open').checked = t.is_open;
-    f('t-pay').checked = !!t.online_payment;
+    f(t.external_url ? 't-elsewhere' : t.online_payment ? 't-pay' : 't-form').checked = true;
     f('t-cancel').value = t.online_payment ? String(t.cancel_hours ?? '') : '36';
-    showCancelHours();
+    showChoice();
     $('trip-cancel').hidden = false;
     tripForm.scrollIntoView({ block: 'start' });
   }
@@ -766,7 +781,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     editingId = null;
     tripForm.reset();
     f('t-open').checked = true;
-    showCancelHours();
+    showChoice();
     const pick = document.getElementById('t-match') as HTMLSelectElement | null;
     if (pick) pick.value = '';
     $('t-match-hint').hidden = true;
@@ -795,8 +810,9 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   // The information template that fits how sign-up works for this trip.
   type DraftKind = 'draft' | 'draftExternal' | 'draftOnline';
   const draftFor = (kind: DraftKind) => $<HTMLTextAreaElement>('t-info').dataset[kind] ?? '';
-  const draftKind = (): DraftKind => (f('t-ext').value.trim() ? 'draftExternal' : f('t-pay').checked ? 'draftOnline' : 'draft');
-  function showCancelHours() {
+  const draftKind = (): DraftKind => (f('t-elsewhere').checked ? 'draftExternal' : f('t-pay').checked ? 'draftOnline' : 'draft');
+  function showChoice() {
+    $('t-ext-row').hidden = !f('t-elsewhere').checked;
     $('t-cancel-row').hidden = !f('t-pay').checked;
   }
 
@@ -805,11 +821,12 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const box = $<HTMLTextAreaElement>('t-info');
     if ((['draft', 'draftExternal', 'draftOnline'] as const).some((k) => box.value === draftFor(k))) box.value = draftFor(draftKind());
   }
-  f('t-ext').addEventListener('input', swapDraft);
-  f('t-pay').addEventListener('change', () => {
-    showCancelHours();
-    swapDraft();
-  });
+  for (const id of ['t-form', 't-pay', 't-elsewhere']) {
+    f(id).addEventListener('change', () => {
+      showChoice();
+      swapDraft();
+    });
+  }
 
   tripForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -823,7 +840,8 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       price_other: Number(f('t-po').value),
       capacity: Number(f('t-cap').value),
       info: $<HTMLTextAreaElement>('t-info').value.trim() || null,
-      external_url: f('t-ext').value.trim() || null,
+      // A link left in the hidden field does not count.
+      external_url: f('t-elsewhere').checked ? f('t-ext').value.trim() || null : null,
       published: f('t-pub').checked,
       is_open: f('t-open').checked,
       online_payment: f('t-pay').checked,
@@ -834,13 +852,13 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       tripError.hidden = false;
       return;
     }
-    if (row.external_url && !externalLink(row.external_url)) {
-      tripError.textContent = 'Den externa länken måste börja med https://.';
+    if (f('t-elsewhere').checked && !externalLink(row.external_url)) {
+      tripError.textContent = 'Fyll i den externa länken. Den måste börja med https://.';
       tripError.hidden = false;
       return;
     }
-    if (row.online_payment && (row.external_url || row.price_member < 3 || row.price_other < 3)) {
-      tripError.textContent = 'Med betalning på sajten måste båda priserna vara minst 3 kr och den externa länken vara tom.';
+    if (row.online_payment && (row.price_member < 3 || row.price_other < 3)) {
+      tripError.textContent = 'Med betalning på sajten måste båda priserna vara minst 3 kr.';
       tripError.hidden = false;
       return;
     }

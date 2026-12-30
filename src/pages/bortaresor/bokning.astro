@@ -91,7 +91,8 @@ import Mail from '../../components/Mail.astro';
         ? 'Vi har inte fått besked om betalningen än. Betala inte igen. Ladda om sidan om några minuter, eller mejla oss.'
         : expired ? 'Tiden för betalningen har gått ut och platserna släpps inom kort. Har du precis betalat? Betala inte igen, utan ladda om sidan om några minuter.'
         : 'Bokningen är inte betald.',
-      paid: 'Klart! Din bokning är betald. Du får också en bekräftelse på e-post.',
+      // Also read by those who come back through the link in the confirmation.
+      paid: 'Din bokning är betald och klar. Bekräftelsen skickas till den e-postadress du angav.',
       refunding: 'Bokningen är avbokad och pengarna är på väg tillbaka.',
       refunded: 'Bokningen är avbokad och pengarna är återbetalda. Det kan ta några bankdagar innan de syns på ditt konto.',
       refund_failed: 'Bokningen är avbokad, men återbetalningen gick inte igenom. Föreningen ser det och hjälper dig. Mejla oss gärna.',

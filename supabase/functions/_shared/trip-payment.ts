@@ -57,12 +57,12 @@ Referens: ${reference(b)}
 
 ${b.cancel_hours === null
     ? 'Bokningen kan inte avbokas. Ställer föreningen in resan får du tillbaka pengarna.'
-    : `Du kan avboka och få tillbaka pengarna fram till ${b.cancel_hours} timmar före ${b.departure_time ? 'avgång' : 'resans dag'}.`}
+    : `Du kan avboka och få tillbaka pengarna fram till ${b.cancel_hours === 0 ? '' : `${b.cancel_hours} timmar före `}${b.departure_time ? 'avgång' : 'resans dag'}.`}
 
 Se din bokning${b.cancel_hours === null ? '' : ' eller avboka'} här:
 ${bookingUrl(b)}
 
-Skicka inte länken vidare. Den som har den kan se och avboka bokningen.
+Skicka inte länken vidare. Den som har den kan se${b.cancel_hours === null ? '' : ' och avboka'} bokningen.
 
 Frågor? Svara på det här mejlet eller skriv till ${REPLY_TO}.
 

@@ -17,27 +17,29 @@ import PageHead from '../../components/PageHead.astro';
       <p><button type="button" class="button-secondary" id="add-passenger">Lägg till passagerare</button></p>
 
       <h2 class="section-gap">Kontaktuppgifter</h2>
-      <div class="field">
-        <label for="email">E-post</label>
-        <input id="email" type="email" autocomplete="email" maxlength="254" required />
-      </div>
-      <div class="field">
-        <label for="phone">Mobilnummer</label>
-        <input id="phone" type="tel" autocomplete="tel" maxlength="30" required />
-      </div>
-      <div class="field hp" aria-hidden="true">
-        <label for="website">Lämna det här fältet tomt</label>
-        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
-      </div>
+      <div class="card contact">
+        <div class="field">
+          <label for="email">E-post</label>
+          <input id="email" type="email" autocomplete="email" maxlength="254" required />
+        </div>
+        <div class="field">
+          <label for="phone">Mobilnummer</label>
+          <input id="phone" type="tel" autocomplete="tel" maxlength="30" required />
+        </div>
+        <div class="field hp" aria-hidden="true">
+          <label for="website">Lämna det här fältet tomt</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
 
-      <label class="check" for="privacy">
-        <input id="privacy" type="checkbox" />
-        <span>Jag har läst <a href="/integritet" target="_blank" rel="noopener">hur föreningen hanterar mina uppgifter<span class="sr-only"> (öppnas i ny flik)</span></a>.</span>
-      </label>
-      <label class="check" for="terms" id="terms-row" hidden>
-        <input id="terms" type="checkbox" />
-        <span>Jag godkänner <a href="/bortaresor/villkor" target="_blank" rel="noopener">villkoren för bortaresor<span class="sr-only"> (öppnas i ny flik)</span></a>. <span id="terms-cancel"></span></span>
-      </label>
+        <label class="check" for="privacy">
+          <input id="privacy" type="checkbox" />
+          <span>Jag har läst <a href="/integritet" target="_blank" rel="noopener">hur föreningen hanterar mina uppgifter<span class="sr-only"> (öppnas i ny flik)</span></a>.</span>
+        </label>
+        <label class="check" for="terms" id="terms-row" hidden>
+          <input id="terms" type="checkbox" />
+          <span>Jag godkänner <a href="/bortaresor/villkor" target="_blank" rel="noopener">villkoren för bortaresor<span class="sr-only"> (öppnas i ny flik)</span></a>. <span id="terms-cancel"></span></span>
+        </label>
+      </div>
 
       <p class="sum" id="sum" aria-live="polite"></p>
       <p class="form-error" id="form-error" role="alert" hidden></p>
@@ -129,7 +131,7 @@ import PageHead from '../../components/PageHead.astro';
       $('terms-row').hidden = false;
       $('terms-cancel').textContent = trip.cancel_hours == null
         ? 'Den här resan kan inte avbokas.'
-        : `Jag kan avboka och få tillbaka pengarna fram till ${trip.cancel_hours} timmar före ${trip.departure_time ? 'avgång' : 'resans dag'}.`;
+        : `Jag kan avboka och få tillbaka pengarna fram till ${trip.cancel_hours === 0 ? '' : `${trip.cancel_hours} timmar före `}${trip.departure_time ? 'avgång' : 'resans dag'}.`;
     }
     status.hidden = true;
     form.hidden = false;
