@@ -18,7 +18,7 @@ const uppdaterad = squadUpdated ? new Date(squadUpdated).toLocaleString('sv-SE',
     <h3 class="section-gap">Spelare denna säsong</h3>
     <p class="meta">Statistik för utespelare, med flest poäng överst</p>
     {spelat.length > 0 && (
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Spelarstatistik">
+      <div class="table-scroll prose" tabindex="0" role="region" aria-label="Spelarstatistik">
         <table class="standings players-table">
           <caption class="sr-only">Spelarstatistik denna säsong</caption>
           <thead>
@@ -47,7 +47,7 @@ const uppdaterad = squadUpdated ? new Date(squadUpdated).toLocaleString('sv-SE',
     {malvakter.length > 0 && (
       <>
         <h3 class="section-gap">Målvakter denna säsong</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Målvaktsstatistik">
+        <div class="table-scroll prose" tabindex="0" role="region" aria-label="Målvaktsstatistik">
           <table class="standings players-table">
             <caption class="sr-only">Målvaktsstatistik denna säsong</caption>
             <thead>

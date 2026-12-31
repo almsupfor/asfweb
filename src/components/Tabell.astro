@@ -10,7 +10,7 @@ const uppdaterad = tablesUpdated ? new Date(tablesUpdated).toLocaleString('sv-SE
 ---
 <h3 class="section-gap">Tabell</h3>
 <p class="meta">{seriesName(table)}</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label={`Tabell: ${seriesName(table)}`}>
+<div class="table-scroll prose" tabindex="0" role="region" aria-label={`Tabell: ${seriesName(table)}`}>
   <table class="standings">
     <caption class="sr-only">{seriesName(table)}</caption>
     <thead>
