@@ -6,6 +6,7 @@ import MediaItem from '../components/MediaItem.astro';
 import { lastResult as getLast, upcoming, matchData, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../data/matches';
 
 const senaste = media.filter((m) => m.type !== 'podd').slice(0, 3);
+const senastePodd = media.find((m) => m.type === 'podd');
 // Några reserver bakom den närmaste: sidan byggs bara några gånger per dygn, så webbläsaren går vidare när en match har börjat.
 const kommande = upcoming().slice(0, 3);
 const nastaBorta = upcoming().filter((m) => !m.isHome).slice(0, 3);
@@ -77,6 +78,15 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('sv-SE', { year: 'nume
           {senaste.map((m) => <MediaItem item={m} lagLabel={lagNamn[lagFor(m)]} />)}
         </ul>
         <p><a href="/i-media">Alla artiklar om Almtuna</a></p>
+      </>
+    )}
+    {senastePodd && (
+      <>
+        <h2 class="section-gap">Senaste poddavsnittet</h2>
+        <ul class="list prose">
+          <MediaItem item={senastePodd} />
+        </ul>
+        <p><a href="/i-media#podd">Alla poddavsnitt</a></p>
       </>
     )}
   </div>
