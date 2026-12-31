@@ -18,6 +18,36 @@ export interface LeagueTable {
   rows: TableRow[];
 }
 
+// What each position leads to, from the series rules for 2026/2027: Svenska Ishockeyförbundet (Hockeyallsvenskan) and
+// Region Öst (Damtvåan Östra and U20 Herr Östra), see stockholmhockey.se > Tävling > Serie- och tävlingsbestämmelser.
+// The key is the name of the series, season included, so a new season shows no groups until its rules are added here.
+interface Zone { last: number; label: string }
+const ZONES: Record<string, Zone[]> = {
+  'HockeyAllsvenskan 2026/2027': [
+    { last: 6, label: 'Direkt till kvartsfinal' },
+    { last: 10, label: 'Play in till slutspelet' },
+    { last: 12, label: 'Kvar i serien, inget slutspel' },
+    { last: 14, label: 'Play out, risk för nedflyttning' },
+  ],
+  'DamTvåan Östra 2026/2027': [
+    { last: 4, label: 'Slutspel om plats i kvalet till NDHL' },
+    { last: 9, label: 'Kvar i Damtvåan' },
+  ],
+  'U20 Herr Regional Öst 2026/2027': [
+    { last: 8, label: 'Vidare till Regional fortsättning' },
+    { last: 10, label: 'Vidare till Allettan' },
+  ],
+};
+
+export interface TableGroup { label: string | null; rows: TableRow[] }
+/** The rows split by what the position leads to, or one group without a label when the rules are not known. */
+export function groups(t: LeagueTable): TableGroup[] {
+  const zones = ZONES[t.name];
+  // A different number of teams means that the rules above no longer fit.
+  if (!zones || zones.at(-1)!.last !== t.rows.length) return [{ label: null, rows: t.rows }];
+  return zones.map((z, i) => ({ label: z.label, rows: t.rows.slice(zones[i - 1]?.last ?? 0, z.last) }));
+}
+
 const tables = data.tables as Record<string, LeagueTable | undefined>;
 export const table = (team: 'herr' | 'dam' | 'j20'): LeagueTable | null => {
   const t = tables[team];
