@@ -16,7 +16,7 @@ const senaste = results.slice(0, DIREKT);
 const aldre = results.slice(DIREKT);
 
 const herr = lagen.find((l) => l.key === 'herr')!;
-const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }) : null;
+const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl') : null;
 ---
 <Base title="Matcher" description="Spelschema och resultat för Almtuna IS.">
   <PageHead title="Matcher">

@@ -11,7 +11,7 @@ const spelat = alla.filter(hasPlayed);
 const utan = alla.filter((p) => !hasPlayed(p) && !keeperNames.has(p.name));
 const diff = (n: number) => (n > 0 ? `+${n}` : String(n));
 // Tidsstämpeln ändras bara när något ändrats, så den visar senaste ändring och inte senaste försök.
-const uppdaterad = squadUpdated ? new Date(squadUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }) : null;
+const uppdaterad = squadUpdated ? new Date(squadUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl') : null;
 ---
 {alla.length > 0 && (
   <>

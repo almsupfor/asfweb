@@ -803,7 +803,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     });
     return el('div', { class: 'admin-trip' },
       el('h3', {}, m.kind),
-      el('p', { class: 'meta' }, `${fmtMeetingDay(m.meeting_date)} kl. ${fmtMeetingTime(m.meeting_time)} · ${m.place ?? 'Plats meddelas senare'} · ${m.published ? 'Publicerat' : 'Utkast'}`),
+      el('p', { class: 'meta' }, `${fmtMeetingDay(m.meeting_date)} kl ${fmtMeetingTime(m.meeting_time)} · ${m.place ?? 'Plats meddelas senare'} · ${m.published ? 'Publicerat' : 'Utkast'}`),
       el('p', { class: 'admin-actions' }, edit, del),
     );
   }

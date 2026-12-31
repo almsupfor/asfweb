@@ -55,7 +55,7 @@ export interface InfoRow {
 export const infoRows = (meetings: Meeting[], trips: { title: string; trip_date: string }[]): InfoRow[] => {
   const rows: InfoRow[] = [];
   const [m] = meetings;
-  if (m) rows.push({ text: `${m.kind} ${fmtMeetingDay(m.meeting_date, false)} kl. ${fmtMeetingTime(m.meeting_time)}.`, href: '/moten' });
+  if (m) rows.push({ text: `${m.kind} ${fmtMeetingDay(m.meeting_date, false)} kl ${fmtMeetingTime(m.meeting_time)}.`, href: '/moten' });
   const [t] = trips;
   if (t) rows.push({ text: `Bortaresa till ${opponent(t.title)} ${fmtMeetingDay(t.trip_date, false)}.`, href: '/bortaresor' });
   return rows;

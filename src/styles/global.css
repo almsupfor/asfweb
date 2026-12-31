@@ -66,6 +66,7 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .match-card .match { font-size: 1.0625rem; font-weight: 600; }
 .meta { color: var(--muted); font-size: .9rem; }
 .site-footer p, .site-footer a { color: var(--muted); }
+.footer-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .notice { border: 1px solid var(--line); background: var(--bg-soft); padding: .75rem 1rem; border-radius: .4rem; }
 /* Gul remsa för viktiga meddelanden. Egna färger i alla färglägen så att den alltid sticker ut. */
 .info-bar { background: #ffd54a; color: #16161a; border-bottom: 1px solid #c9a21a; }

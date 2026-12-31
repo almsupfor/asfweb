@@ -49,7 +49,7 @@ import PageHead from '../components/PageHead.astro';
       box.replaceChildren(
         el('div', { class: 'notice' },
           el('p', {}, el('strong', {}, m.kind)),
-          el('p', {}, `${fmtMeetingDay(m.meeting_date)} kl. ${fmtMeetingTime(m.meeting_time)}`, el('br'), `Plats: ${m.place ?? 'meddelas senare'}`),
+          el('p', {}, `${fmtMeetingDay(m.meeting_date)} kl ${fmtMeetingTime(m.meeting_time)}`, el('br'), `Plats: ${m.place ?? 'meddelas senare'}`),
           m.note && el('p', {}, m.note),
           notice && el('p', {}, el('a', { href: notice, rel: 'noopener noreferrer' }, 'Se kallelse och dagordning')),
         ),
