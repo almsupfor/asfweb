@@ -138,19 +138,19 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       <div id="trips-admin"></div>
 
       <h2 class="section-gap" id="form-title">Ny resa</h2>
-      <form id="trip-form" class="signup" novalidate>
+      <form id="trip-form" class="signup admin-trip" novalidate>
         {awayMatches.length > 0 && (
           <div class="field">
             <label for="t-match">Välj kommande bortamatch (fyller i titel och datum)</label>
             <select id="t-match">
               <option value="">Annan resa, skriv själv</option>
               {awayMatches.map(({ m, travel }) => (
-                <option value={`${m.date}|${m.home} – ${m.away}`} data-departure={travel?.departure} data-hint={travel ? `Restid ungefär ${fmtDuration(travel.busMinutes)} med buss, inklusive rast och marginal. För att vara på plats ${ARRIVE_BEFORE} minuter före nedsläpp (${travel.arrive}${travel.preliminary ? ', preliminär matchtid' : ''}) föreslås avgång ${travel.departure}. Justera vid behov.` : 'Ingen avgångstid föreslås för den här matchen (troligen pga. okänd ishall, färjetransport eller ej fastställd matchtid).'}>
+                <option value={`${m.date}|${m.home} – ${m.away}`} data-departure={travel?.departure} data-hint={travel ? `Restid ungefär ${fmtDuration(travel.busMinutes)} med buss, inklusive rast och marginal.\nFör att vara på plats ${ARRIVE_BEFORE} minuter före nedsläpp (${travel.arrive}${travel.preliminary ? ', preliminär matchtid' : ''}) föreslås avgång ${travel.departure}.\nJustera vid behov.` : 'Ingen avgångstid föreslås för den här matchen (troligen pga. okänd ishall, färjetransport eller ej fastställd matchtid).'}>
                   {fmtDay(m.date)} · {m.home} – {m.away}{m.venue ? ` (${m.venue})` : ''} · {fmtTime(m)}
                 </option>
               ))}
             </select>
-            <p class="meta" id="t-match-hint" aria-live="polite" hidden></p>
+            <p class="meta lines" id="t-match-hint" aria-live="polite" hidden></p>
           </div>
         )}
         <div class="field"><label for="t-title">Titel (till exempel Mora IK – Almtuna IS)</label><input id="t-title" type="text" maxlength="120" required /></div>
@@ -185,7 +185,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       <div id="meetings-admin"></div>
 
       <h2 class="section-gap" id="meeting-form-title">Nytt möte</h2>
-      <form id="meeting-form" class="signup" novalidate>
+      <form id="meeting-form" class="signup admin-trip" novalidate>
         <div class="field">
           <label for="m-kind">Typ av möte</label>
           <select id="m-kind">
@@ -208,7 +208,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
       <div role="tabpanel" id="pane-members" aria-labelledby="tab-members" hidden>
       <h2>Medlemmar</h2>
-      <p class="meta prose">Medlemsavgiften gäller en säsong, 1 juli till 30 juni. Uppgifterna syns bara för administratörer. Ta bort medlemmar som inte förnyat senast den 30 september, så som det står i integritetspolicyn. Borttagning går inte att ångra, så exportera gärna en CSV-fil först. Knappen "Ta bort medlem" finns under "Mer" på varje medlem.</p>
+      <p class="meta prose">Medlemsavgiften gäller en säsong, 1 juli till 30 juni. Uppgifterna syns bara för administratörer. Ta bort medlemmar som inte förnyat senast den 30 september, så som det står i integritetspolicyn. Borttagning går inte att ångra, så exportera gärna en CSV-fil först. Tryck på en medlem i listan för att se uppgifterna och ändra. Knappen "Ta bort medlem" finns där under "Mer".</p>
       <p class="meta" id="members-summary" aria-live="polite"></p>
       <div id="applications-box" hidden>
         <h3>Anmälningar från sajten</h3>
@@ -241,7 +241,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       <div id="members-admin"></div>
 
       <h2 class="section-gap" id="member-form-title">Ny medlem</h2>
-      <form id="member-form" class="signup" novalidate>
+      <form id="member-form" class="signup admin-trip" novalidate>
         <div class="field"><label for="mb-first">Förnamn</label><input id="mb-first" type="text" maxlength="80" autocomplete="off" required /></div>
         <div class="field"><label for="mb-last">Efternamn</label><input id="mb-last" type="text" maxlength="80" autocomplete="off" required /></div>
         <div class="field"><label for="mb-email">E-post (behövs för medlemsbrev, annars kan den vara tom)</label><input id="mb-email" type="email" maxlength="200" autocomplete="off" /></div>
@@ -1190,6 +1190,8 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   let editingMemberId: string | null = null;
   let members: Member[] = [];
   let memberFilter: MailStatus | 'all' = 'all';
+  // Members whose row is unfolded, so they stay open when the list is drawn again after a change.
+  const openMembers = new Set<string>();
 
   const seasonSelect = $<HTMLSelectElement>('mb-season');
   function fillSeasons() {
@@ -1267,10 +1269,11 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       return;
     }
     const shown = members.filter((m) => memberFilter === 'all' || mailStatus(m) === memberFilter);
-    membersBox.replaceChildren(...(shown.length ? shown.map(memberCard) : [el('p', { class: 'notice prose' }, 'Ingen medlem har den statusen.')]));
+    membersBox.replaceChildren(...(shown.length ? shown.map(memberRow) : [el('p', { class: 'notice prose' }, 'Ingen medlem har den statusen.')]));
   }
 
-  function memberCard(m: Member) {
+  /** One line per member: name, fee and e-mail status. The rest unfolds. */
+  function memberRow(m: Member) {
     const active = isActive(m);
     const paidText = m.paid_season == null ? 'Inte betald' : `Betald ${seasonLabel(m.paid_season)}`;
     const actions: HTMLElement[] = [];
@@ -1326,12 +1329,20 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     actions.push(edit, more, unsub, del);
     const date = status === 'confirmed' ? m.email_confirmed_at : status === 'waiting' ? m.confirmation_sent_at : null;
     const statusText = `${MAIL_STATUS_LABELS[status]}${date ? ` ${new Date(date).toLocaleDateString('sv-SE')}` : ''}`;
-    return el('div', { class: 'admin-trip' },
-      el('h3', {}, `${m.first_name} ${m.last_name}`),
-      el('p', {}, el('span', { class: `status status-${status}` }, statusText)),
-      el('p', { class: 'meta' }, `${m.email ? `${m.email} · ` : ''}${paidText}${active ? '' : ' (ingen giltig avgift just nu)'} · Medlemsbrev: ${mailChoice(m).toLowerCase()}${m.note ? ` · ${m.note}` : ''}`),
-      el('p', { class: 'admin-actions' }, ...actions),
-    );
+    const row = el('details', { class: 'member' },
+      el('summary', {},
+        el('span', { class: 'member-name' }, `${m.first_name} ${m.last_name}`),
+        el('span', { class: active ? 'member-fee' : 'member-fee unpaid' }, paidText),
+        el('span', { class: 'member-mail' }, el('span', { class: `status status-${status}` }, MAIL_STATUS_LABELS[status])),
+      ),
+      el('div', { class: 'member-body' },
+        el('p', { class: 'meta' }, `${m.email ? `${m.email} · ` : ''}${statusText} · Medlemsbrev: ${mailChoice(m).toLowerCase()}${active ? '' : ' · Ingen giltig avgift just nu'}${m.note ? ` · ${m.note}` : ''}`),
+        el('p', { class: 'admin-actions' }, ...actions),
+      ),
+    ) as HTMLDetailsElement;
+    row.open = openMembers.has(m.id);
+    row.addEventListener('toggle', () => { if (row.open) openMembers.add(m.id); else openMembers.delete(m.id); });
+    return row;
   }
 
   // Asks the send-member-confirmation function (admin-only, checked there too) to mail the given members.
