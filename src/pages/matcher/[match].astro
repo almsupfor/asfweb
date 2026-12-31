@@ -57,7 +57,7 @@ const wonShootout = result.ext === 'SO' && m.own > m.theirs;
 
     {m.keepers.length > 0 && (
       <>
-        <h2 class="section-gap">Almtunas målvakt</h2>
+        <h2 class="section-gap">{m.keepers.length > 1 ? 'Almtunas målvakter' : 'Almtunas målvakt'}</h2>
         <div class="table-scroll prose">
           <table class="standings players-table">
             <thead><tr><th scope="col">Målvakt</th><th scope="col">Räddningar</th><th scope="col">Insläppta</th></tr></thead>
@@ -88,6 +88,6 @@ const wonShootout = result.ext === 'SO' && m.own > m.theirs;
     )}
 
     <p class="section-gap"><a href="/matcher#resultat">Alla resultat</a></p>
-    {(m.players.length > 0 || m.keepers.length > 0) && <p class="meta prose">Poäng och räddningar är uträknade från klubbens spelarstatistik före och efter matchen. Klubben kan rätta siffrorna i efterhand.</p>}
+    {(m.players.length > 0 || m.keepers.length > 0) && <p class="meta prose">{m.exact ? 'Poäng och räddningar kommer från klubbens matchstatistik.' : 'Poäng och räddningar är uträknade från klubbens spelarstatistik före och efter matchen. Klubben kan rätta siffrorna i efterhand.'}</p>}
   </div>
 </Base>
