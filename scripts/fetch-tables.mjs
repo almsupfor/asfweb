@@ -1,6 +1,8 @@
 // Hämtar serietabellerna för Herr (Hockeyallsvenskan), Dam och J20 från almtuna.com:s öppna JSON-API
 // och sparar dem i src/data/tables.json. Klubbens egen sida använder samma API.
 // Körs av GitHub Actions (se .github/workflows/deploy.yml) eller för hand: npm run tables
+// With --after-match only the men's table is fetched, and only when Almtuna has just played and the table does not have the
+// match yet. The scheduled runs in the evening use it, so the club's API gets no calls on other days.
 import { readFile, writeFile } from 'node:fs/promises';
 
 const OUT = new URL('../src/data/tables.json', import.meta.url);
@@ -22,11 +24,29 @@ try {
   existing = JSON.parse(await readFile(OUT, 'utf8'));
 } catch {}
 
+// The league match that ended lately, if any. 2 h 15 min covers a game with overtime; after 14 h the daily fetch takes over.
+const HOUR = 3600_000;
+async function justPlayed() {
+  const { schedule } = JSON.parse(await readFile(new URL('../src/data/matches.json', import.meta.url), 'utf8'));
+  return schedule.find((m) => {
+    const since = Date.now() - Date.parse(m.start);
+    return m.kind === 'league' && since >= 2.25 * HOUR && since <= 14 * HOUR;
+  });
+}
+const played = (t) => t?.rows.find((r) => r.ours)?.gp ?? 0;
+
+const afterMatch = process.argv.includes('--after-match') ? await justPlayed() : null;
+if (process.argv.includes('--after-match') && (!afterMatch || existing.match === afterMatch.date)) {
+  console.log(afterMatch ? 'Matchen finns redan i tabellen.' : 'Ingen nyss spelad match.');
+  process.exit(0);
+}
+const series = Object.entries(SERIES).filter(([key]) => !afterMatch || key === 'herr');
+
 const tables = { ...existing.tables };
 let failed = 0;
-for (const [key, series] of Object.entries(SERIES)) {
+for (const [key, id] of series) {
   try {
-    const ssgt = await get(`sports-v2/latest-ssgt/${series}`);
+    const ssgt = await get(`sports-v2/latest-ssgt/${id}`);
     const name = ssgt.names?.find((n) => n.language === 'sv')?.translation ?? ssgt.names?.[0]?.translation ?? '';
     const standings = await get(`statistics-v2/league-standings?ssgtUuid=${ssgt.uuid}`);
     if (!Array.isArray(standings.leagueStandings)) throw new Error('oväntat svar');
@@ -46,7 +66,7 @@ for (const [key, series] of Object.entries(SERIES)) {
   }
 }
 
-if (failed === Object.keys(SERIES).length) {
+if (failed === series.length) {
   console.error('Inga tabeller gick att läsa. Behåller befintlig data.');
   process.exit(0);
 }
@@ -54,5 +74,7 @@ if (failed === Object.keys(SERIES).length) {
 const changed = JSON.stringify(tables) !== JSON.stringify(existing.tables);
 // Uppdatera tidsstämpeln bara när något ändrats, så att schemat inte skapar tomma commits.
 const updated = changed ? new Date().toISOString() : existing.updated;
-await writeFile(OUT, JSON.stringify({ updated, tables }, null, 2) + '\n');
+// The date of the last match an evening fetch found in the table, so that the later runs the same evening do not ask again.
+const match = afterMatch && played(tables.herr) > played(existing.tables.herr) ? afterMatch.date : existing.match;
+await writeFile(OUT, JSON.stringify({ updated, match, tables }, null, 2) + '\n');
 console.log(Object.entries(tables).map(([k, t]) => `${k}: ${t.rows.length} lag`).join(', '));

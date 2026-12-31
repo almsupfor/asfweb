@@ -7,7 +7,7 @@ on:
     # Hämtar nya artiklar och matcher var tredje timme och bygger om sidan.
     - cron: '17 */3 * * *'
     # Extra körningar efter vanliga matchtider, så att resultat kommer in samma kväll. GitHub hoppar ofta över
-    # schemalagda körningar, därför flera försök. Inga anrop till klubbens statistik-API.
+    # schemalagda körningar, därför flera försök. Har Almtuna nyss spelat hämtas även herrlagets tabell, se nedan.
     - cron: '47 17,20,21,22 * * *'
     # En gång per dygn (ca 05-06 svensk tid) hämtas dessutom trupper, målvakter och tabeller från klubbens statistik-API.
     # Samma värde används i villkoren nedan; ändra båda om tiden ändras.
@@ -45,6 +45,10 @@ jobs:
       - name: Hämta tabeller
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 4 * * *'
         run: npm run tables
+      # Scheduled runs other than the daily one: only the men's table, and only until the match just played is in it.
+      - name: Hämta herrlagets tabell efter match
+        if: github.event_name == 'schedule' && github.event.schedule != '23 4 * * *'
+        run: npm run tables -- --after-match
       - name: Spara nya artiklar i förrådet
         if: github.event_name != 'push'
         run: |
