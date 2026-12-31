@@ -72,9 +72,9 @@ Vid en vanlig push körs `media` och `matches` inför bygget, men inget sparas i
 - **Spelschemat synkas inte av sig självt.** Huvudkällan är klubbens lista, inklistrad som text i `src/data/schedule-official.txt` (från almtuna.com/game-schedule). Kalenderfilen `src/data/schedule.ics` fyller i det som saknas, främst träningsmatcher, och laddas ner på nytt med `npm run schedule`. Kör `npm run matches` efteråt.
 - **Kalenderflödet** `/matcher/herrlaget.ics` byggs från samma schema som Matcher, så den som prenumererar får ändringarna när schemat har uppdaterats.
 - **Matchtid som saknas** visas som ”19:00 (preliminärt)” på vardagar och annars som ”tid ej fastställd”.
-- **Matchsidorna** (`/matcher/ÅÅÅÅ-MM-DD`) skapas av sig själva för varje spelad match, med sammanfattning, artikellänkar och en bild som visas när sidan delas. Målskyttarna räknas fram ur hur herrlagets spelarstatistik ändrats mellan två hämtningar (`src/data/match-stats.json`, fylls på av `npm run squads`) och visas bara när målen stämmer med resultatet. Har en hämtning missats i filen: kör `git fetch` och `npm run match-stats`, som bygger om den ur git-historiken.
+- **Matchsidorna** (`/matcher/ÅÅÅÅ-MM-DD`) skapas av sig själva för varje spelad match, med sammanfattning, artikellänkar och en bild som visas när sidan delas. Målskyttarna räknas fram ur hur herrlagets spelarstatistik ändrats mellan två hämtningar (`src/data/match-stats.json`, fylls på av `npm run squads`) och visas bara när målen stämmer med resultatet. Har en hämtning missats i filen: kör `git fetch` och `npm run match-stats`, som bygger om den ur git-historiken. Klubbens egen statistik per match går före de uträknade siffrorna. Den ligger i `src/data/box-scores.json` och hämtas för hand med `npm run box-scores` (ett anrop för matchlistan och ett per match som saknas).
 - **Klubben har sagt ja** till att statistik-API:t används. **Belasta det så lite som möjligt** och lägg inte till fler anrop utan att stämma av först.
-- **Ny säsong:** säsongsår och serie-id:n står överst i skripten.
+- **Ny säsong:** säsongsår och serie-id:n står överst i skripten. Tabellernas indelning (slutspel, play in, play out) står i `ZONES` i `src/data/tables.ts` och visas inte förrän den nya säsongens regler lagts in.
 
 Mer detaljer finns i `.claude/skills/asf-data/SKILL.md`.
 

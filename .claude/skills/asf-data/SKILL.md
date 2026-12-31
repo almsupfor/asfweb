@@ -42,8 +42,9 @@ All hämtad data (artiklar, matcher, tabeller, trupper) ligger som **filer i git
 ## Matchsidor (`src/data/match-stats.json`)
 
 - En sida per spelad match: `src/pages/matcher/[match].astro` på `/matcher/ÅÅÅÅ-MM-DD` (bara datum, så att delade länkar håller om ett lagnamn stavas om) och delningsbilden `[match].png.ts` (`@resvg/resvg-js`, Open Sans ur `node_modules`). Logiken ligger i `src/data/matchStats.ts`.
-- **Inga egna anrop.** `fetch-squads.mjs` lägger till skillnaden i herrlagets mål, assist, räddningar och insläppta (`scripts/lib/stat-delta.mjs`) varje gång statistiken ändrats. Varje ändring hör till den seriematch som senast hade börjat; flera ändringar summeras (rättelser).
-- **Visas bara om det går ihop:** målen ska bli exakt Almtunas mål, assisten högst två per mål och inget får vara negativt. Annars visas bara resultatet. Matcher före 2026-10-28 saknar målskyttar. Vid straffseger ingår det avgörande straffmålet.
+- **`src/data/box-scores.json` går före allt annat:** klubbens matchstatistik (`gameday/boxscore/<match>`, matchlistan från `sports-v2/game-schedule`), hämtad för hand med `npm run box-scores`. Alla 33 matcher till och med 2026-12-29 finns. Ingår inte i det schemalagda jobbet; fråga användaren innan det läggs dit. Svaret har även motståndarnas spelare, som inte sparas. `gameday/play-by-play` och `periodstats` svarade 500.
+- **Reserven gör inga egna anrop.** `fetch-squads.mjs` lägger till skillnaden i herrlagets mål, assist, räddningar och insläppta (`scripts/lib/stat-delta.mjs`) varje gång statistiken ändrats. Varje ändring hör till den seriematch som senast hade börjat; flera ändringar summeras (rättelser).
+- **Visas bara om det går ihop:** målen ska bli exakt Almtunas mål, assisten högst två per mål och inget får vara negativt. Annars visas bara resultatet. Kontrollen gäller även `box-scores.json`. Vid straffseger ingår det avgörande straffmålet.
 - Sammanfattningen är fasta meningsmallar (`summary()`), ingen AI. Artiklar kopplas via motståndarens namn i rubriken, matchdagen till två dagar efter.
 - `npm run match-stats` bygger om filen ur git-historiken (`origin/main`). Kör den när en gren slås ihop med `main`, om boten hämtat trupper under tiden.
 
@@ -51,6 +52,8 @@ All hämtad data (artiklar, matcher, tabeller, trupper) ligger som **filer i git
 
 - Skript: `scripts/fetch-tables.mjs` (`npm run tables`). För herr (HockeyAllsvenskan), dam och U20: hämtar `sports-v2/latest-ssgt/<serie>` och `statistics-v2/league-standings?ssgtUuid=…` och sparar rang, lag, spelade, vinster (`w`, `otw`), förluster (`l`, `otl`), målskillnad och poäng. Serie-id:n står överst i skriptet. Almtuna markeras (`ours`) via lag-id eller namn, eftersom dam och U20 har egna lag-id.
 - API:et skriver ibland J20/J18; skriptet visar U20/U18. Faller allt bort behålls filen. Tidsstämpeln ändras bara när något ändrats.
+- **Indelning efter placering** (`ZONES` och `groups()` i `tables.ts`): från seriebestämmelserna 2026/2027 (stockholmhockey.se, Serie- och tävlingsbestämmelser), nycklad på seriens namn med säsong. Okänd serie eller fel antal lag ger en odelad tabell. API:ets `groupings` säger samma sak för herrlaget men är tomt för dam och U20.
+- **U20:** grundserien (U20 Herr Regional Öst) slutade 2026-11-21 och fortsättningsserien började 2026-12-05. Serie-id:t i skriptet ger fortfarande grundserien.
 - Visning: `src/data/tables.ts` (`table(lag)`), komponenten `Tabell.astro` på `/laget` och lagsidorna.
 
 ## Trupper och målvakter (`src/data/squads.json`)

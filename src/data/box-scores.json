@@ -1,0 +1,1308 @@
+{
+  "matches": {
+    "2026-09-18": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 3,
+          "a": 0
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Nikodemus Wernquist",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 25,
+          "ga": 2
+        }
+      ]
+    },
+    "2026-09-19": {
+      "players": [
+        {
+          "name": "Karl Sterner",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Edvin Hammarlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Viktor Johansson",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 23,
+          "ga": 4
+        }
+      ]
+    },
+    "2026-09-23": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Edvin Hammarlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Victor Aronsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Oscar Pentler",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 24,
+          "ga": 2
+        }
+      ]
+    },
+    "2026-09-25": {
+      "players": [
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 22,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-09-27": {
+      "players": [
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 14,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-09-30": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Nikodemus Wernquist",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 1,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 21,
+          "ga": 0
+        }
+      ]
+    },
+    "2026-10-02": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Leon Lerebäck",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 0,
+          "a": 4
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Elias Degnell",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Oscar Pentler",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 19,
+          "ga": 4
+        }
+      ]
+    },
+    "2026-10-07": {
+      "players": [
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 21,
+          "ga": 1
+        }
+      ]
+    },
+    "2026-10-09": {
+      "players": [],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 35,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-10-11": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 39,
+          "ga": 2
+        }
+      ]
+    },
+    "2026-10-14": {
+      "players": [
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 27,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-10-16": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Elias Degnell",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 23,
+          "ga": 8
+        }
+      ]
+    },
+    "2026-10-21": {
+      "players": [],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 23,
+          "ga": 1
+        },
+        {
+          "name": "Hugo Hävelid",
+          "svs": 6,
+          "ga": 5
+        }
+      ]
+    },
+    "2026-10-23": {
+      "players": [
+        {
+          "name": "Samuel Salonen",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 9,
+          "ga": 2
+        },
+        {
+          "name": "Hugo Hävelid",
+          "svs": 16,
+          "ga": 4
+        }
+      ]
+    },
+    "2026-10-28": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 33,
+          "ga": 0
+        }
+      ]
+    },
+    "2026-10-30": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 21,
+          "ga": 4
+        }
+      ]
+    },
+    "2026-10-31": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Hugo Blixt",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Elias Degnell",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 27,
+          "ga": 1
+        }
+      ]
+    },
+    "2026-11-11": {
+      "players": [],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 16,
+          "ga": 5
+        }
+      ]
+    },
+    "2026-11-13": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Oscar Pentler",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Viktor Johansson",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 30,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-11-14": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 25,
+          "ga": 2
+        }
+      ]
+    },
+    "2026-11-18": {
+      "players": [
+        {
+          "name": "Felix Söderlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oscar Pentler",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Viktor Johansson",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 21,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-11-20": {
+      "players": [],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 26,
+          "ga": 4
+        }
+      ]
+    },
+    "2026-11-25": {
+      "players": [
+        {
+          "name": "Leo Sundqvist",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Viktor Johansson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Oscar Pentler",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "William Pecirep",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 23,
+          "ga": 0
+        }
+      ]
+    },
+    "2026-11-27": {
+      "players": [
+        {
+          "name": "Bruno Osmanis",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Viktor Johansson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Hugo Hävelid",
+          "svs": 24,
+          "ga": 7
+        }
+      ]
+    },
+    "2026-12-02": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Edvin Hammarlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Viktor Johansson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Leon Lerebäck",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 29,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-12-04": {
+      "players": [
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 17,
+          "ga": 5
+        }
+      ]
+    },
+    "2026-12-06": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Edvin Hammarlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Elias Degnell",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leon Lerebäck",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oscar Pentler",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 17,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-12-09": {
+      "players": [
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Leo Sundqvist",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Simon Carlsson",
+          "svs": 28,
+          "ga": 2
+        }
+      ]
+    },
+    "2026-12-11": {
+      "players": [
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Nils Bartholdsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jack Wernerson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Melker Morin",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Nikodemus Wernquist",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 23,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-12-16": {
+      "players": [
+        {
+          "name": "Nils Bartholdsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Edvin Hammarlund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Elias Degnell",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Marwin Jarbsjö",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Melker Morin",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Adam Sikl",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "William Pecirep",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Oscar Pentler",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 31,
+          "ga": 2
+        }
+      ]
+    },
+    "2026-12-18": {
+      "players": [
+        {
+          "name": "Nils Bartholdsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Simon Carlsson",
+          "svs": 19,
+          "ga": 3
+        }
+      ]
+    },
+    "2026-12-27": {
+      "players": [
+        {
+          "name": "Nils Bartholdsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jacob Ragnarsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Bruno Osmanis",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Leon Lerebäck",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Victor Aronsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tim Forslund",
+          "svs": 29,
+          "ga": 2
+        }
+      ]
+    },
+    "2026-12-29": {
+      "players": [
+        {
+          "name": "Nils Bartholdsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Karl Sterner",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Samuel Salonen",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Elias Degnell",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fredrik Schlyter",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Lukas Smith",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Lukas Vesterlund",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Charlie Forslund",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Anton Ohlsson",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Simon Carlsson",
+          "svs": 31,
+          "ga": 3
+        }
+      ]
+    }
+  }
+}
