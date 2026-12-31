@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T12:00:12.550Z",
+  "updated": "2026-12-31T12:29:51.279Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -20,16 +20,28 @@
           "rank": 2,
           "team": "Kalmar HC",
           "ours": false,
-          "gp": 33,
+          "gp": 34,
           "w": 18,
           "otw": 2,
           "otl": 4,
-          "l": 9,
-          "diff": 40,
+          "l": 10,
+          "diff": 38,
           "pts": 62
         },
         {
           "rank": 3,
+          "team": "Leksands IF",
+          "ours": false,
+          "gp": 33,
+          "w": 17,
+          "otw": 4,
+          "otl": 3,
+          "l": 9,
+          "diff": 25,
+          "pts": 62
+        },
+        {
+          "rank": 4,
           "team": "Södertälje SK",
           "ours": false,
           "gp": 33,
@@ -41,7 +53,7 @@
           "pts": 61
         },
         {
-          "rank": 4,
+          "rank": 5,
           "team": "AIK",
           "ours": false,
           "gp": 32,
@@ -51,18 +63,6 @@
           "l": 8,
           "diff": 20,
           "pts": 60
-        },
-        {
-          "rank": 5,
-          "team": "Leksands IF",
-          "ours": false,
-          "gp": 32,
-          "w": 16,
-          "otw": 4,
-          "otl": 3,
-          "l": 9,
-          "diff": 23,
-          "pts": 59
         },
         {
           "rank": 6,
