@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T12:29:51.279Z",
+  "updated": "2026-12-31T13:15:00.734Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -288,127 +288,127 @@
       ]
     },
     "j20": {
-      "name": "U20 Herr Regional Öst 2026/2027",
+      "name": "U20 Herr Regional Forts. 2026/2027",
       "rows": [
         {
           "rank": 1,
-          "team": "Almtuna IS U20",
-          "ours": true,
-          "gp": 18,
-          "w": 14,
-          "otw": 2,
+          "team": "Flemingsbergs IK",
+          "ours": false,
+          "gp": 5,
+          "w": 4,
+          "otw": 1,
           "otl": 0,
-          "l": 2,
-          "diff": 59,
-          "pts": 46
+          "l": 0,
+          "diff": 12,
+          "pts": 14
         },
         {
           "rank": 2,
-          "team": "Tyresö Hanviken Hockey",
+          "team": "Nacka HK",
           "ours": false,
-          "gp": 18,
-          "w": 13,
+          "gp": 5,
+          "w": 4,
           "otw": 0,
-          "otl": 0,
-          "l": 4,
-          "diff": 58,
-          "pts": 40
+          "otl": 1,
+          "l": 0,
+          "diff": 18,
+          "pts": 13
         },
         {
           "rank": 3,
-          "team": "IFK Täby HC",
+          "team": "Tyresö Hanviken Hockey",
           "ours": false,
-          "gp": 18,
-          "w": 9,
+          "gp": 4,
+          "w": 3,
           "otw": 1,
-          "otl": 1,
-          "l": 4,
-          "diff": 20,
-          "pts": 35
+          "otl": 0,
+          "l": 0,
+          "diff": 12,
+          "pts": 11
         },
         {
           "rank": 4,
-          "team": "Flemingsbergs IK",
-          "ours": false,
-          "gp": 18,
-          "w": 11,
-          "otw": 0,
-          "otl": 2,
-          "l": 5,
-          "diff": 11,
-          "pts": 35
+          "team": "Almtuna IS U20",
+          "ours": true,
+          "gp": 5,
+          "w": 3,
+          "otw": 1,
+          "otl": 0,
+          "l": 1,
+          "diff": 9,
+          "pts": 11
         },
         {
           "rank": 5,
-          "team": "Nacka HK",
+          "team": "Nyköpings SK",
           "ours": false,
-          "gp": 18,
-          "w": 7,
-          "otw": 1,
-          "otl": 1,
-          "l": 8,
-          "diff": 9,
-          "pts": 26
+          "gp": 5,
+          "w": 2,
+          "otw": 0,
+          "otl": 0,
+          "l": 2,
+          "diff": 2,
+          "pts": 8
         },
         {
           "rank": 6,
           "team": "Järna SK",
           "ours": false,
-          "gp": 18,
-          "w": 7,
+          "gp": 5,
+          "w": 1,
           "otw": 1,
           "otl": 0,
-          "l": 8,
-          "diff": -15,
-          "pts": 26
+          "l": 3,
+          "diff": -9,
+          "pts": 5
         },
         {
           "rank": 7,
-          "team": "Nyköpings SK",
+          "team": "IK Göta",
           "ours": false,
-          "gp": 18,
-          "w": 3,
-          "otw": 1,
-          "otl": 2,
-          "l": 10,
-          "diff": -25,
-          "pts": 17
+          "gp": 5,
+          "w": 1,
+          "otw": 0,
+          "otl": 1,
+          "l": 3,
+          "diff": -6,
+          "pts": 4
         },
         {
           "rank": 8,
-          "team": "IK Göta",
+          "team": "IFK Täby HC",
           "ours": false,
-          "gp": 18,
-          "w": 4,
-          "otw": 1,
+          "gp": 5,
+          "w": 1,
+          "otw": 0,
           "otl": 0,
-          "l": 11,
-          "diff": -36,
-          "pts": 17
+          "l": 3,
+          "diff": -7,
+          "pts": 4
         },
         {
           "rank": 9,
-          "team": "Wings HC Arlanda",
+          "team": "Eskilstuna Linden Hockey",
           "ours": false,
-          "gp": 18,
-          "w": 5,
+          "gp": 4,
+          "w": 0,
           "otw": 0,
-          "otl": 0,
-          "l": 12,
-          "diff": -33,
-          "pts": 16
+          "otl": 1,
+          "l": 3,
+          "diff": -12,
+          "pts": 1
         },
         {
           "rank": 10,
-          "team": "Spånga IS IK",
+          "team": "SDE Hockey",
           "ours": false,
-          "gp": 18,
-          "w": 3,
+          "gp": 5,
+          "w": 0,
           "otw": 0,
           "otl": 1,
-          "l": 12,
-          "diff": -48,
-          "pts": 12
+          "l": 4,
+          "diff": -19,
+          "pts": 1
         }
       ]
     }

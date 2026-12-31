@@ -1,5 +1,5 @@
 // The played matches, each with its own page: names, scorers, goalkeepers, a short summary and articles.
-// The scorers come from the club's statistics per match (box-scores.json, fetched by hand, see scripts/fetch-box-scores.mjs)
+// The scorers come from the club's statistics per match (box-scores.json, see scripts/fetch-box-scores.mjs)
 // and otherwise from match-stats.json: how the season totals changed between two fetches (see scripts/fetch-squads.mjs).
 // They are only shown when the goals add up to the score, so a missed fetch leaves a match with just its result.
 import data from './match-stats.json';
@@ -26,10 +26,12 @@ export interface PlayedMatch {
   players: PlayerPoints[]; // scorers first; empty when unknown
   assistsKnown: boolean;
   keepers: KeeperLine[]; // empty when unknown
+  opponentLines: { players: PlayerPoints[]; keepers: KeeperLine[] } | null; // only from the club's statistics for this match
   exact: boolean; // from the club's statistics for this match, not worked out from the season totals
 }
 
-const boxes = boxScores.matches as Record<string, { players: PlayerPoints[]; keepers: KeeperLine[] } | undefined>;
+interface TeamLines { players: PlayerPoints[]; keepers: KeeperLine[] }
+const boxes = boxScores.matches as Record<string, (TeamLines & { opponent: TeamLines }) | undefined>;
 const entry = (date: string) => schedule.find((m) => m.date === date);
 
 // Each change belongs to the last league match that had started when it was fetched. Several changes can belong to one
@@ -63,7 +65,7 @@ function sumByName<T extends { name: string }>(rows: T[], keys: (keyof T)[]): T[
 const total = <T,>(rows: T[], value: (row: T) => number) => rows.reduce((sum, row) => sum + value(row), 0);
 
 function statistics(date: string, own: number, theirs: number) {
-  const none = { players: [] as PlayerPoints[], keepers: [] as KeeperLine[], assistsKnown: false, exact: false };
+  const none = { players: [] as PlayerPoints[], keepers: [] as KeeperLine[], assistsKnown: false, opponentLines: null, exact: false };
   const box = boxes[date];
   const changes = box ? [box] : unclear.has(date) ? [] : (byMatch.get(date) ?? []);
   if (!changes.length) return none;
@@ -78,7 +80,7 @@ function statistics(date: string, own: number, theirs: number) {
     .sort((a, b) => b.g + b.a - (a.g + a.a) || b.g - a.g || a.name.localeCompare(b.name, 'sv'));
   // The opponents can score more than the goalkeeper let in (empty net, shootout), but not fewer.
   const keepersOk = keepers.every((k) => k.svs >= 0 && k.ga >= 0) && total(keepers, (k) => k.ga) <= theirs;
-  return { players, assistsKnown, exact: Boolean(box), keepers: keepersOk ? keepers.sort((a, b) => b.svs - a.svs) : [] };
+  return { players, assistsKnown, exact: Boolean(box), opponentLines: box?.opponent ?? null, keepers: keepersOk ? keepers.sort((a, b) => b.svs - a.svs) : [] };
 }
 
 export const playedMatches: PlayedMatch[] = results.map((result) => {
@@ -141,6 +143,10 @@ export function summary(m: PlayedMatch): string[] {
   }
   return out;
 }
+
+/** "A, B 2 och C": the scorers with the number of goals when there is more than one. */
+export const scorerList = (players: PlayerPoints[]) =>
+  names.format(players.filter((p) => p.g).sort((a, b) => b.g - a.g || a.name.localeCompare(b.name, 'sv')).map((p) => (p.g > 1 ? `${p.name} ${p.g}` : p.name)));
 
 export const matchTitle = (m: PlayedMatch) => `${m.home}–${m.away} ${fmtScore(m.result)}`;
 

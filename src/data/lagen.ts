@@ -19,7 +19,7 @@ export interface Lag {
 export const lagen: Lag[] = [
   { key: 'herr', namn: 'Herrlaget', knapp: 'Herrlaget', href: '/laget', matcher: '/matcher', lag: 'https://www.almtuna.com/team/181c-181cv0b9i/ais1_ais/overview', statistik: 'https://www.almtuna.com/team/181c-181cv0b9i/ais1_ais/stats', schema: schema('qQ9-594cW8OWD') },
   { key: 'dam', namn: 'Damlaget', knapp: 'Damlaget', fullt: 'Almtuna IS Dam', href: '/laget/damlaget', matcher: '/matcher/damlaget', lag: 'https://www.almtuna.com/team/181c-ebbfvOfZG/ais1_ais/overview', statistik: 'https://www.almtuna.com/team/181c-ebbfvOfZG/ais1_ais/stats', schema: schema('qYE-42dTycW3f') },
-  { key: 'j20', namn: 'U20', knapp: 'U20', href: '/laget/u20', matcher: '/matcher/u20', lag: 'https://www.almtuna.com/team/181c-97a6brSab/ais1_ais/overview', statistik: 'https://www.almtuna.com/team/181c-97a6brSab/ais1_ais/stats', schema: schema('qV0-8wgHrHJmG') },
+  { key: 'j20', namn: 'U20', knapp: 'U20', href: '/laget/u20', matcher: '/matcher/u20', lag: 'https://www.almtuna.com/team/181c-97a6brSab/ais1_ais/overview', statistik: 'https://www.almtuna.com/team/181c-97a6brSab/ais1_ais/stats', schema: schema('qZs-34TfXDye8') },
 ];
 
 // Namnet med "Almtuna IS" först, utan att upprepa det för lag som redan heter så.

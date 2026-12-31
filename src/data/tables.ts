@@ -33,9 +33,10 @@ const ZONES: Record<string, Zone[]> = {
     { last: 4, label: 'Slutspel om plats i kvalet till NDHL' },
     { last: 9, label: 'Kvar i Damtvåan' },
   ],
-  'U20 Herr Regional Öst 2026/2027': [
-    { last: 8, label: 'Vidare till Regional fortsättning' },
-    { last: 10, label: 'Vidare till Allettan' },
+  'U20 Herr Regional Forts. 2026/2027': [
+    { last: 4, label: 'Play off om plats i kvalet till U20 Nationell' },
+    { last: 8, label: 'Kvar i U20 Regional' },
+    { last: 10, label: 'Kvalslutspel om att få vara kvar' },
   ],
 };
 

@@ -34,7 +34,48 @@
           "svs": 25,
           "ga": 2
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Anton Mylläri",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Sebastian Falk",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Simen Andre Edvardsen",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Anton Olsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Daniel Gunnarsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Fabian Hellström",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Benedikt Oschgan",
+            "svs": 22,
+            "ga": 3
+          }
+        ]
+      }
     },
     "2026-09-19": {
       "players": [
@@ -90,7 +131,63 @@
           "svs": 23,
           "ga": 4
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Elton Hermansson",
+            "g": 2,
+            "a": 0
+          },
+          {
+            "name": "Emil Larsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Marcus Karlberg",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Jackson Jutting",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oskar Wahlberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Bryan Yoon",
+            "g": 0,
+            "a": 3
+          },
+          {
+            "name": "Arvid Caderoth",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Carl Mattsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Jacob Bjerselius",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Adam Werner",
+            "svs": 21,
+            "ga": 4
+          }
+        ]
+      }
     },
     "2026-09-23": {
       "players": [
@@ -136,7 +233,38 @@
           "svs": 24,
           "ga": 2
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Olle Norberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Anton Klint",
+            "g": 2,
+            "a": 0
+          },
+          {
+            "name": "William Proos",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Joachim Lunde Hermansen",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Simon Carlsson",
+            "svs": 33,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-09-25": {
       "players": [
@@ -177,7 +305,58 @@
           "svs": 22,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Eero Teräväinen",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jonathan Hermansson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Nick Pastujov",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Gustaf Franzén",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Rikard Olsén",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Gustaf Thorell",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Henrik Björklund",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Carson Golder",
+            "g": 1,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Måns Goos",
+            "svs": 13,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-09-27": {
       "players": [
@@ -213,7 +392,58 @@
           "svs": 14,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Alexander Lundqvist",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Patrik Zackrisson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Åke Stakkestad",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Tyler Kelleher",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Victor Sjöholm",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Joshua Passolt",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Oskar Lang",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Zaki Crookes",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Marcus Gidlöf",
+            "svs": 22,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-09-30": {
       "players": [
@@ -259,7 +489,17 @@
           "svs": 21,
           "ga": 0
         }
-      ]
+      ],
+      "opponent": {
+        "players": [],
+        "keepers": [
+          {
+            "name": "Love Härenstam",
+            "svs": 30,
+            "ga": 4
+          }
+        ]
+      }
     },
     "2026-10-02": {
       "players": [
@@ -325,7 +565,63 @@
           "svs": 19,
           "ga": 4
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Hampus Karlsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Hannes Hellberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oskar Lindgren",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Max Karlsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Jesper Norbäck",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Kalle Carlsson",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "William Alftberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Hugo Lejon",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Linus Millner Westberg",
+            "g": 0,
+            "a": 2
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Isak Sörqvist",
+            "svs": 26,
+            "ga": 6
+          }
+        ]
+      }
     },
     "2026-10-07": {
       "players": [
@@ -376,7 +672,33 @@
           "svs": 21,
           "ga": 1
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Karl Johansson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Joakim Thelin",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Giorgio Estephan",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Joona Voutilainen",
+            "svs": 25,
+            "ga": 3
+          }
+        ]
+      }
     },
     "2026-10-09": {
       "players": [],
@@ -386,7 +708,53 @@
           "svs": 35,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Christian Felton",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Viktor Klingsell",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Reece Vitelli",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Kim Johansson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Marcus Limpar Lantz",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jesper Lindén",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jakob Ihs-Wozniak",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Brett Brochu",
+            "svs": 18,
+            "ga": 0
+          }
+        ]
+      }
     },
     "2026-10-11": {
       "players": [
@@ -422,7 +790,43 @@
           "svs": 39,
           "ga": 2
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Melvin Wersäll",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Tim Lindfors",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oliver Kandergård",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Kalle Hemström",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Ludvig Warg",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Pontus Eltonius",
+            "svs": 19,
+            "ga": 4
+          }
+        ]
+      }
     },
     "2026-10-14": {
       "players": [
@@ -463,7 +867,58 @@
           "svs": 27,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Tyler Vesel",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Ryder Rolston",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Scott Pooley",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Martin Schreiber",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Anders Grönlund",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Edvin Isén",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oskar Magnusson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Viktor Lennartsson",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Victor Brattström",
+            "svs": 26,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-10-16": {
       "players": [
@@ -504,7 +959,83 @@
           "svs": 23,
           "ga": 8
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Axel Elofsson",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Calle Karlsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Manuel Ågren",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Joel Svensson",
+            "g": 1,
+            "a": 3
+          },
+          {
+            "name": "Anton Malmström",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Theodor Hallquisth",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Ville Svensson",
+            "g": 3,
+            "a": 0
+          },
+          {
+            "name": "Filip Sveningsson",
+            "g": 0,
+            "a": 3
+          },
+          {
+            "name": "Danny Dzhaniyev",
+            "g": 1,
+            "a": 2
+          },
+          {
+            "name": "Matt Brown",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Melker Eriksson",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Albin Larsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Herman Hansson",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Emil Vuorio",
+            "svs": 14,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-10-21": {
       "players": [],
@@ -519,7 +1050,78 @@
           "svs": 6,
           "ga": 5
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Hampus Larsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Damien Giroux",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Ryland Mosley",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oliver Tärnström",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Patrick Rørbu Elvsveen",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Svante Sjödin",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Marcus Karlström",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Isak Salqvist",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Karl Umegård",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Loa Milfors",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Georg Weigelt",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "August Skiöld",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Tobias Johansen Breivold",
+            "svs": 17,
+            "ga": 0
+          }
+        ]
+      }
     },
     "2026-10-23": {
       "players": [
@@ -545,7 +1147,73 @@
           "svs": 16,
           "ga": 4
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Nick Bochen",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oskar Lindgren",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Anton Carlsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Max Karlsson",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Linus Millner Westberg",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Hannes Hellberg",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Kalle Carlsson",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Gustaf Kangas",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Hugo Lejon",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Alfred Hjälm",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Kevin Wennström",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Isak Sörqvist",
+            "svs": 15,
+            "ga": 1
+          }
+        ]
+      }
     },
     "2026-10-28": {
       "players": [
@@ -561,7 +1229,17 @@
           "svs": 33,
           "ga": 0
         }
-      ]
+      ],
+      "opponent": {
+        "players": [],
+        "keepers": [
+          {
+            "name": "Oliver Håkanson",
+            "svs": 21,
+            "ga": 0
+          }
+        ]
+      }
     },
     "2026-10-30": {
       "players": [
@@ -587,7 +1265,63 @@
           "svs": 21,
           "ga": 4
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Tim Thomsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Hampus Larsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Damien Giroux",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Ryland Mosley",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Marcus Karlström",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oliver Tärnström",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Svante Sjödin",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Jakob Norén",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Victor Engebråten Kopperstad",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Marcus Hellgren Smed",
+            "svs": 18,
+            "ga": 1
+          }
+        ]
+      }
     },
     "2026-10-31": {
       "players": [
@@ -638,7 +1372,33 @@
           "svs": 27,
           "ga": 1
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Tyler Vesel",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "William Pethrus",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Christoffer Björk",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Victor Brattström",
+            "svs": 28,
+            "ga": 4
+          }
+        ]
+      }
     },
     "2026-11-11": {
       "players": [],
@@ -648,7 +1408,68 @@
           "svs": 16,
           "ga": 5
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Theo Jacobsson",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Kalle Holm",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Joachim Rohdin",
+            "g": 2,
+            "a": 0
+          },
+          {
+            "name": "Oliver Kandergård",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Elias Stenman",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Fredrik Granberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Melvin Wersäll",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oscar Nordin",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Olli Nikupeteri",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Joel Kant",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Pontus Eltonius",
+            "svs": 24,
+            "ga": 0
+          }
+        ]
+      }
     },
     "2026-11-13": {
       "players": [
@@ -704,7 +1525,53 @@
           "svs": 30,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Niklas Nilsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Tarun Fizer",
+            "g": 2,
+            "a": 0
+          },
+          {
+            "name": "Carter Souch",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Nolan Stevens",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Daniel Norbe",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Veikko Loimaranta",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Teemu Väyrynen",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Love Härenstam",
+            "svs": 14,
+            "ga": 3
+          }
+        ]
+      }
     },
     "2026-11-14": {
       "players": [
@@ -745,7 +1612,43 @@
           "svs": 25,
           "ga": 2
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Lucas Ölvestad",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Travis Treloar",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Nick Pastujov",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Wilhelm Westlund",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jesper Emanuelsson",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Måns Goos",
+            "svs": 21,
+            "ga": 3
+          }
+        ]
+      }
     },
     "2026-11-18": {
       "players": [
@@ -771,7 +1674,63 @@
           "svs": 21,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Kevin Arvidsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Samuel Solem",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Olle Norberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Anton Klint",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "William Proos",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Brett Budgell",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Leo Sundqvist",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Henrik Malmström",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Carl Holmner-Härgestam",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Hampus Hedman",
+            "svs": 18,
+            "ga": 1
+          }
+        ]
+      }
     },
     "2026-11-20": {
       "players": [],
@@ -781,7 +1740,53 @@
           "svs": 26,
           "ga": 4
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Allan McShane",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Kim Johansson",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Philip Törnqvist",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Viktor Klingsell",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Marcus Limpar Lantz",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Mattias Wigley",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Valdemar Vesterlund",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Jonathan Stålberg",
+            "svs": 16,
+            "ga": 0
+          }
+        ]
+      }
     },
     "2026-11-25": {
       "players": [
@@ -837,7 +1842,17 @@
           "svs": 23,
           "ga": 0
         }
-      ]
+      ],
+      "opponent": {
+        "players": [],
+        "keepers": [
+          {
+            "name": "Joona Voutilainen",
+            "svs": 26,
+            "ga": 4
+          }
+        ]
+      }
     },
     "2026-11-27": {
       "players": [
@@ -873,7 +1888,83 @@
           "svs": 24,
           "ga": 7
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Elton Hermansson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Elias Rosén",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Victor Berglund",
+            "g": 1,
+            "a": 2
+          },
+          {
+            "name": "Linus Nässén",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Milan Sundström",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Emil Larsson",
+            "g": 2,
+            "a": 0
+          },
+          {
+            "name": "Bryan Yoon",
+            "g": 0,
+            "a": 4
+          },
+          {
+            "name": "August Berg",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Carl Mattsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Hugo Hallin",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jacob Bjerselius",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Sebastian Ohlsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "William Falkenhäll",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Adam Werner",
+            "svs": 26,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-12-02": {
       "players": [
@@ -944,7 +2035,58 @@
           "svs": 29,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Åke Stakkestad",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Tyler Kelleher",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Jonas Lagerberg-Hoen",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oskar Lang",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Rocky Langvardt",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Nathan Staios",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Zaki Crookes",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "August Lissel",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Marcus Gidlöf",
+            "svs": 16,
+            "ga": 4
+          }
+        ]
+      }
     },
     "2026-12-04": {
       "players": [
@@ -965,7 +2107,68 @@
           "svs": 17,
           "ga": 5
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Ludvig Östman",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Calle Karlsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Joel Svensson",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Ville Svensson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Pontus Näsén",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Danny Dzhaniyev",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Matt Brown",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Søren Dietz-Larsen",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Axel Björnkvist",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Herman Hansson",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Emil Vuorio",
+            "svs": 26,
+            "ga": 1
+          }
+        ]
+      }
     },
     "2026-12-06": {
       "players": [
@@ -1006,7 +2209,48 @@
           "svs": 17,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Tyler Vesel",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Oscar Nord",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Ryder Rolston",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Scott Pooley",
+            "g": 2,
+            "a": 0
+          },
+          {
+            "name": "William Pethrus",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Max Eriksson",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Victor Brattström",
+            "svs": 28,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-12-09": {
       "players": [
@@ -1042,7 +2286,43 @@
           "svs": 28,
           "ga": 2
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Filiph Engsund",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Joel Svensson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Pontus Näsén",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Danny Dzhaniyev",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Matt Brown",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Emil Vuorio",
+            "svs": 22,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-12-11": {
       "players": [
@@ -1083,7 +2363,68 @@
           "svs": 23,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Lucas Ölvestad",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Eero Teräväinen",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Travis Treloar",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Oscar Lawner",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Henrik Björklund",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Alexander Command",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Jesper Emanuelsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Rikard Olsén",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Viktor Lang",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Onni Käyhkö",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Måns Goos",
+            "svs": 19,
+            "ga": 2
+          }
+        ]
+      }
     },
     "2026-12-16": {
       "players": [
@@ -1154,7 +2495,43 @@
           "svs": 31,
           "ga": 2
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Olle Norberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "William Proos",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Alexander Ljungkrantz",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Erik Flood",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Maksims Semjonovs",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Hampus Hedman",
+            "svs": 11,
+            "ga": 5
+          }
+        ]
+      }
     },
     "2026-12-18": {
       "players": [
@@ -1180,7 +2557,68 @@
           "svs": 19,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Hampus Plato",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jonathan Andersson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Elliot Ekmark",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Henrik Nilsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Valdemar Johansson",
+            "g": 1,
+            "a": 1
+          },
+          {
+            "name": "Christian Felton",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Allan McShane",
+            "g": 0,
+            "a": 2
+          },
+          {
+            "name": "Reece Vitelli",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Tobias Aronsson",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jesper Lindén",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Brett Brochu",
+            "svs": 25,
+            "ga": 1
+          }
+        ]
+      }
     },
     "2026-12-27": {
       "players": [
@@ -1241,7 +2679,48 @@
           "svs": 29,
           "ga": 2
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Tarun Fizer",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Hampus Harlestam",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Linus Skager",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Felix Carell",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Roope Laavainen",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Andrew Vanderbeck",
+            "g": 0,
+            "a": 1
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Teodor Munther",
+            "svs": 19,
+            "ga": 3
+          }
+        ]
+      }
     },
     "2026-12-29": {
       "players": [
@@ -1302,7 +2781,53 @@
           "svs": 31,
           "ga": 3
         }
-      ]
+      ],
+      "opponent": {
+        "players": [
+          {
+            "name": "Elias Rosén",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Victor Berglund",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Marcus Karlberg",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Jackson Jutting",
+            "g": 0,
+            "a": 1
+          },
+          {
+            "name": "Erik Jinesjö Karlsson",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Arvid Caderoth",
+            "g": 1,
+            "a": 0
+          },
+          {
+            "name": "Anton Lundmark",
+            "g": 1,
+            "a": 0
+          }
+        ],
+        "keepers": [
+          {
+            "name": "Jakob Hellsten",
+            "svs": 15,
+            "ga": 5
+          }
+        ]
+      }
     }
   }
 }
