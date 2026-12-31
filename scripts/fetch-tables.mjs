@@ -24,13 +24,14 @@ try {
   existing = JSON.parse(await readFile(OUT, 'utf8'));
 } catch {}
 
-// The league match that ended lately, if any. 2 h 15 min covers a game with overtime; after 14 h the daily fetch takes over.
+// The league match that ended lately, if any. 3 h covers intermissions, overtime and a shootout,
+// so a table that counts a game still being played is never taken for the final one; after 14 h the daily fetch takes over.
 const HOUR = 3600_000;
 async function justPlayed() {
   const { schedule } = JSON.parse(await readFile(new URL('../src/data/matches.json', import.meta.url), 'utf8'));
   return schedule.find((m) => {
     const since = Date.now() - Date.parse(m.start);
-    return m.kind === 'league' && since >= 2.25 * HOUR && since <= 14 * HOUR;
+    return m.kind === 'league' && since >= 3 * HOUR && since <= 14 * HOUR;
   });
 }
 const played = (t) => t?.rows.find((r) => r.ours)?.gp ?? 0;
