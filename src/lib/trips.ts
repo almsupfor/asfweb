@@ -64,6 +64,7 @@ const ERRORS: Record<string, string> = {
   invalid_name: 'Fyll i både förnamn och efternamn.',
   too_many_applications: 'Det går inte att ta emot fler anmälningar just nu. Mejla föreningen så hjälper vi dig.',
   trip_not_found: 'Resan hittades inte.',
+  trip_over: 'Resan har redan avgått.',
   trip_closed: 'Anmälan är stängd för den här resan.',
   trip_full: 'Det finns inte tillräckligt många platser kvar.',
   wrong_payment_method: 'Resan har ändrats sedan du öppnade sidan. Ladda om sidan och försök igen.',

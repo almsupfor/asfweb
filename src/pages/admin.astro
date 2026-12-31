@@ -81,6 +81,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 24, area: 'Betalning', text: 'Boka provresan igen men gå tillbaka från betalsidan utan att betala. Går det att fortsätta till betalningen, och att släppa platserna? Blir platserna lediga igen?', links: ['bortaresor'] },
     { id: 25, area: 'Betalning', text: 'Avboka den betalda provbokningen via länken i bekräftelsen. Står den som ”Återbetald” i admin, och syns återbetalningen i Stripe? Boka och betala en till och prova ”Återbetala” i admin. Ta bort provresan efteråt.' },
     { id: 26, area: 'Bortaresor', text: 'Ha Resor framme i admin med ”Visa anmälda” öppet och gör en provanmälan i en annan webbläsare eller på en annan enhet. Dyker den upp i listan inom ungefär tio sekunder, utan att du gör något?', links: ['bortaresor'] },
+    { id: 27, area: 'Betalning', text: 'Ha en betald provbokning. Tryck på ”Mer” och ”Meddela att resan blir av”, och sedan ”Skicka påminnelse”. Kommer båda mejlen med rätt uppgifter? Försvinner knapparna, och står det att mejlen är skickade?' },
     { id: 5, area: 'Bortaresor', text: 'Skapa en publicerad provresa med ett datum som har varit (den syns inte i listan på Bortaresor). Tryck på ”Kopiera anmälningslänk” på resan och öppna länken. Står det ”Resan har redan varit” utan formulär? Ta bort provresan efteråt.' },
   ] },
   { title: 'Riktiga utskick och andra personer', intro: 'Gör de här bara när du verkligen menar det. De är inga prov.', items: [
@@ -567,18 +568,26 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const outdated = () => turn !== tripsTurn || (quiet && (!!tripsBox.querySelector(':disabled') || opened() !== openedBefore));
     const [tripsRes, passRes] = await Promise.all([
       supabase.from('trips').select('*').order('trip_date', { ascending: false }),
-      supabase.from('bookings').select('id, trip_id, paid, payment_status, hold_expires_at, confirmation_sent_at, passengers(count)').order('id'),
+      supabase.from('bookings').select('id, trip_id, paid, payment_status, hold_expires_at, confirmation_sent_at, going_ahead_sent_at, reminder_sent_at, passengers(count)').order('id'),
     ]);
     if (outdated() || (quiet && (tripsRes.error || passRes.error))) return;
-    if (tripsRes.error) {
+    if (tripsRes.error || passRes.error) {
       shownTrips = '';
       tripsBox.replaceChildren(el('p', { class: 'notice' }, 'Det gick inte att hämta resorna.'));
       return;
     }
     const counts = new Map<string, number>();
     const withMoney = new Set<string>();
+    const letters = new Map<string, Letters>();
     // Cancelled bookings and unpaid ones whose time has run out are listed, but do not take up seats.
-    for (const b of (passRes.data ?? []) as unknown as { trip_id: string; payment_status: PaymentStatus; hold_expires_at: string | null; passengers: { count: number }[] }[]) {
+    for (const b of (passRes.data ?? []) as unknown as { trip_id: string; payment_status: PaymentStatus; hold_expires_at: string | null; going_ahead_sent_at: string | null; reminder_sent_at: string | null; passengers: { count: number }[] }[]) {
+      if (b.payment_status === 'paid') {
+        const l = letters.get(b.trip_id) ?? { paid: 0, going_ahead: 0, reminder: 0 };
+        l.paid++;
+        if (b.going_ahead_sent_at) l.going_ahead++;
+        if (b.reminder_sent_at) l.reminder++;
+        letters.set(b.trip_id, l);
+      }
       if (b.payment_status !== 'manual' && b.payment_status !== 'refunded') withMoney.add(b.trip_id);
       if (holdsSeat(b)) counts.set(b.trip_id, (counts.get(b.trip_id) ?? 0) + (b.passengers[0]?.count ?? 0));
     }
@@ -592,7 +601,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       tripsBox.replaceChildren(el('p', { class: 'notice prose' }, 'Inga resor är skapade än. Skapa en nedan.'));
       return;
     }
-    const cards = trips.map((t) => tripCard(t, counts.get(t.id) ?? 0, withMoney.has(t.id)));
+    const cards = trips.map((t) => tripCard(t, counts.get(t.id) ?? 0, withMoney.has(t.id), letters.get(t.id)));
     // Open lists are filled before they are shown, so the page does not jump.
     await Promise.all(cards.map((c) => c.ready));
     if (outdated()) return;
@@ -615,7 +624,15 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     }
   }
 
-  function tripCard(t: Trip, taken: number, hasMoney: boolean) {
+  // How many bookings are paid, and how many of them have had each letter.
+  type LetterKind = 'going_ahead' | 'reminder';
+  type Letters = { paid: number } & Record<LetterKind, number>;
+  const LETTERS: Record<LetterKind, { button: string; sent: string }> = {
+    going_ahead: { button: 'Meddela att resan blir av', sent: 'Besked om att resan blir av skickat' },
+    reminder: { button: 'Skicka påminnelse', sent: 'Påminnelse skickad' },
+  };
+
+  function tripCard(t: Trip, taken: number, hasMoney: boolean, letters?: Letters) {
     const bookings = el('div', { class: 'admin-bookings', hidden: '' });
     const show = el('button', { type: 'button', class: 'button-secondary', id: `show-${t.id}` }, 'Visa anmälda');
     show.addEventListener('click', async () => {
@@ -665,7 +682,15 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       cancel.addEventListener('click', () => cancelTrip(t, cancel));
       drastic.push(cancel);
     }
-    const extra = el('p', { class: 'admin-actions admin-more', id: `more-${t.id}`, hidden: '' }, ...drastic);
+    const kinds = Object.keys(LETTERS) as LetterKind[];
+    // Only while there is someone left to write to.
+    const letterButtons = kinds.filter((k) => letters && letters[k] < letters.paid && t.trip_date >= new Date().toLocaleDateString('sv-SE')).map((k) => {
+      const b = el('button', { type: 'button', class: 'button-secondary', id: `${k}-${t.id}` }, LETTERS[k].button);
+      b.addEventListener('click', () => sendLetters(t, k, letters!, b));
+      return b;
+    });
+    const letterState = kinds.filter((k) => letters && letters[k] > 0).map((k) => `${LETTERS[k].sent} till ${letters![k]} av ${letters!.paid} betalda bokningar`).join(' · ');
+    const extra = el('p', { class: 'admin-actions admin-more', id: `more-${t.id}`, hidden: '' }, ...letterButtons, ...drastic);
     const more = el('button', { type: 'button', class: 'button-secondary', id: `toggle-${t.id}`, 'aria-controls': extra.id });
     const showMore = () => {
       extra.hidden = !openMore.has(t.id);
@@ -680,11 +705,30 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const card = el('div', { class: 'admin-trip' },
       el('h3', {}, t.title),
       el('p', { class: 'meta' }, `${fmtTripDate(t.trip_date)} · ${t.published ? 'Publicerad' : 'Utkast'} · ${t.is_open ? 'Öppen' : 'Stängd'} · ${t.external_url ? 'Anmälan via extern länk' : `Anmälda ${taken} / ${t.capacity}`} · Medlem ${kr(t.price_member)}, övriga ${kr(t.price_other)}${t.online_payment ? ' · Betalning på sajten' : ''}`),
+      letterState !== '' && el('p', { class: 'meta' }, letterState),
       el('p', { class: 'admin-actions' }, ...actions, more),
       extra,
       bookings,
     );
     return { card, ready };
+  }
+
+  // Sends one of the two letters to the paid bookings that have not had it. The function sends some at a time.
+  async function sendLetters(t: Trip, kind: LetterKind, letters: Letters, button: HTMLButtonElement) {
+    const total = letters.paid - letters[kind];
+    const who = `${total} ${total === 1 ? 'betald bokning' : 'betalda bokningar'}${letters[kind] > 0 ? ' som inte har fått det' : ''}`;
+    if (!confirm(`${LETTERS[kind].button}: "${t.title}", ${fmtTripDate(t.trip_date)}? Ett mejl skickas till ${who}, med tid, plats och länk till bokningen. Det går inte att ångra.`)) return;
+    button.disabled = true;
+    let sent = 0;
+    let answer;
+    do {
+      button.textContent = `Skickar, ${sent} av ${total} klara …`;
+      answer = await callPayment({ action: 'letter', trip_id: t.id, kind });
+      sent += answer.sent ?? 0;
+    } while (answer.sent && answer.left);
+    const mails = `${sent} mejl ${sent === 1 ? 'är skickat' : 'är skickade'}.`;
+    alert(answer.error ? `${mails} ${errorText(answer.error)}` : answer.left ? `${mails} ${answer.left} gick inte att skicka. Försök igen om en stund.` : mails);
+    await loadTrips();
   }
 
   // Closes the trip, then cancels every booking that is paid or on its way to be. Can be pressed again if some of them fail.

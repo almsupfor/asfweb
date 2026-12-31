@@ -90,6 +90,36 @@ Hälsningar
 Almtuna Supporterförening
 `;
 
+export type LetterKind = 'going_ahead' | 'reminder';
+/** What trip_letters_due() in the database adds to the booking. */
+export type LetterBooking = BookingDetails & { can_cancel: boolean };
+
+export const letterSubject = (kind: LetterKind, b: BookingDetails) => mailSubject(kind === 'reminder' ? 'Påminnelse' : 'Resan blir av', b);
+
+// The information about the trip is not repeated here: it is written for those who have not booked yet ("if enough people sign up").
+export function letterText(kind: LetterKind, b: LetterBooking) {
+  const travellers = b.lines.reduce((n, l) => n + l.quantity, 0);
+  return `Hej!
+
+${kind === 'reminder' ? 'Snart är det dags! Här är en påminnelse om resan du har bokat.' : 'Nu är det klart att resan blir av.'}
+
+${b.title}
+${tripWhen(b)}
+
+Antal resenärer: ${travellers}
+Referens: ${reference(b)}
+
+Information om resan finns på din bokningssida:
+${bookingUrl(b)}
+${b.can_cancel ? `
+Du kan fortfarande avboka och få tillbaka pengarna fram till ${b.cancel_hours ? `${b.cancel_hours} timmar före ` : ''}${b.departure_time ? 'avgång' : 'resans dag'}. Det gör du på samma sida.\n` : ''}
+Har det hänt något, eller har du frågor? Svara på det här mejlet eller skriv till ${REPLY_TO}.
+
+Hälsningar
+Almtuna Supporterförening
+`;
+}
+
 /** 'retry' means that a later attempt may work, 'rejected' that this letter will never be accepted (for example a bad address). */
 export async function sendMail(to: string, subject: string, text: string, key: string): Promise<'sent' | 'retry' | 'rejected'> {
   const apiKey = Deno.env.get('RESEND_API_KEY');

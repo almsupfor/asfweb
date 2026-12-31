@@ -103,6 +103,7 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 13. `add_member_unsubscribe.sql`
 14. `add_member_applications.sql`
 15. `add_online_payment.sql` (körd, se *Betalning av bortaresor*)
+16. `add_trip_letters.sql` (körd 2026-12-31)
 
 `base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
 
@@ -136,6 +137,7 @@ Så fungerar det:
 2. Stripe meddelar edge-funktionen `stripe-webhook`. Den markerar bokningen som betald och skickar bekräftelsen via Resend. Betalas inget tas bokningen bort och platserna blir lediga.
 3. Resenären har en personlig länk, `/bortaresor/bokning/?kod=…`, för att betala klart, se bokningen eller avboka. Hur sent det går att avboka anges per resa. Medan bokningen är obetald minns webbläsaren den i 30 minuter och visar en nedräkning på bokningssidan, på Bortaresor och på resans anmälningssida (`src/lib/pendingBooking.ts`).
 4. I `/admin` går det att återbetala en bokning, eller ställa in resan och återbetala alla. En betald bokning går inte att radera förrän den är återbetald. ”Hittas inte i registret” betyder att namnet inte finns bland dem som har betalat medlemsavgiften för säsongen; kontrollera för hand.
+5. Under ”Mer” på resan i `/admin` finns ”Meddela att resan blir av” och ”Skicka påminnelse”. De mejlar alla betalda bokningar som inte redan har fått mejlet, med tid, plats och länk till bokningen. Inget skickas av sig självt.
 
 Stripe behåller sin avgift vid en återbetalning. Räcker inte saldot i Stripe kan en återbetalning nekas; då syns det i `/admin` och går att försöka igen.
 

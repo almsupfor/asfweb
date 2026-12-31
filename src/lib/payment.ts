@@ -21,6 +21,8 @@ export interface PaymentAnswer {
   url?: string;
   token?: string; // of a new booking
   status?: 'released' | 'refunded' | 'refunding' | 'refund_failed';
+  sent?: number; // letters, and how many are left to send
+  left?: number;
   error?: string; // a code for errorText()
 }
 

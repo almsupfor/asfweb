@@ -120,7 +120,7 @@ async function send(type: string, object: unknown, secret = 'whsec_test') {
 }
 async function call(body: unknown, auth = '') {
   const res = await payment(new Request('http://fn.test', { method: 'POST', body: JSON.stringify(body), headers: auth ? { Authorization: `Bearer ${auth}` } : {} }));
-  return { code: res.status, ...(await res.json()) } as { code: number; error?: string; url?: string; token?: string; status?: string };
+  return { code: res.status, ...(await res.json()) } as { code: number; error?: string; url?: string; token?: string; status?: string; sent?: number; left?: number };
 }
 
 // ---- Steps used by several tests ------------------------------------------------
@@ -354,7 +354,7 @@ test('visitors cannot reach the payment functions or the bookings', async () => 
     for (const sql of [
       `select confirm_trip_payment('${id}', 'pi_x')`, `select begin_trip_refund('${id}', true)`, `select release_trip_booking('${id}')`,
       `select get_trip_payment('${id}')`, `select finish_trip_refund('pi_x', true)`, `select set_trip_payment_session('${id}', 'x')`,
-      `select set_trip_confirmation_sent('${id}')`, `select start_trip_payment('${id}', 'a', 'b', '[]', true)`,
+      `select set_trip_confirmation_sent('${id}')`, `select start_trip_payment('${id}', 'a', 'b', '[]', true)`, `select trip_letters_due('${id}', 'reminder')`, `select set_trip_letter_sent('${id}', 'reminder')`,
     ]) {
       let message = 'allowed';
       await as(role, sql).catch((e) => (message = e.message));
@@ -364,6 +364,43 @@ test('visitors cannot reach the payment functions or the bookings', async () => 
   const mine = (await as('anon', 'select my_trip_booking($1) as r', [token])).rows[0].r as Record<string, unknown>;
   assertEquals([mine.status, mine.total_price, 'email' in mine], ['pending', 300, false]);
   assertEquals((await as('anon', 'select my_trip_booking($1) as r', [id])).rows[0].r, null);
+});
+
+test('letters go once to each paid booking, and only from an administrator', async () => {
+  const trip = await newTrip({ capacity: 10 });
+  const a = await book(trip, 2);
+  const cancelled = await book(trip);
+  await pay(a.s);
+  await pay(cancelled.s);
+  await call({ action: 'cancel', token: cancelled.token });
+  await book(trip); // never paid
+  mails.length = 0;
+  const letter = (kind: string, auth = 'admin', trip_id = trip) => call({ action: 'letter', trip_id, kind }, auth);
+  assertEquals((await letter('going_ahead', '')).error, 'forbidden');
+  assertEquals((await letter('other')).error, 'bad_request');
+  let r = await letter('going_ahead');
+  assertEquals([r.sent, r.left], [1, 0]);
+  assertEquals(mails[0].subject, `Resan blir av: Mora IK – Almtuna IS [Ref ${a.id.slice(0, 8).toUpperCase()}]`);
+  for (const part of ['Antal resenärer: 2', 'fortfarande avboka', '36 timmar', a.token]) assert(mails[0].text.includes(part), part);
+  // Again: only the one who has paid since then.
+  const late = await book(trip);
+  await pay(late.s);
+  mails.length = 0;
+  r = await letter('going_ahead');
+  assertEquals([r.sent, r.left, mails.length], [1, 0, 1]);
+  assert(mails[0].text.includes(late.token));
+  // The reminder is counted on its own. A letter that could not be sent is still due.
+  mails.length = 0;
+  mailStatus = 500;
+  r = await letter('reminder');
+  assertEquals([r.sent, r.left], [0, 2]);
+  mailStatus = 200;
+  await db.query('update trips set cancel_hours = null where id = $1', [trip]);
+  r = await letter('reminder');
+  assertEquals([r.sent, r.left], [2, 0]);
+  assert(mails[0].subject.startsWith('Påminnelse: ') && !mails[0].text.includes('avboka'));
+  assertEquals((await letter('reminder')).sent, 0);
+  assertEquals((await letter('reminder', 'admin', await newTrip({ days: -2 }))).error, 'trip_over');
 });
 
 test('forgotten unpaid bookings are cleaned up', async () => {

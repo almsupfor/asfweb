@@ -4,17 +4,20 @@
 //   release  give up a booking that has not been paid                      (token)
 //   cancel   cancel a paid booking and get the money back, in time         (token)
 //   refund   cancel any booking, at any time                               (administrator, booking_id)
+//   letter   mail those who have paid: 'going_ahead' or 'reminder'         (administrator, trip_id, kind)
 // Prices, seats and deadlines are decided in the database, never by the caller. A booking becomes paid only through stripe-webhook.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@23.4.0';
-import { type BookingDetails, bookingUrl, db, mailSubject, reference, refund, refundText, sendMail, SITE_URL, stripeClient, tripWhen } from '../_shared/trip-payment.ts';
+import { type BookingDetails, bookingUrl, db, type LetterBooking, letterSubject, letterText, mailSubject, reference, refund, refundText, sendMail, SITE_URL, stripeClient, tripWhen } from '../_shared/trip-payment.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // The shortest life Stripe allows is 30 minutes. One extra covers clocks that differ. The database holds the seats for 45.
 const SESSION_MINUTES = 31;
+// Letters per call, so that a call never comes near the time limit. The admin page calls again while there are some left.
+const LETTERS_PER_CALL = 20;
 
 // Codes from the database that the site has a text for. Anything else is logged and reported as 'failed'.
-const KNOWN = ['privacy_not_accepted', 'invalid_email', 'invalid_phone', 'invalid_passengers', 'invalid_passenger', 'trip_not_found', 'trip_closed', 'trip_full', 'wrong_payment_method', 'booking_not_found', 'cancel_too_late', 'not_refundable'];
+const KNOWN = ['privacy_not_accepted', 'invalid_email', 'invalid_phone', 'invalid_passengers', 'invalid_passenger', 'trip_not_found', 'trip_over', 'trip_closed', 'trip_full', 'wrong_payment_method', 'booking_not_found', 'cancel_too_late', 'not_refundable'];
 
 export async function handler(req: Request): Promise<Response> {
   // DEV_ORIGIN (for example http://localhost:4321) is only set while the payment is being tested from a local copy of the site.
@@ -74,6 +77,25 @@ export async function handler(req: Request): Promise<Response> {
       if (e instanceof Stripe.errors.StripeError && (e.code === 'email_invalid' || e.param === 'customer_email')) return json({ error: 'invalid_email' }, 400);
       return json({ error: 'payment_unavailable' }, 502);
     }
+  }
+
+  if (input.action === 'letter') {
+    if (!(await callerIsAdmin(req))) return json({ error: 'forbidden' }, 403);
+    const { trip_id, kind } = input;
+    if (typeof trip_id !== 'string' || !UUID.test(trip_id)) return json({ error: 'trip_not_found' }, 400);
+    if (kind !== 'going_ahead' && kind !== 'reminder') return json({ error: 'bad_request' }, 400);
+    const { data, error } = await admin.rpc('trip_letters_due', { p_trip_id: trip_id, p_kind: kind });
+    if (error) return dbError(error);
+    const due = data as LetterBooking[];
+    let sent = 0;
+    for (const [i, b] of due.slice(0, LETTERS_PER_CALL).entries()) {
+      if (i > 0) await new Promise((r) => setTimeout(r, 600)); // stay under Resend's request rate limit
+      if ((await sendMail(b.email, letterSubject(kind, b), letterText(kind, b), `trip-${kind}-${b.booking_id}`)) !== 'sent') continue;
+      sent++;
+      const { error: markError } = await admin.rpc('set_trip_letter_sent', { p_booking_id: b.booking_id, p_kind: kind });
+      if (markError) console.error('set_trip_letter_sent', b.booking_id, markError.message);
+    }
+    return json({ sent, left: due.length - sent });
   }
 
   // Everything below is about one existing booking.
