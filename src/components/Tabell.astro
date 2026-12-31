@@ -1,5 +1,5 @@
 ---
-import { tablesUpdated, groups, type LeagueTable } from '../data/tables';
+import { tablesUpdated, groups, seriesName, type LeagueTable } from '../data/tables';
 interface Props { table: LeagueTable; }
 const { table } = Astro.props;
 const grupper = groups(table);
@@ -9,10 +9,10 @@ const diff = (n: number) => (n > 0 ? `+${n}` : String(n));
 const uppdaterad = tablesUpdated ? new Date(tablesUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl') : null;
 ---
 <h3 class="section-gap">Tabell</h3>
-<p class="meta">{table.name}</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label={`Tabell: ${table.name}`}>
+<p class="meta">{seriesName(table)}</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label={`Tabell: ${seriesName(table)}`}>
   <table class="standings">
-    <caption class="sr-only">{table.name}</caption>
+    <caption class="sr-only">{seriesName(table)}</caption>
     <thead>
       <tr>
         <th scope="col">#</th>
