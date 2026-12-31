@@ -176,7 +176,7 @@ Mellanläge mellan ljust och mörkt, valbart med färglägesknappen. Papper #2b2
 - **Title** (700, 1.35rem, 1.15): Kortrubriker (h3).
 - **Body** (400, 1.0625rem, 1.65): Löptext. Textspalten `.prose` är högst 42rem (cirka 65–75 tecken).
 - **Lead** (400, 1.25rem, dämpad grå): Ingress under sidrubrik.
-- **Label** (400, 0.9rem, dämpad grå): Datum och metadata. Varumärkesnamnet i menyn är 800 och 1.15rem.
+- **Label** (400, 0.9rem, dämpad grå): Datum och metadata. Varumärkesnamnet i sidhuvudet är 800 och 1.75rem, 1.35rem under 48rem (två rader på telefon).
 
 ### Named Rules
 **The No Webfont Rule.** Inga webbtypsnitt laddas. Byt inte utan ett medvetet beslut om varumärket.
