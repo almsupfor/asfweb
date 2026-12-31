@@ -256,10 +256,13 @@ Rad med chips ovanför en lång lista, ett per sektion med innehåll, med antale
 Bred ruta på startsidan under hero-ytan som lyfter fram Bortaresor: Mjukt papper, 1px Linje, 0.6rem hörn och 1.5rem luft. Vänster spalt har rubrik, en mening och knappen "Om bortaresor". Höger spalt är nästa bortamatch i samma uppbyggnad som Match-kortet (rubriken störst, matchraden i vikt 600, datum och hall i dämpad grå). Spalterna staplas under 33rem. Rutan är avsiktligt den enda i sitt slag: den lyfter fram ett av föreningens huvudsyften och ska inte kopieras till fler sektioner.
 
 ### Match-kort
-Samma kort som övriga, men utan länk. På startsidan är kortets rubrik ("Nästa match", "Senaste resultat") tydligt störst: 1.5rem, vikt 800. Matchraden under är vanlig brödtext i vikt 600 och 1.0625rem, och datum och hemma/borta ligger i dämpad grå. Så läses rubriken som rubrik och matchen som innehåll. Källan anges under korten.
+Samma kort som övriga. "Senaste resultat" har länken "Om matchen" till matchsidan, "Nästa match" har ingen länk. På startsidan är kortets rubrik ("Nästa match", "Senaste resultat") tydligt störst: 1.5rem, vikt 800. Matchraden under är vanlig brödtext i vikt 600 och 1.0625rem, och datum och hemma/borta ligger i dämpad grå. Så läses rubriken som rubrik och matchen som innehåll. Källan anges under korten.
 
 ### Hero
-Heltäckande Läktarröd yta med vit rubrik, ingress i Rosa dis och en vit knapp. Låg och bred: 2 till 3,5rem vertikal padding. Används på startsidan.
+Heltäckande Läktarröd yta med vit rubrik, ingress i Rosa dis och en vit knapp. Låg och bred: 2 till 3,5rem vertikal padding. Används på startsidan och, med resultatet som rubrik, på matchsidorna.
+
+### Resultattavla
+Matchsidans hero: en rad per lag med namnet till vänster och målen till höger, i hero-rubrikens storlek och högst 48rem bred. Vinnaren är vit i vikt 800, förloraren Rosa dis i vikt 600. Under står datum, hall och eventuell förlängning. Delningsbilden (1200 × 630) har samma uppbyggnad, med Open Sans eftersom den ritas vid bygget. Inga klubbmärken.
 
 ## Do's and Don'ts
 

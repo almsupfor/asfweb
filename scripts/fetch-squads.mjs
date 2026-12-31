@@ -3,8 +3,10 @@
 // Anropet ger de spelare som finns i lagets statistik. Position saknas för de flesta, så listan delas inte upp på position.
 // Körs av GitHub Actions (se .github/workflows/deploy.yml) eller för hand: npm run squads
 import { readFile, writeFile } from 'node:fs/promises';
+import { statDelta } from './lib/stat-delta.mjs';
 
 const OUT = new URL('../src/data/squads.json', import.meta.url);
+const MATCH_STATS = new URL('../src/data/match-stats.json', import.meta.url);
 const API = 'https://www.almtuna.com/api/statistics-v2/stats-info/players_summary';
 const KEEPER_API = 'https://www.almtuna.com/api/statistics-v2/stats-info/goalkeepers_summary';
 const TEAMS = { herr: '181c-181cv0b9i', dam: '181c-ebbfvOfZG', j20: '181c-97a6brSab' };
@@ -85,5 +87,16 @@ const changed = JSON.stringify({ teams, keepers }) !== JSON.stringify({ teams: e
 // Uppdatera tidsstämpeln bara när något ändrats, så att schemat inte skapar tomma commits.
 const updated = changed ? new Date().toISOString() : existing.updated;
 await writeFile(OUT, JSON.stringify({ updated, teams, keepers }, null, 2) + '\n');
+
+// Save how the men's totals changed: that is who scored in the match just played, without another request to the club.
+const delta = changed ? statDelta(existing, { updated, teams, keepers }) : null;
+if (delta) {
+  let changes = [];
+  try {
+    ({ changes } = JSON.parse(await readFile(MATCH_STATS, 'utf8')));
+  } catch {}
+  await writeFile(MATCH_STATS, JSON.stringify({ changes: [...changes, delta] }, null, 2) + '\n');
+}
+
 const count = (k) => (teams[k] ?? []).length;
 console.log(`Herr ${count('herr')}, dam ${count('dam')}, U20 ${count('j20')} spelare.`);

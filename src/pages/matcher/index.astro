@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { upcoming, matchData, results, matchesUpdated, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../../data/matches';
+import { matchHref } from '../../data/matchStats';
 import { lagen } from '../../data/lagen';
 import { DIREKT } from '../../data/visning';
 import PageHead from '../../components/PageHead.astro';
@@ -72,7 +73,7 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
         <ul class="tiles">
           {senaste.map((r) => (
             <li>
-              <h3>{r.home} {fmtScore(r)} {r.away}</h3>
+              <h3><a href={matchHref(r)}>{r.home} {fmtScore(r)} {r.away}</a></h3>
               <span class="meta">{fmtShortDay(r.date)}</span>
             </li>
           ))}
@@ -83,7 +84,7 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
             <ul class="tiles">
               {aldre.map((r) => (
                 <li>
-                  <h3>{r.home} {fmtScore(r)} {r.away}</h3>
+                  <h3><a href={matchHref(r)}>{r.home} {fmtScore(r)} {r.away}</a></h3>
                   <span class="meta">{fmtShortDay(r.date)}</span>
                 </li>
               ))}

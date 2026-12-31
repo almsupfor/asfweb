@@ -137,6 +137,13 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .hero .lead { color: var(--on-red-soft); }
 .hero .button { background: #fff; color: var(--red-fill); }
 .hero .button:hover { background: var(--on-red-soft); }
+/* Match page: the result as a scoreboard, one row per team. The losing team is slightly softer than the winner. */
+.match-hero h1 { max-width: 48rem; }
+.scoreboard { display: block; }
+.score-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.score-row.lost { color: var(--on-red-soft); font-weight: 600; }
+.score { font-variant-numeric: tabular-nums; }
+.match-hero .lead { margin: 0; }
 /* Färgläge: knappen är en ikon som visar läget som gäller nu (sol i ljust, halvfylld cirkel i halvmörkt, måne i mörkt). Ikonen väljs av data-theme eller webbläsarens inställning, så den är rätt redan vid första målningen. */
 .theme-toggle { display: none; align-items: center; width: 2.75rem; min-height: 2.75rem; padding: 0; justify-content: center; margin-inline-start: auto; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: .4rem; cursor: pointer; }
 .js .theme-toggle { display: inline-flex; }
