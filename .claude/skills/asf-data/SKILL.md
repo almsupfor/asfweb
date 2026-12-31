@@ -57,6 +57,7 @@ All hämtad data (artiklar, matcher, tabeller, trupper) ligger som **filer i git
 ## Tabeller (`src/data/tables.json`)
 
 - Skript: `scripts/fetch-tables.mjs` (`npm run tables`). För herr (HockeyAllsvenskan), dam och U20: hämtar `sports-v2/latest-ssgt/<serie>` och `statistics-v2/league-standings?ssgtUuid=…` och sparar rang, lag, spelade, vinster (`w`, `otw`), förluster (`l`, `otl`), målskillnad och poäng. Serie-id:n står överst i skriptet. Almtuna markeras (`ours`) via lag-id eller namn, eftersom dam och U20 har egna lag-id.
+- Damlagets serie heter ”DamTvåan Östra” i klubbens data men visas som ”HockeyTvåan Dam Östra” (`seriesName()` i `tables.ts`), förbundets namn sedan 2026/2027.
 - API:et skriver ibland J20/J18; skriptet visar U20/U18. Faller allt bort behålls filen. Tidsstämpeln ändras bara när något ändrats.
 - **Indelning efter placering** (`ZONES` och `groups()` i `tables.ts`): från seriebestämmelserna 2026/2027 (stockholmhockey.se, Serie- och tävlingsbestämmelser), nycklad på seriens namn med säsong. Okänd serie eller fel antal lag ger en odelad tabell. API:ets `groupings` säger samma sak för herrlaget men är tomt för dam och U20.
 - **U20:** grundserien (U20 Herr Regional Öst) slutade 2026-11-21 och fortsättningsserien började 2026-12-05. Skriptet och `lagen.ts` använder fortsättningsserien (`qZs-34TfXDye8`); inför nästa säsong ska båda bytas till den nya grundserien. Serierna listas av `sports-v2/season-series-game-types-filter`.

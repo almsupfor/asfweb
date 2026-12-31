@@ -27,7 +27,7 @@ Var och en har sin egen inloggning. Dela inte lösenord.
 | Vad du ska göra | Vad du behöver |
 |---|---|
 | Ändra kod och innehåll | Inbjudan som collaborator till förrådet på GitHub. Slå på tvåfaktorsinloggning. |
-| Lägga in resor, möten och medlemmar på `/admin` | Din e-postadress både som användare i Supabase Auth och i tabellen `public.admins`. Du loggar in med en länk som skickas med e-post. |
+| Lägga in resor, möten och medlemmar på `/admin` | Din e-postadress både som användare i Supabase Auth och i tabellen `public.admins`. Du loggar in med en kod som skickas med e-post. |
 | Ändra databasen | Inbjudan till Supabase-projektet. |
 | Ändra DNS | Tillgång till Cloudflare. |
 
@@ -115,6 +115,7 @@ Att tänka på i ett nytt projekt:
 
 - Inga uppgifter följer med. Lägg in den första administratören för hand.
 - `add_meetings.sql` lägger även in årsmötet 2026.
+- Inloggningen kräver att mejlmallarna ”Magic link or OTP” och ”Confirm sign up” i Supabase innehåller `{{ .Token }}` (koden) i stället för länken, och att kodens längd är 6 siffror.
 - Inställningar för inloggning, SMTP, hemligheter och edge-funktionen sätts upp separat.
 
 ### E-postbekräftelse för medlemmar

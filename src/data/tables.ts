@@ -55,6 +55,9 @@ export function groups(t: LeagueTable): TableGroup[] {
   return zones.map((z, i) => ({ label: z.label, rows: t.rows.slice(zones[i - 1]?.last ?? 0, z.last) }));
 }
 
+/** The name to show. The club's data still uses the old name of the women's series, which the federation calls HockeyTvåan Dam since 2026/2027. */
+export const seriesName = (t: LeagueTable): string => t.name.replace(/^DamTvåan /i, 'HockeyTvåan Dam ');
+
 const tables = data.tables as Record<string, LeagueTable | undefined>;
 export const table = (team: LagKey): LeagueTable | null => {
   const t = tables[team];

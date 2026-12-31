@@ -86,7 +86,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
   ] },
   { title: 'Riktiga utskick och andra personer', intro: 'Gör de här bara när du verkligen menar det. De är inga prov.', items: [
     { id: 9, area: 'Utskick', text: 'Skicka bekräftelserna till övriga medlemmar. Kontrollera därefter i databasen.' },
-    { id: 2, area: 'Inloggning', text: 'Kollaboratören loggar in på /admin med inloggningslänken från e-post och ser flikarna Resor, Möten och Medlemmar.' },
+    { id: 2, area: 'Inloggning', text: 'Kollaboratören loggar in på /admin med koden från e-post och ser flikarna Resor, Möten och Medlemmar.' },
     { id: 10, area: 'Integritet', text: 'Styrelsen läser igenom /integritet och godkänner texten.', links: ['integritet'] },
   ] },
 ];
@@ -100,14 +100,25 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
     <section id="login" class="prose" hidden>
       <h2>Logga in</h2>
-      <p>Skriv din e-postadress, så skickar vi en inloggningslänk.</p>
+      <p>Skriv din e-postadress, så skickar vi en kod att logga in med.</p>
       <form id="login-form" class="signup" novalidate>
         <div class="field">
           <label for="login-email">E-post</label>
           <input id="login-email" type="email" autocomplete="email" required />
         </div>
         <p class="form-error" id="login-error" role="alert" hidden></p>
-        <p><button type="submit" class="button">Skicka inloggningslänk</button></p>
+        <p><button type="submit" class="button">Skicka kod</button></p>
+      </form>
+      <form id="code-form" class="signup" novalidate hidden>
+        <p>Vi har skickat en kod till <strong id="code-email"></strong>. Titta även i skräpposten.</p>
+        <div class="field">
+          <label for="login-code">Kod från mejlet</label>
+          <input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" required />
+        </div>
+        <p class="form-error" id="code-error" role="alert" hidden></p>
+        <p class="meta" id="code-note" role="status" hidden></p>
+        <p><button type="submit" class="button">Logga in</button></p>
+        <p><button type="button" class="link-button" id="code-resend">Skicka en ny kod</button> · <button type="button" class="link-button" id="code-back">Byt e-postadress</button></p>
       </form>
     </section>
 
@@ -361,41 +372,123 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   }
   $('logout').addEventListener('click', () => supabase.auth.signOut());
 
-  $('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const box = $('login-error');
-    const email = $<HTMLInputElement>('login-email').value.trim().toLowerCase();
-    box.hidden = true;
-    if (!email) {
-      box.textContent = 'Skriv din e-postadress.';
-      box.hidden = false;
-      return;
-    }
+  const loginForm = $<HTMLFormElement>('login-form');
+  const codeForm = $<HTMLFormElement>('code-form');
+  const codeInput = $<HTMLInputElement>('login-code');
+  // The address a code was sent to. Kept for the tab, because a phone may reload the page while the mail app is open.
+  const PENDING_KEY = 'asf-admin-login';
+  const PENDING_MS = 60 * 60 * 1000;
+  let pendingEmail = '';
+
+  function showMessage(id: string, text: string) {
+    $(id).textContent = text;
+    $(id).hidden = !text;
+  }
+
+  function showCodeStep(email: string) {
+    pendingEmail = email;
+    $('code-email').textContent = email;
+    loginForm.hidden = true;
+    loginForm.previousElementSibling!.toggleAttribute('hidden', true);
+    codeForm.hidden = false;
+  }
+
+  function showEmailStep() {
+    pendingEmail = '';
+    sessionStorage.removeItem(PENDING_KEY);
+    codeInput.value = '';
+    showMessage('code-error', '');
+    showMessage('code-note', '');
+    codeForm.hidden = true;
+    loginForm.previousElementSibling!.toggleAttribute('hidden', false);
+    loginForm.hidden = false;
+  }
+
+  /** Sends a code and returns an error text, or an empty string when it was sent. */
+  async function sendCode(email: string): Promise<string> {
     const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}/admin/` } });
-    if (error) {
-      box.textContent =
-        error.status === 429 || error.code === 'over_email_send_rate_limit'
-          ? 'För många inloggningslänkar har skickats på kort tid. Vänta en stund och försök igen, och använd den senaste länken i mejlet.'
-          : 'Det gick inte att skicka länken. Kontrollera adressen, eller be en administratör bjuda in dig.';
-      box.hidden = false;
-      return;
+    if (!error) {
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ email, at: Date.now() }));
+      return '';
     }
-    status.textContent = `Vi har skickat en inloggningslänk till ${email}. Öppna den i den här webbläsaren.`;
-    status.hidden = false;
+    return error.status === 429 || error.code === 'over_email_send_rate_limit'
+      ? 'Det har skickats för många koder på kort tid. Vänta en stund och försök igen.'
+      : 'Det gick inte att skicka koden. Kontrollera adressen, eller be en administratör bjuda in dig.';
+  }
+
+  /** Keeps a button from being pressed twice while the request runs. */
+  async function whileBusy(button: HTMLButtonElement, work: () => Promise<void>) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try { await work(); } finally { button.disabled = false; }
+  }
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    whileBusy(loginForm.querySelector('button')!, async () => {
+      const email = $<HTMLInputElement>('login-email').value.trim().toLowerCase();
+      showMessage('login-error', '');
+      if (!email) return showMessage('login-error', 'Skriv din e-postadress.');
+      const problem = await sendCode(email);
+      if (problem) return showMessage('login-error', problem);
+      showCodeStep(email);
+      codeInput.focus();
+    });
   });
 
-  // A failed login link (already used or expired) puts the error in the URL hash; show it instead.
+  codeForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    whileBusy(codeForm.querySelector<HTMLButtonElement>('button[type="submit"]')!, async () => {
+      const token = codeInput.value.replace(/\D/g, '');
+      showMessage('code-error', '');
+      showMessage('code-note', '');
+      if (token.length < 6) return showMessage('code-error', 'Skriv hela koden från mejlet.');
+      const { error } = await supabase.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+      // When it works, onAuthStateChange opens the panel.
+      if (!error) {
+        sessionStorage.removeItem(PENDING_KEY);
+        return;
+      }
+      showMessage('code-error',
+        error.status === 429 ? 'För många försök på kort tid. Vänta en stund och försök igen.'
+        : error.status === 403 || error.code === 'otp_expired' ? 'Koden är fel eller har gått ut. Kontrollera att du använder det senaste mejlet, eller skicka en ny kod.'
+        : 'Det gick inte att kontrollera koden. Försök igen.');
+      codeInput.select();
+    });
+  });
+
+  $('code-resend').addEventListener('click', () => whileBusy($<HTMLButtonElement>('code-resend'), async () => {
+    showMessage('code-error', '');
+    showMessage('code-note', '');
+    const problem = await sendCode(pendingEmail);
+    if (problem) return showMessage('code-error', problem);
+    codeInput.value = '';
+    showMessage('code-note', 'En ny kod är skickad. Den gamla gäller inte längre.');
+    codeInput.focus();
+  }));
+  $('code-back').addEventListener('click', () => {
+    showEmailStep();
+    $('login-email').focus();
+  });
+
+  try {
+    const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? 'null');
+    if (pending?.email && Date.now() - pending.at < PENDING_MS) showCodeStep(pending.email);
+  } catch { /* Nothing to continue with. */ }
+
+  // Links in e-mail (an invitation, for example) can also log in. A failed one (already used or expired) puts the error in the URL hash; show it instead.
   const hashParams = new URLSearchParams(location.hash.slice(1));
   if (hashParams.get('error_code')) {
     const expired = hashParams.get('error_code') === 'otp_expired';
     $('login-error').textContent = expired
-      ? 'Inloggningslänken har redan använts eller har gått ut. Skriv din e-postadress och skicka en ny.'
+      ? 'Länken har redan använts eller har gått ut. Skriv din e-postadress, så skickar vi en kod.'
       : 'Inloggningen misslyckades. Försök igen.';
+    showEmailStep();
     $('login-error').hidden = false;
     history.replaceState(null, '', location.pathname);
   }
 
-  // Sign out automatically this long after the magic link was used.
+  // Sign out automatically this long after the login.
   const MAX_SESSION_MS = 12 * 60 * 60 * 1000;
   function expired(session: Session | null) {
     const at = session?.user.last_sign_in_at;
