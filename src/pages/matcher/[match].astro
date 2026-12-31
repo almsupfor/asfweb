@@ -1,0 +1,93 @@
+---
+// One page per played match. Everything is built from the saved data; see src/data/matchStats.ts.
+import Base from '../../layouts/Base.astro';
+import MediaItem from '../../components/MediaItem.astro';
+import { fmtDay, fmtShortDay, fmtScore } from '../../data/matches';
+import { playedMatches, summary, matchTitle, matchArticles, otherMeetings } from '../../data/matchStats';
+
+export function getStaticPaths() {
+  return playedMatches.map((m) => ({ params: { match: m.result.date }, props: { m } }));
+}
+const { m } = Astro.props;
+const { result } = m;
+const text = summary(m);
+const articles = matchArticles(m);
+const meetings = otherMeetings(m);
+const rows = [
+  { team: m.home, score: result.homeScore, won: result.homeScore > result.awayScore },
+  { team: m.away, score: result.awayScore, won: result.awayScore > result.homeScore },
+];
+const ending = { OT: 'Efter förlängning', SO: 'Efter straffar' };
+const facts = [fmtDay(result.date), m.venue, m.training && 'Träningsmatch', result.ext && ending[result.ext]].filter(Boolean).join(' · ');
+const wonShootout = result.ext === 'SO' && m.own > m.theirs;
+---
+<Base title={matchTitle(m)} description={text.join(' ')} image={{ src: m.image, alt: `${matchTitle(m)}, ${fmtDay(result.date)}` }}>
+  <header class="hero match-hero">
+    <div class="wrap">
+      <h1>
+        <span class="sr-only">{matchTitle(m)}</span>
+        <span class="scoreboard" aria-hidden="true">
+          {rows.map((r) => <span class:list={['score-row', !r.won && 'lost']}><span>{r.team}</span><span class="score">{r.score}</span></span>)}
+        </span>
+      </h1>
+      <p class="lead">{facts}</p>
+    </div>
+  </header>
+  <div class="wrap page">
+    <h2>Sammanfattning</h2>
+    <p class="prose">{text.join(' ')}</p>
+    {m.players.length === 0 && m.own > 0 && <p class="meta">Målskyttar saknas för den här matchen.</p>}
+
+    {m.players.length > 0 && (
+      <>
+        <h2 class="section-gap">Almtunas poäng</h2>
+        <div class="table-scroll prose">
+          <table class="standings players-table">
+            <thead><tr><th scope="col">Spelare</th><th scope="col">Mål</th>{m.assistsKnown && <><th scope="col">Assist</th><th scope="col">Poäng</th></>}</tr></thead>
+            <tbody>
+              {m.players.map((p) => (
+                <tr><th scope="row">{p.name}</th><td>{p.g}</td>{m.assistsKnown && <><td>{p.a}</td><td class="pts">{p.g + p.a}</td></>}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {wonShootout && <p class="meta">Det avgörande straffmålet räknas som ett mål.</p>}
+      </>
+    )}
+
+    {m.keepers.length > 0 && (
+      <>
+        <h2 class="section-gap">Almtunas målvakt</h2>
+        <div class="table-scroll prose">
+          <table class="standings players-table">
+            <thead><tr><th scope="col">Målvakt</th><th scope="col">Räddningar</th><th scope="col">Insläppta</th></tr></thead>
+            <tbody>
+              {m.keepers.map((k) => <tr><th scope="row">{k.name}</th><td>{k.svs}</td><td>{k.ga}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+
+    {articles.length > 0 && (
+      <>
+        <h2 class="section-gap">Läs om matchen</h2>
+        <ul class="list prose">
+          {articles.map((item) => <MediaItem item={item} />)}
+        </ul>
+      </>
+    )}
+
+    {meetings.length > 0 && (
+      <>
+        <h2 class="section-gap">Säsongens andra möten</h2>
+        <ul class="list compact prose">
+          {meetings.map((x) => <li><h3><a href={x.href}>{x.home} {fmtScore(x.result)} {x.away}</a></h3><span class="meta">{fmtShortDay(x.result.date)}</span></li>)}
+        </ul>
+      </>
+    )}
+
+    <p class="section-gap"><a href="/matcher#resultat">Alla resultat</a></p>
+    {(m.players.length > 0 || m.keepers.length > 0) && <p class="meta prose">Poäng och räddningar är uträknade från klubbens spelarstatistik före och efter matchen. Klubben kan rätta siffrorna i efterhand.</p>}
+  </div>
+</Base>

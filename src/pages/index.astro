@@ -4,6 +4,7 @@ import { site } from '../data/site';
 import { media, lagFor, lagNamn } from '../data/media';
 import MediaItem from '../components/MediaItem.astro';
 import { lastResult as getLast, upcoming, matchData, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../data/matches';
+import { matchHref } from '../data/matchStats';
 
 const senaste = media.filter((m) => m.type !== 'podd').slice(0, 3);
 const senastePodd = media.find((m) => m.type === 'podd');
@@ -65,6 +66,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('sv-SE', { year: 'nume
               <h3>Senaste resultat</h3>
               <p class="match">{senastRes.home} {fmtScore(senastRes)} {senastRes.away}</p>
               <p class="meta">{fmtShortDay(senastRes.date)}</p>
+              <p><a href={matchHref(senastRes)}>Om matchen</a></p>
             </div>
           )}
         </div>
