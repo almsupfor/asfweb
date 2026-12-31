@@ -3,7 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import MediaItem from '../../components/MediaItem.astro';
 import { fmtDay, fmtShortDay, fmtScore } from '../../data/matches';
-import { playedMatches, summary, matchTitle, matchArticles, otherMeetings } from '../../data/matchStats';
+import { playedMatches, summary, matchTitle, matchArticles, otherMeetings, scorerList } from '../../data/matchStats';
 
 export function getStaticPaths() {
   return playedMatches.map((m) => ({ params: { match: m.result.date }, props: { m } }));
@@ -66,6 +66,14 @@ const wonShootout = result.ext === 'SO' && m.own > m.theirs;
             </tbody>
           </table>
         </div>
+      </>
+    )}
+
+    {m.opponentLines && (
+      <>
+        <h2 class="section-gap">{m.opponent}</h2>
+        {m.theirs > 0 && <p class="prose">Mål: {scorerList(m.opponentLines.players)}.</p>}
+        {m.opponentLines.keepers.map((k) => <p class="prose">Målvakt: {k.name}, {k.svs} {k.svs === 1 ? 'räddning' : 'räddningar'}.</p>)}
       </>
     )}
 
