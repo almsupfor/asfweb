@@ -1,20 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { upcoming, matchData, results, matchesUpdated, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../../data/matches';
-import { matchHref } from '../../data/matchStats';
+import { upcoming, matchesUpdated } from '../../data/matches';
 import { lagen } from '../../data/lagen';
-import { DIREKT } from '../../data/visning';
 import PageHead from '../../components/PageHead.astro';
+import Matchlistor from '../../components/Matchlistor.astro';
 import LagNav from '../../components/LagNav.astro';
 
-const alla = upcoming();
-// De närmaste matcherna visas direkt, resten ligger bakom "Visa fler".
-const kommande = alla.slice(0, DIREKT);
-const fler = alla.slice(DIREKT);
-// Resultaten är sorterade med det senaste först. De senaste visas direkt.
-const senaste = results.slice(0, DIREKT);
-const aldre = results.slice(DIREKT);
-
+const kommande = upcoming();
 const herr = lagen.find((l) => l.key === 'herr')!;
 const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl') : null;
 ---
@@ -31,61 +23,7 @@ const uppdaterad = matchesUpdated ? new Date(matchesUpdated).toLocaleString('sv-
     </nav>
   </PageHead>
   <div class="wrap page">
-    <h2 id="kommande">Kommande</h2>
-    {kommande.length === 0 ? (
-      <p class="notice prose">Inga kommande matcher är inlagda just nu.</p>
-    ) : (
-      <>
-        <ul class="tiles">
-          {kommande.map((m) => (
-            <li {...matchData(m)}>
-              <h3>{m.home} – {m.away}</h3>
-              <span class="meta">{fmtDay(m.date)} · {fmtTime(m)} · {m.isHome ? 'Hemma' : 'Borta'}{m.venue ? ` · ${m.venue}` : ''}{m.kind === 'training' ? ' · Träningsmatch' : ''}</span>
-            </li>
-          ))}
-        </ul>
-        {fler.length > 0 && (
-          <details class="more">
-            <summary><span class="s-closed">Visa fler ({fler.length})</span><span class="s-open">Visa färre</span></summary>
-            <ul class="tiles">
-              {fler.map((m) => (
-                <li {...matchData(m)}>
-                  <h3>{m.home} – {m.away}</h3>
-                  <span class="meta">{fmtDay(m.date)} · {fmtTime(m)} · {m.isHome ? 'Hemma' : 'Borta'}{m.venue ? ` · ${m.venue}` : ''}{m.kind === 'training' ? ' · Träningsmatch' : ''}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </>
-    )}
-
-    {results.length > 0 && (
-      <>
-        <h2 class="section-gap" id="resultat">Resultat</h2>
-        <ul class="tiles">
-          {senaste.map((r) => (
-            <li>
-              <h3><a href={matchHref(r)}>{r.home} {fmtScore(r)} {r.away}</a></h3>
-              <span class="meta">{fmtShortDay(r.date)}</span>
-            </li>
-          ))}
-        </ul>
-        {aldre.length > 0 && (
-          <details class="more">
-            <summary><span class="s-closed">Visa fler ({aldre.length})</span><span class="s-open">Visa färre</span></summary>
-            <ul class="tiles">
-              {aldre.map((r) => (
-                <li>
-                  <h3><a href={matchHref(r)}>{r.home} {fmtScore(r)} {r.away}</a></h3>
-                  <span class="meta">{fmtShortDay(r.date)}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </>
-    )}
+    <Matchlistor lag="herr" />
 
     <h2 class="section-gap" id="scheman">Klubbens spelschema</h2>
     <p class="prose">Det officiella och alltid aktuella spelschemat finns hos klubben. Tider kan ändras.</p>

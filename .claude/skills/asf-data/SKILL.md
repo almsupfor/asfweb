@@ -39,11 +39,17 @@ All hämtad data (artiklar, matcher, tabeller, trupper) ligger som **filer i git
 - Admins lista över kommande bortamatcher (`admin.astro`) och förslaget på avgångstid (`src/data/arenor.ts`) bygger på `upcoming()` och hallnamnen i schemat. Körtiderna i `arenor.ts` är bilrestid från Gränby ishall (OpenStreetMap/OSRM, uträknad 2026-10-28); nya hallar nästa säsong behöver läggas till där, annars föreslås ingen avgångstid.
 - En kommande match döljs automatiskt när den startat (jämförs vid bygget).
 
+## Damlaget, U20 och U18 (`src/data/team-matches.json`)
+
+- Skript: `scripts/fetch-team-matches.mjs` (`npm run team-matches`), ett anrop per lag och dygn mot `sports-v2/game-schedule`. Matcher från en tidigare serie samma säsong behålls (`series` per match). En avslutad serie läggs till för hand: `npm run team-matches -- j20=<serie-id>`. Klubben har ingen `boxscore` för de här lagen (tomma svar).
+- Visning: `src/data/teamMatches.ts` (`teamSchedule()`, `teamResults()`, även herrlaget), `Matchlistor.astro` och `Matchsida.astro`. Målskyttar för dam och U20 kommer bara från skillnaden i spelarstatistiken.
+- **U18-spelare namnges aldrig** (minderåriga, beslut med användaren 2026-12-31): lägg inte till U18 i `fetch-squads.mjs`.
+
 ## Matchsidor (`src/data/match-stats.json`)
 
-- En sida per spelad match: `src/pages/matcher/[match].astro` på `/matcher/ÅÅÅÅ-MM-DD` (bara datum, så att delade länkar håller om ett lagnamn stavas om) och delningsbilden `[match].png.ts` (`@resvg/resvg-js`, Open Sans ur `node_modules`). Logiken ligger i `src/data/matchStats.ts`.
+- En sida per spelad match, `Matchsida.astro`: herrlagets på `/matcher/ÅÅÅÅ-MM-DD` (`matcher/[match].astro`), övrigas på `/matcher/<lag>/ÅÅÅÅ-MM-DD` (`matcher/[lag]/[match].astro`) (bara datum, så att delade länkar håller om ett lagnamn stavas om) och delningsbilden `[match].png.ts` (`@resvg/resvg-js`, Open Sans ur `node_modules`). Logiken ligger i `src/data/matchStats.ts`.
 - **`src/data/box-scores.json` går före allt annat:** klubbens matchstatistik (`gameday/boxscore/<match>`, matchlistan från `sports-v2/game-schedule`), hämtad av det schemalagda jobbet med `npm run box-scores -- --after-match` (användaren sa ja 2026-12-31). Det gör inga anrop alls om inte en seriematch från de senaste tre dagarna saknas, annars ett för matchlistan och ett per match. En match hämtas en gång; har klubben rättat den, kör `npm run box-scores -- ÅÅÅÅ-MM-DD`. Även motståndarnas målskyttar och målvakter sparas (`opponent`). Hela säsongen från 2026-09-18 finns. `gameday/play-by-play` och `periodstats` svarade 500.
-- **Reserven gör inga egna anrop.** `fetch-squads.mjs` lägger till skillnaden i herrlagets mål, assist, räddningar och insläppta (`scripts/lib/stat-delta.mjs`) varje gång statistiken ändrats. Varje ändring hör till den seriematch som senast hade börjat; flera ändringar summeras (rättelser).
+- **Reserven gör inga egna anrop.** `fetch-squads.mjs` lägger till skillnaden per lag (`herr`, `dam`, `j20`) i mål, assist, räddningar och insläppta (`scripts/lib/stat-delta.mjs`) varje gång statistiken ändrats. Varje ändring hör till den seriematch som senast hade börjat; flera ändringar summeras (rättelser).
 - **Visas bara om det går ihop:** målen ska bli exakt Almtunas mål, assisten högst två per mål och inget får vara negativt. Annars visas bara resultatet. Kontrollen gäller även `box-scores.json`. Vid straffseger ingår det avgörande straffmålet.
 - Sammanfattningen är fasta meningsmallar (`summary()`), ingen AI. Artiklar kopplas via motståndarens namn i rubriken, matchdagen till två dagar efter.
 - `npm run match-stats` bygger om filen ur git-historiken (`origin/main`). Kör den när en gren slås ihop med `main`, om boten hämtat trupper under tiden.

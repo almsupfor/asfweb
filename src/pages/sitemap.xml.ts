@@ -13,7 +13,7 @@ export const GET: APIRoute = ({ site }) => {
     .filter((path) => !HIDDEN.includes(path));
   // The [lag] pages: every team except the men's team, which has the plain addresses.
   const teams = lagen.filter((l) => l.key !== 'herr').flatMap((l) => [l.href, l.matcher]);
-  const urls = [...fixed, ...teams, ...playedMatches.map((m) => m.href)]
+  const urls = [...fixed, ...teams, ...Object.values(playedMatches).flat().map((m) => m.href)]
     .sort()
     .map((path) => `  <url><loc>${new URL(path === '/' ? path : `${path}/`, site)}</loc></url>`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;

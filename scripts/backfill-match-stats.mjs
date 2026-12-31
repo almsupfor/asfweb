@@ -11,17 +11,19 @@ const ref = process.argv[2] ?? 'origin/main';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 const commits = git('log', '--reverse', '--format=%H', ref, '--', FILE).trim().split('\n').filter(Boolean);
-const changes = [];
+const changes = { herr: [], dam: [], j20: [] };
 let before = null;
 for (const commit of commits) {
   const after = JSON.parse(git('show', `${commit}:${FILE}`));
-  const delta = statDelta(before, after);
-  if (delta) changes.push(delta);
+  for (const team of Object.keys(changes)) {
+    const delta = statDelta(before, after, team);
+    if (delta) changes[team].push(delta);
+  }
   before = after;
 }
-if (!changes.length) {
+if (!changes.herr.length) {
   console.error(`No changes found in ${ref} (${commits.length} commits). Is the clone shallow? Keeping the file.`);
   process.exit(1);
 }
-await writeFile(OUT, JSON.stringify({ changes }, null, 2) + '\n');
-console.log(`${changes.length} changes from ${commits.length} versions, latest ${changes.at(-1).to}.`);
+await writeFile(OUT, JSON.stringify(changes, null, 2) + '\n');
+console.log(`${commits.length} versions; ` + Object.entries(changes).map(([team, list]) => `${team}: ${list.length} changes`).join(', '));

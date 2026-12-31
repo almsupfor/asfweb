@@ -23,7 +23,8 @@ const { lag } = Astro.props;
   <div class="wrap page">
     <h2>{lag.namn}</h2>
     <ul class="list compact">
-      <li><h3><a href={lag.schema} rel="noopener">Spelschema</a></h3><span class="meta">almtuna.com</span></li>
+      <li><h3><a href={lag.matcher}>Matcher och resultat</a></h3></li>
+      <li><h3><a href={lag.schema} rel="noopener">Klubbens spelschema</a></h3><span class="meta">almtuna.com</span></li>
       <li><h3><a href={lag.statistik} rel="noopener">Trupp och statistik</a></h3><span class="meta">almtuna.com</span></li>
       <li><h3><a href={lag.lag} rel="noopener">Lagsida</a></h3><span class="meta">almtuna.com</span></li>
     </ul>
