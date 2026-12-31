@@ -1,5 +1,6 @@
 // Serietabeller för klubbens lag. Fylls automatiskt av scripts/fetch-tables.mjs (se deploy.yml).
 import data from './tables.json';
+import type { LagKey } from './lagen';
 
 export interface TableRow {
   rank: number;
@@ -19,7 +20,7 @@ export interface LeagueTable {
 }
 
 // What each position leads to, from the series rules for 2026/2027: Svenska Ishockeyförbundet (Hockeyallsvenskan) and
-// Region Öst (Damtvåan Östra and U20 Herr Östra), see stockholmhockey.se > Tävling > Serie- och tävlingsbestämmelser.
+// Region Öst (Damtvåan Östra, U20 Herr and U18 Herr), see stockholmhockey.se > Tävling > Serie- och tävlingsbestämmelser.
 // The key is the name of the series, season included, so a new season shows no groups until its rules are added here.
 interface Zone { last: number; label: string }
 const ZONES: Record<string, Zone[]> = {
@@ -38,6 +39,11 @@ const ZONES: Record<string, Zone[]> = {
     { last: 8, label: 'Kvar i U20 Regional' },
     { last: 10, label: 'Kvalslutspel om att få vara kvar' },
   ],
+  'U18 Regional Herr Forts Vår 2026/2027': [
+    { last: 1, label: 'Till SM-slutspelet' },
+    { last: 4, label: 'Kvar i U18 Regional' },
+    { last: 10, label: 'Slutspel om plats i U18 Regional' },
+  ],
 };
 
 export interface TableGroup { label: string | null; rows: TableRow[] }
@@ -50,7 +56,7 @@ export function groups(t: LeagueTable): TableGroup[] {
 }
 
 const tables = data.tables as Record<string, LeagueTable | undefined>;
-export const table = (team: 'herr' | 'dam' | 'j20'): LeagueTable | null => {
+export const table = (team: LagKey): LeagueTable | null => {
   const t = tables[team];
   return t && t.rows.length > 0 ? t : null;
 };

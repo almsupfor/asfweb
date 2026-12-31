@@ -33,10 +33,10 @@ const TZ = 'Europe/Stockholm';
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: TZ }); // ÅÅÅÅ-MM-DD
 
 /** Kommande matcher. En match med fastställd tid räknas som kommande tills den har börjat. */
-export function upcoming(): Match[] {
+export function upcoming(list: Match[] = schedule): Match[] {
   const now = Date.now();
   const d = today();
-  return schedule.filter((m) => (m.timeKnown && m.start ? Date.parse(m.start) > now : m.date >= d));
+  return list.filter((m) => (m.timeKnown && m.start ? Date.parse(m.start) > now : m.date >= d));
 }
 
 /** data-attributes that let the browser drop a match that has started since the page was built (see lib/matchTime.ts). */

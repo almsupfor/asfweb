@@ -88,14 +88,16 @@ const changed = JSON.stringify({ teams, keepers }) !== JSON.stringify({ teams: e
 const updated = changed ? new Date().toISOString() : existing.updated;
 await writeFile(OUT, JSON.stringify({ updated, teams, keepers }, null, 2) + '\n');
 
-// Save how the men's totals changed: that is who scored in the match just played, without another request to the club.
-const delta = changed ? statDelta(existing, { updated, teams, keepers }) : null;
-if (delta) {
-  let changes = [];
+// Save how the totals changed: that is who scored in the match just played, without another request to the club.
+if (changed) {
+  let saved = {};
   try {
-    ({ changes } = JSON.parse(await readFile(MATCH_STATS, 'utf8')));
+    saved = JSON.parse(await readFile(MATCH_STATS, 'utf8'));
   } catch {}
-  await writeFile(MATCH_STATS, JSON.stringify({ changes: [...changes, delta] }, null, 2) + '\n');
+  const changes = Object.fromEntries(
+    Object.keys(TEAMS).map((team) => [team, [...(saved[team] ?? []), statDelta(existing, { updated, teams, keepers }, team)].filter(Boolean)]),
+  );
+  await writeFile(MATCH_STATS, JSON.stringify(changes, null, 2) + '\n');
 }
 
 const count = (k) => (teams[k] ?? []).length;

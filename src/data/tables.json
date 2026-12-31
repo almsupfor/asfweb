@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T13:15:00.734Z",
+  "updated": "2026-12-31T14:07:04.678Z",
   "tables": {
     "herr": {
       "name": "HockeyAllsvenskan 2026/2027",
@@ -409,6 +409,131 @@
           "l": 4,
           "diff": -19,
           "pts": 1
+        }
+      ]
+    },
+    "j18": {
+      "name": "U18 Regional Herr Forts Vår 2026/2027",
+      "rows": [
+        {
+          "rank": 1,
+          "team": "IFK Tumba HK",
+          "ours": false,
+          "gp": 2,
+          "w": 2,
+          "otw": 0,
+          "otl": 0,
+          "l": 0,
+          "diff": 6,
+          "pts": 6
+        },
+        {
+          "rank": 2,
+          "team": "Göta Traneberg IK",
+          "ours": false,
+          "gp": 2,
+          "w": 1,
+          "otw": 1,
+          "otl": 0,
+          "l": 0,
+          "diff": 4,
+          "pts": 5
+        },
+        {
+          "rank": 3,
+          "team": "IFK Täby",
+          "ours": false,
+          "gp": 2,
+          "w": 1,
+          "otw": 0,
+          "otl": 0,
+          "l": 0,
+          "diff": 1,
+          "pts": 4
+        },
+        {
+          "rank": 4,
+          "team": "Almtuna IS",
+          "ours": true,
+          "gp": 1,
+          "w": 1,
+          "otw": 0,
+          "otl": 0,
+          "l": 0,
+          "diff": 7,
+          "pts": 3
+        },
+        {
+          "rank": 5,
+          "team": "Nacka HK",
+          "ours": false,
+          "gp": 2,
+          "w": 1,
+          "otw": 0,
+          "otl": 0,
+          "l": 1,
+          "diff": -1,
+          "pts": 3
+        },
+        {
+          "rank": 6,
+          "team": "Tyresö/Hanviken",
+          "ours": false,
+          "gp": 2,
+          "w": 1,
+          "otw": 0,
+          "otl": 0,
+          "l": 1,
+          "diff": -2,
+          "pts": 3
+        },
+        {
+          "rank": 7,
+          "team": "Brinkens IF",
+          "ours": false,
+          "gp": 1,
+          "w": 0,
+          "otw": 0,
+          "otl": 0,
+          "l": 0,
+          "diff": 1,
+          "pts": 2
+        },
+        {
+          "rank": 8,
+          "team": "Värmdö HC",
+          "ours": false,
+          "gp": 2,
+          "w": 0,
+          "otw": 0,
+          "otl": 1,
+          "l": 1,
+          "diff": -6,
+          "pts": 1
+        },
+        {
+          "rank": 9,
+          "team": "Viggbyholms IK",
+          "ours": false,
+          "gp": 2,
+          "w": 0,
+          "otw": 0,
+          "otl": 0,
+          "l": 2,
+          "diff": -4,
+          "pts": 0
+        },
+        {
+          "rank": 10,
+          "team": "Lidingö Vikings",
+          "ours": false,
+          "gp": 2,
+          "w": 0,
+          "otw": 0,
+          "otl": 0,
+          "l": 2,
+          "diff": -6,
+          "pts": 0
         }
       ]
     }

@@ -1,0 +1,15 @@
+---
+// One page per played match, see components/Matchsida.astro.
+import Matchsida from '../../../components/Matchsida.astro';
+import { playedMatches } from '../../../data/matchStats';
+import { lagen } from '../../../data/lagen';
+
+// The other teams' matches; the men's are in the folder above.
+export function getStaticPaths() {
+  return lagen
+    .filter((l) => l.key !== 'herr')
+    .flatMap((l) => playedMatches[l.key].map((m) => ({ params: { lag: l.matcher.split('/').pop(), match: m.result.date }, props: { m } })));
+}
+const { m } = Astro.props;
+---
+<Matchsida m={m} />

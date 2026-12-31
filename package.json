@@ -10,6 +10,7 @@
     "media": "node scripts/fetch-media.mjs",
     "matches": "node scripts/fetch-matches.mjs",
     "squads": "node scripts/fetch-squads.mjs",
+    "team-matches": "node scripts/fetch-team-matches.mjs",
     "box-scores": "node scripts/fetch-box-scores.mjs",
     "match-stats": "node scripts/backfill-match-stats.mjs",
     "tables": "node scripts/fetch-tables.mjs",

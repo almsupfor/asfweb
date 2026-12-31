@@ -1,5 +1,5 @@
 {
-  "changes": [
+  "herr": [
     {
       "from": "2026-10-28T10:13:31.617Z",
       "to": "2026-10-29T05:05:41.516Z",
@@ -819,6 +819,1236 @@
           "name": "Simon Carlsson",
           "svs": 31,
           "ga": 3
+        }
+      ]
+    }
+  ],
+  "dam": [
+    {
+      "from": "2026-11-15T05:15:43.835Z",
+      "to": "2026-11-16T05:44:47.240Z",
+      "players": [
+        {
+          "name": "Darbie Poole",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Tilda Pettersson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Rylee Martin",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Matilda Elmqvist",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Julia Weckström",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Sandra Johansson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Eva Malmsten",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Nellie Nord",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Andrea Bachmann",
+          "svs": 20,
+          "ga": 0
+        }
+      ]
+    },
+    {
+      "from": "2026-11-22T05:18:48.859Z",
+      "to": "2026-11-23T05:37:37.200Z",
+      "players": [
+        {
+          "name": "Darbie Poole",
+          "g": 3,
+          "a": 1
+        },
+        {
+          "name": "Matilda Elmqvist",
+          "g": 0,
+          "a": 4
+        },
+        {
+          "name": "Julia Weckström",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Tilda Pettersson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Rylee Martin",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Elina Ingemarsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Eva Malmsten",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Olivia Klaar",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Alma Andersson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Philippa Andlin",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Julia Leidebrant",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Nellie Nord",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tyra Fredin",
+          "svs": 17,
+          "ga": 1
+        }
+      ]
+    },
+    {
+      "from": "2026-12-06T13:42:40.037Z",
+      "to": "2026-12-06T18:31:36.841Z",
+      "players": [
+        {
+          "name": "Matilda Elmqvist",
+          "g": 3,
+          "a": 2
+        },
+        {
+          "name": "Tilda Pettersson",
+          "g": 3,
+          "a": 0
+        },
+        {
+          "name": "Elina Ingemarsson",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Rylee Martin",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Sandra Johansson",
+          "g": 0,
+          "a": 4
+        },
+        {
+          "name": "Eva Malmsten",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Alma Andersson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Nellie Nord",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fuzi Göthberg",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Ida Wickström",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Andrea Bachmann",
+          "svs": 17,
+          "ga": 1
+        }
+      ]
+    },
+    {
+      "from": "2026-12-11T21:04:21.037Z",
+      "to": "2026-12-12T19:50:36.468Z",
+      "players": [
+        {
+          "name": "Darbie Poole",
+          "g": 3,
+          "a": 4
+        },
+        {
+          "name": "Matilda Elmqvist",
+          "g": 3,
+          "a": 3
+        },
+        {
+          "name": "Elina Ingemarsson",
+          "g": 3,
+          "a": 3
+        },
+        {
+          "name": "Rylee Martin",
+          "g": 4,
+          "a": 2
+        },
+        {
+          "name": "Tilda Pettersson",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Julia Weckström",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Sandra Johansson",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Nellie Nord",
+          "g": 2,
+          "a": 3
+        },
+        {
+          "name": "Alma Andersson",
+          "g": 1,
+          "a": 3
+        },
+        {
+          "name": "Eva Malmsten",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Wilma Raestad Sylwan",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Fuzi Göthberg",
+          "g": 3,
+          "a": 1
+        },
+        {
+          "name": "Julia Leidebrant",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Ida Wickström",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Tyra Fredin",
+          "svs": 5,
+          "ga": 0
+        }
+      ]
+    },
+    {
+      "from": "2026-12-17T11:04:44.422Z",
+      "to": "2026-12-18T10:39:44.087Z",
+      "players": [
+        {
+          "name": "Darbie Poole",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Matilda Elmqvist",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Rylee Martin",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Julia Weckström",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Sandra Johansson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Nellie Nord",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Alma Andersson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Wilma Raestad Sylwan",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Ida Wickström",
+          "g": 1,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Andrea Bachmann",
+          "svs": 14,
+          "ga": 2
+        }
+      ]
+    }
+  ],
+  "j20": [
+    {
+      "from": "2026-10-31T05:01:25.327Z",
+      "to": "2026-11-01T05:09:12.951Z",
+      "players": [
+        {
+          "name": "Elias Ydehed",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Edward Erngren",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jack Wernerson",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Issy Norstedt",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Neo Karling",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oliver Wiita",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Robin Wallmark Holmström",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fabian Hägerström",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Anton Persson",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 22,
+          "ga": 1
+        }
+      ]
+    },
+    {
+      "from": "2026-11-01T05:09:12.951Z",
+      "to": "2026-11-02T05:22:20.527Z",
+      "players": [
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": []
+    },
+    {
+      "from": "2026-11-02T05:22:20.527Z",
+      "to": "2026-11-03T05:15:19.340Z",
+      "players": [
+        {
+          "name": "Elias Ydehed",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Edward Erngren",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jack Wernerson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Issy Norstedt",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oliver Wiita",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Vincent Lidholm",
+          "g": 0,
+          "a": 3
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Temujin Nilsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Carl Holmer",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Melker Halvarsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Vilmer Wesley",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 20,
+          "ga": 2
+        }
+      ]
+    },
+    {
+      "from": "2026-11-03T05:15:19.340Z",
+      "to": "2026-11-08T05:12:20.360Z",
+      "players": [
+        {
+          "name": "Elias Ydehed",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Edward Erngren",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Issy Norstedt",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Temujin Nilsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Tage Edvardsson",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Theodore Bedier Eriksson",
+          "svs": 16,
+          "ga": 3
+        }
+      ]
+    },
+    {
+      "from": "2026-11-08T05:12:20.360Z",
+      "to": "2026-11-10T05:15:10.847Z",
+      "players": [
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Edward Erngren",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Neo Karling",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Vincent Lidholm",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Temujin Nilsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Nahuel Valdebenito",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 18,
+          "ga": 1
+        }
+      ]
+    },
+    {
+      "from": "2026-11-14T05:13:20.119Z",
+      "to": "2026-11-15T05:15:43.835Z",
+      "players": [
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Edward Erngren",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Issy Norstedt",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Jack Wernerson",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Neo Karling",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Oliver Wiita",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Fabian Hägerström",
+          "g": 1,
+          "a": 4
+        },
+        {
+          "name": "Tage Edvardsson",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Robin Wallmark Holmström",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Anton Persson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Max Gustafsson",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Neo Björklund",
+          "g": 0,
+          "a": 2
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 9,
+          "ga": 0
+        }
+      ]
+    },
+    {
+      "from": "2026-11-16T05:44:47.240Z",
+      "to": "2026-11-17T05:19:30.960Z",
+      "players": [
+        {
+          "name": "Edward Erngren",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Neo Karling",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Jack Wernerson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oliver Wiita",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fabian Hägerström",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Robin Wallmark Holmström",
+          "g": 0,
+          "a": 2
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Theodore Bedier Eriksson",
+          "svs": 22,
+          "ga": 1
+        }
+      ]
+    },
+    {
+      "from": "2026-11-21T05:17:40.680Z",
+      "to": "2026-11-22T05:18:48.859Z",
+      "players": [
+        {
+          "name": "Edward Erngren",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Neo Karling",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Jack Wernerson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Oliver Wiita",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Robin Wallmark Holmström",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Tage Edvardsson",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Anton Persson",
+          "g": 0,
+          "a": 2
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 32,
+          "ga": 3
+        }
+      ]
+    },
+    {
+      "from": "2026-11-23T05:37:37.200Z",
+      "to": "2026-11-25T05:29:29.002Z",
+      "players": [
+        {
+          "name": "Neo Karling",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": []
+    },
+    {
+      "from": "2026-11-28T13:15:48.020Z",
+      "to": "2026-11-30T15:45:11.113Z",
+      "players": [
+        {
+          "name": "Tim Dackell",
+          "g": 3,
+          "a": 23
+        },
+        {
+          "name": "Carl Danielsson",
+          "g": 14,
+          "a": 11
+        },
+        {
+          "name": "Didrik Lif",
+          "g": 8,
+          "a": 14
+        },
+        {
+          "name": "Oliver Pentler",
+          "g": 13,
+          "a": 8
+        },
+        {
+          "name": "William Gustafson",
+          "g": 9,
+          "a": 7
+        },
+        {
+          "name": "Melker Kull",
+          "g": 11,
+          "a": 4
+        },
+        {
+          "name": "William Proos",
+          "g": 8,
+          "a": 5
+        },
+        {
+          "name": "Lucas Thorstensson",
+          "g": 5,
+          "a": 7
+        },
+        {
+          "name": "Andreas Westlund",
+          "g": 6,
+          "a": 5
+        },
+        {
+          "name": "William Wassberg",
+          "g": 3,
+          "a": 8
+        },
+        {
+          "name": "Adrian Dipisa Lindeberg",
+          "g": 1,
+          "a": 10
+        },
+        {
+          "name": "Leo Krantz",
+          "g": 4,
+          "a": 6
+        },
+        {
+          "name": "Emil Jordahl",
+          "g": 0,
+          "a": 10
+        },
+        {
+          "name": "Ludwig Andersson",
+          "g": 5,
+          "a": 4
+        },
+        {
+          "name": "Rasmus Blomqvist",
+          "g": 4,
+          "a": 5
+        },
+        {
+          "name": "Elias Jankler",
+          "g": 2,
+          "a": 6
+        },
+        {
+          "name": "Max Mattsson",
+          "g": 3,
+          "a": 4
+        },
+        {
+          "name": "Dennis Björkman",
+          "g": 1,
+          "a": 6
+        },
+        {
+          "name": "Oskar Asplund",
+          "g": 1,
+          "a": 5
+        },
+        {
+          "name": "Niclas Gruvstål",
+          "g": 1,
+          "a": 5
+        },
+        {
+          "name": "Mai Crnkic",
+          "g": 1,
+          "a": 4
+        },
+        {
+          "name": "Kalle Olhans-Lind",
+          "g": 0,
+          "a": 4
+        },
+        {
+          "name": "Jacob Lundberg",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Aron Peltonen",
+          "g": 1,
+          "a": 2
+        },
+        {
+          "name": "Jacob Hedenström",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Ludwig Rönnelöw",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Olle Norberg",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Anton Danell",
+          "svs": 219,
+          "ga": 15
+        },
+        {
+          "name": "Tobias Herlong",
+          "svs": 38,
+          "ga": 5
+        },
+        {
+          "name": "Oscar Leijon",
+          "svs": 51,
+          "ga": 4
+        },
+        {
+          "name": "Viktor Thures",
+          "svs": 35,
+          "ga": 3
+        }
+      ]
+    },
+    {
+      "from": "2026-12-05T13:30:00.007Z",
+      "to": "2026-12-06T13:42:40.037Z",
+      "players": [
+        {
+          "name": "Neo Karling",
+          "g": 3,
+          "a": 0
+        },
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Edward Erngren",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Vincent Lidholm",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Tage Edvardsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Issy Norstedt",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 21,
+          "ga": 2
+        }
+      ]
+    },
+    {
+      "from": "2026-12-06T18:31:36.841Z",
+      "to": "2026-12-08T15:41:57.871Z",
+      "players": [
+        {
+          "name": "Neo Karling",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Edward Erngren",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Vincent Lidholm",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Tage Edvardsson",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Carl Holmer",
+          "g": 1,
+          "a": 0
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Theodore Bedier Eriksson",
+          "svs": 22,
+          "ga": 1
+        }
+      ]
+    },
+    {
+      "from": "2026-12-08T15:41:57.871Z",
+      "to": "2026-12-10T19:53:50.170Z",
+      "players": [
+        {
+          "name": "Tage Edvardsson",
+          "g": 0,
+          "a": -1
+        },
+        {
+          "name": "Elias Ydehed",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": []
+    },
+    {
+      "from": "2026-12-11T21:04:21.037Z",
+      "to": "2026-12-12T19:50:36.468Z",
+      "players": [],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 32,
+          "ga": 2
+        }
+      ]
+    },
+    {
+      "from": "2026-12-12T19:50:36.468Z",
+      "to": "2026-12-14T21:11:15.448Z",
+      "players": [],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": -10,
+          "ga": 0
+        }
+      ]
+    },
+    {
+      "from": "2026-12-14T21:11:15.448Z",
+      "to": "2026-12-16T00:32:35.061Z",
+      "players": [
+        {
+          "name": "Neo Karling",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Elias Ydehed",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Vincent Lidholm",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Alexander Proos",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Temujin Nilsson",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Tage Edvardsson",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Fabian Hägerström",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Jack Wernerson",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Theodore Bedier Eriksson",
+          "svs": 12,
+          "ga": 4
+        }
+      ]
+    },
+    {
+      "from": "2026-12-19T10:09:50.731Z",
+      "to": "2026-12-20T10:15:11.354Z",
+      "players": [
+        {
+          "name": "Theodor Falkenhäll",
+          "g": 0,
+          "a": 4
+        },
+        {
+          "name": "Neo Karling",
+          "g": 2,
+          "a": 0
+        },
+        {
+          "name": "Elias Ydehed",
+          "g": 2,
+          "a": 1
+        },
+        {
+          "name": "Vincent Lidholm",
+          "g": 0,
+          "a": 2
+        },
+        {
+          "name": "Temujin Nilsson",
+          "g": 1,
+          "a": 1
+        },
+        {
+          "name": "Carl Holmer",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Fabian Hägerström",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Issy Norstedt",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Isac Sandin",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Elias Berger",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Nahuel Valdebenito",
+          "g": 1,
+          "a": 0
+        },
+        {
+          "name": "Martin Kristoffer Moestue Lindseth",
+          "g": 0,
+          "a": 1
+        },
+        {
+          "name": "Robin Wallmark Holmström",
+          "g": 0,
+          "a": 1
+        }
+      ],
+      "keepers": [
+        {
+          "name": "Leon De La Gardie",
+          "svs": 15,
+          "ga": 2
         }
       ]
     }

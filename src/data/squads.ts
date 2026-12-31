@@ -1,5 +1,6 @@
 // Spelare och deras statistik per lag. Fylls automatiskt av scripts/fetch-squads.mjs (se deploy.yml).
 import data from './squads.json';
+import type { LagKey } from './lagen';
 
 export interface Player {
   name: string;
@@ -26,9 +27,9 @@ export interface Keeper {
 }
 
 const teams = data.teams as Record<string, Player[] | undefined>;
-export const squad = (team: 'herr' | 'dam' | 'j20'): Player[] => teams[team] ?? [];
+export const squad = (team: LagKey): Player[] => teams[team] ?? [];
 const keepers = (data as { keepers?: Record<string, Keeper[] | undefined> }).keepers ?? {};
-export const goalkeepers = (team: 'herr' | 'dam' | 'j20'): Keeper[] => keepers[team] ?? [];
+export const goalkeepers = (team: LagKey): Keeper[] => keepers[team] ?? [];
 export const squadUpdated: string | null = data.updated;
 
 /** Har spelat som utespelare. Målvakter och de som inte fått speltid saknar utespelarstatistik. */

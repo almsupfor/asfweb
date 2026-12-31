@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import LagNav from '../../components/LagNav.astro';
+import Matchlistor from '../../components/Matchlistor.astro';
 import { lagen, fulltNamn } from '../../data/lagen';
+import { teamResults, teamMatchesUpdated } from '../../data/teamMatches';
 
 // Herrlaget ligger på /matcher. Här skapas sidorna för de andra lagen.
 export function getStaticPaths() {
@@ -11,18 +13,32 @@ export function getStaticPaths() {
     .map((l) => ({ params: { lag: l.matcher.split('/').pop() }, props: { lag: l } }));
 }
 const { lag } = Astro.props;
+const updated = teamMatchesUpdated(lag.key);
+const uppdaterad = updated ? new Date(updated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl') : null;
 ---
-<Base title={`Matcher: ${lag.namn}`} description={`Spelschema för ${fulltNamn(lag)}.`}>
+<Base title={`Matcher: ${lag.namn}`} description={`Spelschema och resultat för ${fulltNamn(lag)}.`}>
   <PageHead title="Matcher">
     <p class="lead prose">Spelschema och resultat för {fulltNamn(lag)}.</p>
     <LagNav current={lag.key} sida="matcher" />
+    <nav class="sub-nav" aria-label="På sidan">
+      <a href="#kommande">Kommande</a>
+      {teamResults(lag.key).length > 0 && <a href="#resultat">Resultat</a>}
+      <a href={lag.href}>Tabell och lagsida</a>
+    </nav>
   </PageHead>
   <div class="wrap page">
-    <h2>{lag.namn}</h2>
-    <p class="notice prose">Schema och resultat för {lag.namn} visas inte här än. Det officiella spelschemat finns hos klubben.</p>
+    <Matchlistor lag={lag.key} />
+
+    <h2 class="section-gap">Klubbens spelschema</h2>
+    <p class="prose">Det officiella och alltid aktuella spelschemat finns hos klubben. Tider kan ändras.</p>
     <ul class="list compact">
-      <li><h3><a href={lag.schema} rel="noopener">Klubbens spelschema</a></h3><span class="meta">almtuna.com</span></li>
-      <li><h3><a href={lag.href}>Tabell och lagsida</a></h3></li>
+      <li><h3><a href={lag.schema} rel="noopener">{lag.namn}</a></h3><span class="meta">almtuna.com</span></li>
     </ul>
+    {uppdaterad && <p class="meta">Senast uppdaterad {uppdaterad}. Schema och resultat kommer från klubbens spelschema.</p>}
   </div>
 </Base>
+
+<script>
+  import { dropStarted } from '../../lib/matchTime';
+  dropStarted();
+</script>
