@@ -87,9 +87,9 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .standings th, .standings td { padding: .45rem .6rem; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .standings th[scope='row'], .standings:not(.players-table) thead th:nth-child(2) { text-align: left; font-weight: 500; }
 .players-table thead th:first-child { text-align: left; }
-.standings thead th { font-weight: 600; }
+.standings thead th { font-weight: 600; color: #fff; background: var(--red-fill); border-bottom: 0; }
 .sort-btn { all: unset; cursor: pointer; font-weight: inherit; }
-.sort-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.sort-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .sort-btn:hover { text-decoration: underline; }
 .sort-btn { position: relative; }
 .sort-btn::after { content: '▲'; position: absolute; left: 100%; margin-left: .1rem; font-size: .55rem; line-height: inherit; visibility: hidden; }
@@ -98,6 +98,10 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .standings abbr { text-decoration: none; cursor: help; }
 .standings .ours { background: var(--bg-soft); font-weight: 700; }
 .standings .ours th[scope='row'] { font-weight: 700; color: var(--red); }
+/* The row under the pointer stands out a little, so that it is easy to follow across. Not on touch screens, where it would stick. */
+@media (hover: hover) { .standings tbody tr:not(.zone):hover { background: color-mix(in srgb, var(--ink) 9%, var(--bg)); } }
+/* What the positions lead to (playoffs, play out): a label above each group, set off by a stronger line. */
+.standings .zone th { padding-top: 1rem; text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--muted); }
 .standings .pts { font-weight: 700; }
 .list.compact h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .list.compact li > .meta { margin-top: 0; }

@@ -1,7 +1,9 @@
 ---
-import { tablesUpdated, type LeagueTable } from '../data/tables';
+import { tablesUpdated, groups, type LeagueTable } from '../data/tables';
 interface Props { table: LeagueTable; }
 const { table } = Astro.props;
+const grupper = groups(table);
+const indelad = grupper.length > 1;
 const diff = (n: number) => (n > 0 ? `+${n}` : String(n));
 // Tidsstämpeln ändras bara när tabellen ändrats, så den visar senaste ändring och inte senaste försök.
 const uppdaterad = tablesUpdated ? new Date(tablesUpdated).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }) : null;
@@ -24,8 +26,10 @@ const uppdaterad = tablesUpdated ? new Date(tablesUpdated).toLocaleString('sv-SE
         <th scope="col"><abbr title="Poäng">P</abbr></th>
       </tr>
     </thead>
+    {grupper.map((g) => (
     <tbody>
-      {table.rows.map((r) => (
+      {g.label && <tr class="zone"><th scope="rowgroup" colspan="9">{g.label}</th></tr>}
+      {g.rows.map((r) => (
         <tr class={r.ours ? 'ours' : undefined} aria-current={r.ours ? 'true' : undefined}>
           <td>{r.rank}</td>
           <th scope="row">{r.team}</th>
@@ -33,6 +37,8 @@ const uppdaterad = tablesUpdated ? new Date(tablesUpdated).toLocaleString('sv-SE
         </tr>
       ))}
     </tbody>
+    ))}
   </table>
 </div>
+{indelad && <p class="meta">Indelningen följer seriebestämmelserna och visar läget just nu.</p>}
 {uppdaterad && tablesUpdated && <p class="meta">(uppdaterad <time datetime={tablesUpdated}>{uppdaterad}</time>)</p>}
