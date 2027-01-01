@@ -87,6 +87,7 @@ export async function handler(req: Request): Promise<Response> {
     const { data, error } = await admin.rpc('trip_letters_due', { p_trip_id: trip_id, p_kind: kind });
     if (error) return dbError(error);
     const due = data as LetterBooking[];
+    if (due.length) await logAction(req, 'trip_letter', due[0].title, { kind, count: Math.min(due.length, LETTERS_PER_CALL) });
     let sent = 0;
     for (const [i, b] of due.slice(0, LETTERS_PER_CALL).entries()) {
       if (i > 0) await new Promise((r) => setTimeout(r, 600)); // stay under Resend's request rate limit
@@ -124,7 +125,9 @@ export async function handler(req: Request): Promise<Response> {
     // Close the payment page first. Otherwise someone could pay for seats that have been given back.
     if (!(await closeSession(stripe, booking))) return json({ error: 'payment_in_progress' }, 409);
     const { error: releaseError } = await admin.rpc('release_trip_booking', { p_booking_id: booking.booking_id });
-    return releaseError ? dbError(releaseError) : json({ status: 'released' });
+    if (releaseError) return dbError(releaseError);
+    if (asAdmin) await logAction(req, 'refund', booking.title, { id: booking.booking_id, status: 'released' });
+    return json({ status: 'released' });
   }
 
   if (input.action === 'cancel' || asAdmin) {
@@ -132,6 +135,7 @@ export async function handler(req: Request): Promise<Response> {
     if (beginError) return dbError(beginError);
     const cancelled = begun as BookingDetails;
     const result = await refund(stripe, admin, cancelled);
+    if (asAdmin) await logAction(req, 'refund', cancelled.title, { id: cancelled.booking_id, status: result });
     // The letter says that the money is on its way, so it is only sent when Stripe has not refused. A lost letter does not undo the refund.
     if (result !== 'refund_failed') {
       await sendMail(cancelled.email, mailSubject('Avbokad', cancelled), refundText(cancelled, asAdmin), `trip-refund-mail-${cancelled.booking_id}`);
@@ -142,13 +146,22 @@ export async function handler(req: Request): Promise<Response> {
   return json({ error: 'bad_request' }, 400);
 }
 
-async function callerIsAdmin(req: Request) {
-  const caller = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+/** The database as the one who called, with that person's rights and name. */
+const asCaller = (req: Request) =>
+  createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
     global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
     auth: { persistSession: false },
   });
-  const { data } = await caller.rpc('am_i_admin');
+
+async function callerIsAdmin(req: Request) {
+  const { data } = await asCaller(req).rpc('am_i_admin');
   return data === true;
+}
+
+/** Writes to the log of what the administrators do. The work itself is not undone if that fails. */
+async function logAction(req: Request, action: string, subject: string, details: Record<string, unknown>) {
+  const { error } = await asCaller(req).rpc('log_admin_action', { p_action: action, p_subject: subject, p_details: details });
+  if (error) console.error('log', error.message);
 }
 
 function createSession(stripe: Stripe, b: BookingDetails, site: string) {

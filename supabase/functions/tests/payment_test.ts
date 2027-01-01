@@ -411,3 +411,93 @@ test('forgotten unpaid bookings are cleaned up', async () => {
   await db.query(`select private.delete_unpaid_bookings()`);
   assertEquals(await status(id), undefined);
 });
+
+// ---- The log of what the administrators do ---------------------------------------
+
+const ADMIN = 'admin@site.test';
+type Row = { admin_email: string; action: string; subject: string | null; details: Record<string, unknown> };
+const log = async () => (await db.query<Row>('select admin_email, action, subject, details from admin_log order by id')).rows;
+const asAdmin = (sql: string, params: unknown[] = []) => as('authenticated', sql, params, ADMIN);
+
+test('changes by an administrator are logged, with who and what', async () => {
+  await db.query('delete from admin_log');
+  const trip = (await asAdmin(`insert into trips (title, trip_date, price_member, price_other, capacity) values ('Loggresa', current_date + 9, 1, 2, 3) returning id`)).rows[0].id as string;
+  await asAdmin('update trips set price_other = 5 where id = $1', [trip]);
+  await asAdmin('update trips set price_other = 5 where id = $1', [trip]); // nothing new
+  const member = (await asAdmin(`insert into members (first_name, last_name, email) values ('Hemlig', 'Person', 'hemlig@test.se') returning id`)).rows[0].id as string;
+  await asAdmin(`update members set last_name = 'Hemligare', paid_season = 2026 where id = $1`, [member]);
+  await asAdmin('update members set confirmation_sent_at = now() where id = $1', [member]); // the system's own field
+  await asAdmin('delete from members where id = $1', [member]);
+  const rows = await log();
+  assertEquals(rows.map((r) => r.action), ['trips.insert', 'trips.update', 'members.insert', 'members.update', 'members.delete']);
+  assert(rows.every((r) => r.admin_email === ADMIN));
+  assertEquals([rows[1].subject, rows[1].details.changed], ['Loggresa', { price_other: [2, 5] }]);
+  assertEquals([rows[3].details.fields, rows[3].details.changed], [['last_name', 'paid_season'], { paid_season: [null, 2026] }]);
+  // Nobody is named, so that a deleted member does not live on in the log.
+  assert(!/hemlig/i.test(JSON.stringify(rows)), JSON.stringify(rows));
+});
+
+test('bookings are logged, but not a second time when the trip goes', async () => {
+  const trip = await newTrip({ online_payment: false, cancel_hours: null });
+  const add = async () => (await db.query<{ id: string }>(`insert into bookings (trip_id, email, phone, total_price) values ($1, 'kund@test.se', '0701234567', 1) returning id`, [trip])).rows[0].id;
+  const [one] = [await add(), await add()];
+  await db.query('delete from admin_log');
+  await asAdmin('update bookings set paid = true where id = $1', [one]);
+  await asAdmin('delete from bookings where id = $1', [one]);
+  await asAdmin('delete from trips where id = $1', [trip]);
+  const rows = await log();
+  assertEquals(rows.map((r) => r.action), ['bookings.update', 'bookings.delete', 'trips.delete']);
+  assertEquals(rows[0].details.changed, { paid: [false, true] });
+  assert(!JSON.stringify(rows).includes('kund@test.se'));
+});
+
+test('visitors and the system leave nothing in the log', async () => {
+  await db.query('delete from admin_log');
+  const { s } = await book(await newTrip());
+  await pay(s);
+  await db.query(`update trips set capacity = capacity + 1`);
+  assertEquals(await log(), []);
+});
+
+test('only administrators read the log, and nobody rewrites it', async () => {
+  await db.query('delete from admin_log');
+  await asAdmin(`select log_admin_action('export', 'medlemslistan')`);
+  assertEquals((await asAdmin('select * from admin_log')).rows.length, 1);
+  assertEquals((await as('authenticated', 'select * from admin_log', [], 'other@site.test')).rows.length, 0);
+  const refused = async (run: () => Promise<unknown>, what: string) => {
+    let ok = false;
+    try { await run(); ok = true; } catch { /* as it should be */ }
+    assert(!ok, what);
+  };
+  await refused(() => as('anon', 'select * from admin_log'), 'anon reads');
+  await refused(() => asAdmin('delete from admin_log'), 'admin deletes');
+  await refused(() => asAdmin(`update admin_log set admin_email = 'x'`), 'admin updates');
+  await refused(() => asAdmin(`insert into admin_log (admin_email, action) values ('other@site.test', 'x')`), 'admin inserts');
+  await refused(() => as('service_role', 'delete from admin_log'), 'service role deletes');
+  await refused(() => as('authenticated', `select log_admin_action('export', 'x')`, [], 'other@site.test'), 'another user logs');
+  await refused(() => as('anon', `select log_admin_action('export', 'x')`), 'anon logs');
+  await refused(() => asAdmin(`select log_admin_action('trips.delete', 'x')`), 'an action only the database may log');
+});
+
+test('refunds and letters about a trip are logged when an administrator sends them', async () => {
+  const trip = await newTrip();
+  const { s, id } = await book(trip);
+  await pay(s);
+  const other = await book(trip);
+  await pay(other.s);
+  await db.query('delete from admin_log');
+  await call({ action: 'letter', trip_id: trip, kind: 'reminder' }, 'admin');
+  await call({ action: 'refund', booking_id: id }, 'admin');
+  await call({ action: 'cancel', token: other.token }); // by the traveller
+  assertEquals((await log()).map((r) => [r.action, r.subject, r.details.count ?? r.details.status]), [
+    ['trip_letter', 'Mora IK – Almtuna IS', 2],
+    ['refund', 'Mora IK – Almtuna IS', 'refunded'],
+  ]);
+});
+
+test('the log is cleared after a year', async () => {
+  await db.query('delete from admin_log');
+  await db.query(`insert into admin_log (at, admin_email, action) values (now() - interval '366 days', 'a', 'x'), (now() - interval '364 days', 'b', 'x')`);
+  await db.query('select private.delete_old_admin_log(365)');
+  assertEquals((await log()).map((r) => r.admin_email), ['b']);
+});

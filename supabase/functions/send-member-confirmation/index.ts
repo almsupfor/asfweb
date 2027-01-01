@@ -63,6 +63,10 @@ Deno.serve(async (req) => {
     .eq('declined_mail', false)
     .not('email', 'is', null);
   if (error) return json({ error: 'db' }, 500);
+  if (members?.length) {
+    const { error: logError } = await asCaller.rpc('log_admin_action', { p_action: 'confirmation', p_details: { count: members.length } });
+    if (logError) console.error('log', logError.message);
+  }
 
   let sent = 0;
   const failed: { id: string; email: string }[] = [];
