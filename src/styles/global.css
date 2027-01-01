@@ -247,6 +247,9 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .status-unsent, .status-waiting { border-color: var(--red); color: var(--red); }
 .status-waiting { border-style: dashed; }
 .lines { white-space: pre-line; }
+.member-sort { display: flex; gap: 0 1.25rem; max-width: 52rem; padding-inline: .5rem; border-bottom: 2px solid var(--line); }
+.member-sort button { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0; font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); background: none; border: 0; cursor: pointer; }
+.member-sort button:hover, .member-sort button[aria-pressed="true"] { color: var(--ink); }
 .member { max-width: 52rem; border-bottom: 1px solid var(--line); }
 .member summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .75rem; padding: .4rem .5rem; list-style: none; cursor: pointer; }
 .member summary::-webkit-details-marker { display: none; }
@@ -264,7 +267,7 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .member-body .admin-actions { margin-bottom: 0; }
 .member-body .admin-actions + .meta { margin-block: .75rem 0; max-width: 42rem; }
 @media (min-width: 40rem) {
-  .member summary { grid-template-columns: minmax(0, 1fr) 9rem 11.5rem; }
+  .member summary, .member-sort { display: grid; grid-template-columns: minmax(0, 1fr) 9rem 11.5rem; gap: 0 .75rem; }
   .member-fee { grid-row: 1; grid-column: 2; }
   .member-mail { grid-row: 1; grid-column: 3; }
 }

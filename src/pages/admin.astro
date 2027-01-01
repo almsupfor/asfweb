@@ -1206,6 +1206,15 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   let editingMemberId: string | null = null;
   let members: Member[] = [];
   let memberFilter: MailStatus | 'all' = 'all';
+  const MAIL_STATUS_ORDER: MailStatus[] = ['unsent', 'waiting', 'confirmed', 'noemail', 'declined'];
+  // The columns of the member list that can be sorted on. Equal rows are always in name order, whichever way the column goes.
+  const byName = (a: Member, b: Member) => a.last_name.localeCompare(b.last_name, 'sv') || a.first_name.localeCompare(b.first_name, 'sv');
+  const MEMBER_SORTS = {
+    name: { label: 'Efternamn', compare: byName },
+    fee: { label: 'Avgift', compare: (a: Member, b: Member) => (a.paid_season ?? 0) - (b.paid_season ?? 0) },
+    mail: { label: 'E-post', compare: (a: Member, b: Member) => MAIL_STATUS_ORDER.indexOf(mailStatus(a)) - MAIL_STATUS_ORDER.indexOf(mailStatus(b)) },
+  };
+  let memberSort: { by: keyof typeof MEMBER_SORTS; down: boolean } = { by: 'name', down: false };
   // Members whose row is unfolded, so they stay open when the list is drawn again after a change.
   const openMembers = new Set<string>();
 
@@ -1268,7 +1277,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   }
 
   function renderMembers() {
-    const filters: (MailStatus | 'all')[] = ['all', 'unsent', 'waiting', 'confirmed', 'noemail', 'declined'];
+    const filters: (MailStatus | 'all')[] = ['all', ...MAIL_STATUS_ORDER];
     $('members-filter').replaceChildren(...filters.map((f) => {
       const count = f === 'all' ? members.length : members.filter((m) => mailStatus(m) === f).length;
       const button = el('button', { type: 'button', class: 'filter', 'data-filter': f, 'aria-pressed': String(f === memberFilter) }, `${f === 'all' ? 'Alla' : MAIL_STATUS_LABELS[f]} (${count})`);
@@ -1284,8 +1293,29 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       membersBox.replaceChildren(el('p', { class: 'notice prose' }, 'Inga medlemmar är inlagda än. Lägg till en nedan.'));
       return;
     }
-    const shown = members.filter((m) => memberFilter === 'all' || mailStatus(m) === memberFilter);
-    membersBox.replaceChildren(...(shown.length ? shown.map(memberRow) : [el('p', { class: 'notice prose' }, 'Ingen medlem har den statusen.')]));
+    const { by, down } = memberSort;
+    const shown = members
+      .filter((m) => memberFilter === 'all' || mailStatus(m) === memberFilter)
+      .sort((a, b) => (down ? -1 : 1) * MEMBER_SORTS[by].compare(a, b) || byName(a, b));
+    membersBox.replaceChildren(...(shown.length ? [memberSortRow(), ...shown.map(memberRow)] : [el('p', { class: 'notice prose' }, 'Ingen medlem har den statusen.')]));
+  }
+
+  /** The column headings. Pressing one sorts on it, pressing it again turns the order around. */
+  function memberSortRow() {
+    return el('div', { class: 'member-sort', role: 'group', 'aria-label': 'Sortera medlemmarna' },
+      ...(Object.keys(MEMBER_SORTS) as (keyof typeof MEMBER_SORTS)[]).map((key) => {
+        const on = memberSort.by === key;
+        const button = el('button', { type: 'button', 'data-sort': key, 'aria-pressed': String(on) },
+          MEMBER_SORTS[key].label,
+          el('span', { 'aria-hidden': 'true' }, on ? (memberSort.down ? '↓' : '↑') : '⇅'),
+          on && el('span', { class: 'sr-only' }, memberSort.down ? ' (omvänd ordning)' : ' (stigande ordning)'));
+        button.addEventListener('click', () => {
+          memberSort = { by: key, down: on && !memberSort.down };
+          renderMembers();
+          membersBox.querySelector<HTMLButtonElement>(`[data-sort="${key}"]`)?.focus();
+        });
+        return button;
+      }));
   }
 
   /** One line per member: name, fee and e-mail status. The rest unfolds. */
