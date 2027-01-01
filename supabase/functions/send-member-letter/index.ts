@@ -38,7 +38,7 @@ Hälsningar
 Almtuna Supporterförening
 
 --
-Du får det här brevet för att du ${lapsed ? 'har varit' : 'är'} medlem och har sagt ja till medlemsbrev. Vill du inte ha fler brev kan du säga nej här${lapsed ? '' : ' (du är fortfarande medlem)'}:
+Du får det här brevet för att du ${lapsed ? 'har varit' : 'är'} medlem i Almtuna Supporterförening och har sagt ja till medlemsbrev. Vill du inte ha fler brev kan du säga nej här${lapsed ? '' : ' (du är fortfarande medlem)'}:
 ${unsubscribeLink(token)}
 
 Så hanterar vi dina uppgifter: ${SITE_URL}/integritet/
