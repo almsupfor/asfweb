@@ -1552,6 +1552,8 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       pastMeeting && { label: `Efter mötet`, text: `Från mötet\n${fmtMeetingDay(pastMeeting.meeting_date, false).replace(/^./, (c) => c.toUpperCase())} höll vi ${pastMeeting.kind.toLowerCase()}. [Det viktigaste som bestämdes]` },
       { label: 'Värva en vän', text: `Känner du någon som borde vara med?\nTipsa gärna en vän om att bli medlem. Det kostar 100 kr per säsong, och anmälan finns här: ${LETTER_SITE}/bli-medlem/` },
       { label: 'Vi söker hjälp', text: 'Vill du hjälpa till?\nVi behöver hjälp med [vad och när]. Svara på det här mejlet om du vill vara med.' },
+      // For those who said yes before 2027-01-01, when the letters were only about the association.
+      { label: 'Nytt i breven', text: 'Nytt i breven\nFrån och med nu kan breven också innehålla nyheter om Almtuna IS. Vill du inte ha fler brev kan du säga nej via länken längst ned.' },
       { label: 'Eget ämne', text: '[Rubrik]\n[Skriv något som har hänt i föreningen]' },
     ].filter((x): x is Idea => Boolean(x));
   }
