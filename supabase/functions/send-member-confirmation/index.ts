@@ -20,7 +20,7 @@ const body = (firstName: string, link: string) => `Hej ${firstName}!
 
 Du är registrerad som medlem i Almtuna Supporterförening. Vi vill kontrollera att vi har rätt e-postadress till dig.
 
-Du väljer också själv om du vill få medlemsbrev från föreningen (information om möten, bortaresor och annat som rör medlemskapet). Du kan bekräfta din adress även om du inte vill ha några brev.
+Du väljer också själv om du vill få medlemsbrev från föreningen (information om möten, bortaresor, nyheter om Almtuna IS och annat som rör medlemskapet). Du kan bekräfta din adress även om du inte vill ha några brev.
 
 Bekräfta och gör ditt val här:
 ${link}
