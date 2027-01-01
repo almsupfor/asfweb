@@ -79,7 +79,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
   ] },
 ];
 // Shown on the Test tab: tells the tester whether the page is the latest one and whether the scheduled builds run.
-const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' });
+const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Stockholm' }).replace('kl.', 'kl');
 ---
 <Base title="Admin" noindex>
   <PageHead title="Admin" />
