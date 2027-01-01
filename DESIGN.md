@@ -258,6 +258,9 @@ Bred ruta på startsidan under hero-ytan som lyfter fram Bortaresor: Mjukt pappe
 ### Match-kort
 Samma kort som övriga. "Senaste resultat" har länken "Om matchen" till matchsidan, "Nästa match" har ingen länk. På startsidan är kortets rubrik ("Nästa match", "Senaste resultat") tydligt störst: 1.5rem, vikt 800. Matchraden under är vanlig brödtext i vikt 600 och 1.0625rem, och datum och hemma/borta ligger i dämpad grå. Så läses rubriken som rubrik och matchen som innehåll. Källan anges under korten.
 
+### Fem senaste matcherna
+Under Match-korten på startsidan: herrlagets fem senaste seriematcher, senaste först. Vinst är vit text på `--red-fill`, förlust är Bläck på Mjukt papper med 1px Linje. Ordet ("Vinst", "Förlust") står alltid med, så att färgen aldrig ensam bär innebörden. Almtunas mål står först. Fem rutor i bredd från 60rem (resultatet i 2.25rem, vikt 800), annars rader med resultatet till höger (1.75rem). Hela rutan länkar till matchsidan. Inga klubbmärken.
+
 ### Hero
 Heltäckande Läktarröd yta med vit rubrik, ingress i Rosa dis och en vit knapp. Låg och bred: 2 till 3,5rem vertikal padding. Används på startsidan och, med resultatet som rubrik, på matchsidorna.
 

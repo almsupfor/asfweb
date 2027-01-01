@@ -1,0 +1,31 @@
+---
+// The men's five latest league results as a row of tiles, latest first. Updated when the site is built.
+import { playedMatches } from '../data/matchStats';
+import { fmtShortDay } from '../data/matches';
+
+const WORDS = { win: 'Vinst', loss: 'Förlust', draw: 'Oavgjort' } as const;
+const EXT = { OT: 'förlängning', SO: 'straffar' } as const;
+const matches = playedMatches.herr
+  .filter((m) => !m.training)
+  .slice(0, 5)
+  .map((m) => ({ ...m, outcome: m.own > m.theirs ? ('win' as const) : m.own < m.theirs ? ('loss' as const) : ('draw' as const) }));
+const wins = matches.filter((m) => m.outcome === 'win').length;
+---
+{matches.length === 5 && (
+  <>
+    <h3 class="form-title">Fem senaste matcherna</h3>
+    <p class="meta">{wins === 1 ? '1 vinst' : `${wins} vinster`} på fem matcher. Almtunas mål står först.</p>
+    <ul class="form-row">
+      {matches.map((m) => (
+        <li>
+          <a class={`form-tile ${m.outcome}`} href={m.href}>
+            <span class="form-word">{WORDS[m.outcome]}</span>
+            <span class="form-score">{m.own}–{m.theirs}</span>
+            <span class="form-team">{m.opponent}</span>
+            <span class="form-info">{fmtShortDay(m.result.date)} · {m.isHome ? 'Hemma' : 'Borta'}{m.result.ext ? ` · ${EXT[m.result.ext]}` : ''}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </>
+)}
