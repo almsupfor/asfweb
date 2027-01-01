@@ -235,7 +235,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       <p class="meta prose">Ett personligt mejl går till varje medlem som har betalat för säsongen och sagt ja till medlemsbrev, som nyhetsbrevet kallas på resten av sajten. Brevet börjar med ”Hej förnamn!” och slutar med en hälsning och en länk där medlemmen kan säga nej till fler brev. Skriv bara själva texten, som vanlig text utan formatering.</p>
 
       <h3>Förslag på innehåll</h3>
-      <p class="meta prose">Börja med ett helt exempel, eller bygg brevet del för del. Tryck på det du vill ha med, så hamnar det på rätt plats i brevet. Ändra sedan texten som du vill. Det som står inom [hakparentes] fyller du i själv. Skriv ”supporterföreningen” och inte bara ”föreningen”, så att ingen tror att det gäller klubben. Uppgifterna om laget är från {built}.</p>
+      <p class="meta prose">Börja med ett helt exempel, eller bygg brevet del för del. Tryck på det du vill ha med, så hamnar det på rätt plats i brevet. Det som är med är markerat, och ett tryck till tar bort det. Ändra sedan texten som du vill. Det som står inom [hakparentes] fyller du i själv. Skriv ”supporterföreningen” och inte bara ”föreningen”, så att ingen tror att det gäller klubben. Uppgifterna om laget är från {built}.</p>
       <div id="letter-ideas" data-facts={JSON.stringify(letterFacts)}></div>
       <p class="letter-note" id="letter-note" role="status"></p>
 
@@ -1357,6 +1357,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     letterFail('');
     letterNote(text ? 'Förslaget är inlagt. Läs igenom och ändra det du vill.' : '');
     updateLetterCount();
+    updateIdeas();
     textInput.scrollTop = 0;
     $('letter-title').scrollIntoView({ block: 'start' });
   }
@@ -1388,18 +1389,33 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   /** Where the piece of content starts in the letter, or -1. */
   const findHeading = (letter: string, i: Idea) => `\n${letter}\n`.indexOf(`\n${heading(i)}\n`);
 
-  function addIdea(part: 'opening' | 'content' | 'closing', idea: Idea, ideas: Ideas) {
+  type Part = 'opening' | 'content' | 'closing';
+  const inLetter = (part: Part, idea: Idea) => (part === 'content' ? findHeading(textInput.value.trim(), idea) >= 0 : textInput.value.includes(idea.text));
+  /** The buttons show what is in the letter right now, also after it has been edited by hand. */
+  let markButtons: (() => void)[] = [];
+  const updateIdeas = () => markButtons.forEach((mark) => mark());
+  textInput.addEventListener('input', updateIdeas);
+
+  /** Takes a text out again, but never one that has been rewritten: that is somebody's own work. */
+  function removeIdea(idea: Idea) {
+    const now = textInput.value;
+    const at = now.indexOf(idea.text);
+    if (at < 0) return letterNote(`Du har ändrat texten om ”${idea.label}”. Ta bort den själv i brevet om du inte vill ha den.`);
+    textInput.value = [now.slice(0, at).trim(), now.slice(at + idea.text.length).trim()].filter(Boolean).join('\n\n');
+    letterNote(`”${idea.label}” är borttaget ur brevet.`);
+    updateIdeas();
+  }
+
+  function addIdea(part: Part, idea: Idea, ideas: Ideas) {
     const now = textInput.value.trim();
     const closing = ideas.closings.map((c) => now.lastIndexOf(c.text.slice(0, 25))).filter((at) => at >= 0);
     let next: string;
     let at: number;
     if (part === 'content') {
-      if (findHeading(now, idea) >= 0) return letterNote(`”${idea.label}” finns redan i brevet.`);
       const later = [...ideas.club, ...ideas.team].filter((i) => rank(i) > rank(idea)).map((i) => findHeading(now, i)).filter((x) => x >= 0);
       at = Math.min(now.length, ...later, ...closing);
       next = [now.slice(0, at).trim(), idea.text, now.slice(at).trim()].filter(Boolean).join('\n\n');
     } else {
-      if (now.includes(idea.text)) return letterNote(`”${idea.label}” finns redan i brevet.`);
       // Another example takes the place of the one before, unless that one has been rewritten.
       const old = (part === 'opening' ? ideas.openings : ideas.closings).find((i) => now.includes(i.text));
       next = old ? now.replace(old.text, () => idea.text) : (part === 'opening' ? [idea.text, now] : [now, idea.text]).filter(Boolean).join('\n\n');
@@ -1410,6 +1426,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     // Roughly where the new text is, so that it can be seen in the box.
     textInput.scrollTop = (next.indexOf(idea.text) / next.length) * textInput.scrollHeight - 40;
     letterNote(`”${idea.label}” är tillagt ${part === 'opening' ? 'först' : part === 'closing' ? 'sist' : 'på sin plats'} i brevet.`);
+    updateIdeas();
   }
 
   const comingMatches = () => facts.matches.filter((m) => (m.start ? Date.parse(m.start) > Date.now() : m.date >= stockholmDay()));
@@ -1502,7 +1519,13 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     }));
     const group = (title: string, tip: string, ...rest: (Node | false)[]) =>
       el('div', { class: 'letter-group' }, el('h4', {}, title), el('p', { class: 'meta prose' }, tip), ...rest);
-    const add = (part: 'opening' | 'content' | 'closing', list: Idea[]) => buttons(list.map((i): [string, () => void] => [i.label, () => addIdea(part, i, ideas)]));
+    markButtons = [];
+    const add = (part: Part, list: Idea[]) => el('p', { class: 'admin-actions' }, ...list.map((i) => {
+      const b = el('button', { type: 'button', class: 'button-secondary' }, i.label);
+      b.addEventListener('click', () => (inLetter(part, i) ? removeIdea(i) : addIdea(part, i, ideas)));
+      markButtons.push(() => b.setAttribute('aria-pressed', String(inLetter(part, i))));
+      return b;
+    }));
     const example = () => {
       // Four pieces at most: the two most important from the association (something to fill in when there is nothing), then the team.
       const club = ideas.club.filter((i) => rank(i) <= CONTENT_ORDER.indexOf('Eget ämne')).slice(0, 2);
@@ -1521,6 +1544,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       group('3. Avslutning', 'Säg vad du vill att läsaren ska göra, eller när ni ses. Hälsningen från Almtuna Supporterförening läggs till av sig själv.',
         add('closing', ideas.closings)),
     );
+    updateIdeas();
   }
 
   // Published trips and meetings: the coming ones, and those of the last two months to look back on.
