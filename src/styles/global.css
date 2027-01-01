@@ -64,6 +64,25 @@ a.card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 /* Rubriken i rutan ligger i höjd med "Bortaresor" bredvid, utan webbläsarens övre avstånd. */
 .feature .match-card h3 { margin-top: 0; }
 .match-card .match { font-size: 1.0625rem; font-weight: 600; }
+.form-title { margin: 1.5rem 0 .25rem; }
+.form-title + .meta { margin-top: 0; }
+/* The five latest results: rows on a phone, tiles side by side on a wide screen. A win is filled, a loss is not, and the word says it too. */
+.form-row { display: grid; gap: .5rem; margin-block: .75rem 1rem; padding: 0; list-style: none; }
+.form-tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "word score" "team score" "info score"; align-items: center; gap: 0 1rem; height: 100%; box-sizing: border-box; padding: .75rem 1.25rem; color: var(--ink); background: var(--bg-soft); border: 1px solid var(--line); border-radius: .6rem; text-decoration: none; }
+.form-tile.win { color: #fff; background: var(--red-fill); border-color: var(--red-fill); }
+.form-tile:hover { border-color: var(--red); }
+.form-tile.win:hover { background: var(--red-fill-hover); }
+.form-tile:hover .form-team { text-decoration: underline; text-underline-offset: .2em; }
+.form-word { grid-area: word; font-size: .9rem; font-weight: 600; }
+.form-score { grid-area: score; font-size: 1.75rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.form-team { grid-area: team; font-weight: 700; overflow-wrap: anywhere; }
+.form-info { grid-area: info; font-size: .9rem; }
+.form-tile:not(.win) .form-info { color: var(--muted); }
+@media (min-width: 60rem) {
+  .form-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .form-tile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "word" "score" "team" "info"; align-content: start; padding: 1rem 1.25rem; }
+  .form-score { font-size: 2.25rem; margin-block: .25rem .5rem; }
+}
 .meta { color: var(--muted); font-size: .9rem; }
 .site-footer p, .site-footer a { color: var(--muted); }
 .footer-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }

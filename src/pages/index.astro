@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { media, lagFor, lagNamn } from '../data/media';
 import MediaItem from '../components/MediaItem.astro';
+import SenasteFem from '../components/SenasteFem.astro';
 import { lastResult as getLast, upcoming, matchData, fmtDay, fmtShortDay, fmtTime, fmtScore } from '../data/matches';
 import { matchHref } from '../data/matchStats';
 
@@ -70,6 +71,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('sv-SE', { year: 'nume
             </div>
           )}
         </div>
+        <SenasteFem />
         <p><a href="/matcher">Hela spelschemat</a></p>
       </>
     )}
