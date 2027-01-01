@@ -115,6 +115,13 @@ Deno.serve(async (req) => {
     .not('email', 'is', null);
   if (error) return json({ error: 'db' }, 500);
 
+  // Logged before the first mail goes out, so that a letter cannot leave without a trace if the call is cut off.
+  const log = async (action: string, count: number) => {
+    const { error: logError } = await asCaller.rpc('log_admin_action', { p_action: action, p_subject: subject, p_details: { count, text, season } });
+    if (logError) console.error('log', logError.message);
+  };
+  if (members?.length) await log('letter', members.length);
+
   let sent = 0;
   const failed: { id: string; email: string }[] = [];
   const done: string[] = [];
@@ -132,6 +139,7 @@ Deno.serve(async (req) => {
     }
     await new Promise((r) => setTimeout(r, 600)); // stay under Resend's request rate limit
   }
+  if (failed.length) await log('letter_failed', failed.length);
   // `done` lets the admin page skip these if it has to run the same letter again after a failure.
   return json({ sent, failed, done });
 });

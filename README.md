@@ -41,6 +41,7 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
 - **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), anmälningar från `/bli-medlem` att godkänna, export till CSV och bekräftelsemejl. Listan går att filtrera på e-poststatus och sortera på efternamn, avgift och e-post.
 - **Nyhetsbrev:** skriv och skicka brev till medlemmarna (kallas medlemsbrev på resten av sajten), med exempel på inledning, innehåll (supporterföreningen och herrlaget) och avslutning som hamnar i rätt ordning. Se *E-postbekräftelse för medlemmar*.
+- **Logg:** vem som har gjort vad i `/admin`, se *Logg över administratörerna*.
 - **Test:** checklista över saker som ska provas för hand, grupperad efter hur mycket provet påverkar, med anteckningsfält och knappen ”Kopiera resultat”. Adressen `/admin/#test` öppnar fliken direkt. Bockar och anteckningar sparas i webbläsaren (localStorage), inte i databasen. Punkterna står i listan `testGroups` överst i `src/pages/admin.astro`; ge en ny punkt ett nytt nummer och återanvänd aldrig ett gammalt.
 
 Den gula remsan överst på sidorna visar av sig själv publicerade möten (från 14 dagar före) och nästa bortaresa (från 7 dagar före).
@@ -107,6 +108,7 @@ SQL-filerna i `supabase/migrations/` körs **för hand** i Supabase SQL Editor. 
 12. `refuse_past_trips_in_book_trip.sql`
 13. `add_member_unsubscribe.sql`
 14. `add_member_applications.sql`
+15. `add_admin_log.sql` (körd 2027-01-01)
 
 `base_schema.sql` är grunden (administratörer, resor och anmälningar), återskapad i efterhand från den skarpa databasen. **Den körs bara i ett nytt, tomt projekt**, aldrig i det befintliga.
 
@@ -130,6 +132,12 @@ Från fliken Medlemmar i `/admin` kan man skicka ett mejl där medlemmen bekräf
 - Domänen måste vara verifierad i Resend.
 - `RESEND_API_KEY` ligger som hemlighet för edge-funktioner i Supabase (valfritt även `MAIL_FROM`, `REPLY_TO` och `SITE_URL`).
 - Edge-funktionerna (`send-member-confirmation`, `send-member-letter`) driftsätts separat. En push till `main` uppdaterar dem inte.
+
+### Logg över administratörerna
+
+Tabellen `admin_log` (`add_admin_log.sql`) visas på fliken Logg. Databasen skriver den själv med triggers på resor, möten, medlemmar, anmälningar och bokningar, så en ändring via sajten kan inte hoppa över loggen. Brev och bekräftelser loggas av edge-funktionerna genom `log_admin_action()`, med den inloggades egen behörighet. Hämtade listor (CSV och e-postadresser) rapporteras från webbläsaren och är därför mindre säkra.
+
+Ingen kan ändra eller ta bort rader via sajten. Ändringar direkt i Supabase loggas inte, och den som har åtkomst dit kan ändra loggen. Medlemmar och resenärer nämns aldrig med namn, bara med radens id. Ett skickat nyhetsbrev sparas med ämne och text. Loggen raderas efter ett år (`delete-old-admin-log`, 04:00 UTC); ändras tiden måste även texten på `/integritet` ändras.
 
 ## Publicering (GitHub Pages + Cloudflare)
 
