@@ -233,7 +233,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       <p class="meta prose">Ett personligt mejl går till varje medlem som har betalat för säsongen och sagt ja till medlemsbrev, som nyhetsbrevet kallas på resten av sajten. Brevet börjar med ”Hej förnamn!” och slutar med en hälsning och en länk där medlemmen kan säga nej till fler brev. Skriv bara själva texten, som vanlig text utan formatering.</p>
 
       <h3>Förslag på innehåll</h3>
-      <p class="meta prose">Tryck på det du vill ha med, så läggs det sist i brevet. Ändra sedan texten som du vill. Det som står inom [hakparentes] fyller du i själv. Uppgifterna om laget är från {built}.</p>
+      <p class="meta prose">Tryck på det du vill ha med, så läggs det sist i brevet. Ändra sedan texten som du vill. Det som står inom [hakparentes] fyller du i själv. Skriv ”supporterföreningen” och inte bara ”föreningen”, så att ingen tror att det gäller klubben. Uppgifterna om laget är från {built}.</p>
       <div id="letter-ideas" data-facts={JSON.stringify(letterFacts)}></div>
       <p class="letter-note" id="letter-note" role="status"></p>
 
@@ -1320,14 +1320,14 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       pastTrip && { label: 'Efter bortaresan', text: `Tack för resan\nTack till alla som följde med på resan den ${fmtMeetingDay(pastTrip.trip_date, false).replace(/^\S+ (den )?/, '')} (${pastTrip.title}). [Något om hur det var]` },
       meeting && {
         label: meeting.kind,
-        text: para(meeting.kind, `Välkommen ${fmtMeetingDay(meeting.meeting_date, false)} kl ${fmtMeetingTime(meeting.meeting_time)}${meeting.place ? `, ${meeting.place}` : ''}.`, meeting.note, `Mer om våra möten: ${LETTER_SITE}/moten/`),
+        text: para(meeting.kind, `Välkommen till supporterföreningens ${meeting.kind.toLowerCase()} ${fmtMeetingDay(meeting.meeting_date, false)} kl ${fmtMeetingTime(meeting.meeting_time)}${meeting.place ? `, ${meeting.place}` : ''}.`, meeting.note, `Mer om våra möten: ${LETTER_SITE}/moten/`),
       },
-      pastMeeting && { label: `Efter mötet`, text: `Från mötet\n${fmtMeetingDay(pastMeeting.meeting_date, false).replace(/^./, (c) => c.toUpperCase())} höll vi ${pastMeeting.kind.toLowerCase()}. [Det viktigaste som bestämdes]` },
-      { label: 'Värva en vän', text: `Känner du någon som borde vara med?\nTipsa gärna en vän om att bli medlem. Det kostar 100 kr per säsong, och anmälan finns här: ${LETTER_SITE}/bli-medlem/` },
-      { label: 'Vi söker hjälp', text: 'Vill du hjälpa till?\nVi behöver hjälp med [vad och när]. Svara på det här mejlet om du vill vara med.' },
+      pastMeeting && { label: `Efter mötet`, text: `Från mötet\n${fmtMeetingDay(pastMeeting.meeting_date, false).replace(/^./, (c) => c.toUpperCase())} höll supporterföreningen ${pastMeeting.kind.toLowerCase()}. [Det viktigaste som bestämdes]` },
+      { label: 'Värva en vän', text: `Känner du någon som borde vara med?\nTipsa gärna en vän om att bli medlem i Almtuna Supporterförening. Det kostar 100 kr per säsong, och anmälan finns här: ${LETTER_SITE}/bli-medlem/` },
+      { label: 'Vi söker hjälp', text: 'Vill du hjälpa till?\nSupporterföreningen behöver hjälp med [vad och när]. Svara på det här mejlet om du vill vara med.' },
       // For those who said yes before 2027-01-01, when the letters were only about the association.
-      { label: 'Nytt i breven', text: 'Nytt i breven\nFrån och med nu kan breven också innehålla nyheter om Almtuna IS. Vill du inte ha fler brev kan du säga nej via länken längst ned.' },
-      { label: 'Eget ämne', text: '[Rubrik]\n[Skriv något som har hänt i föreningen]' },
+      { label: 'Nytt i breven', text: 'Nytt i breven\nFrån och med nu kan breven från supporterföreningen också innehålla nyheter om Almtuna IS. Vill du inte ha fler brev kan du säga nej via länken längst ned.' },
+      { label: 'Eget ämne', text: '[Rubrik]\n[Skriv något som har hänt i supporterföreningen]' },
     ].filter((x): x is Idea => Boolean(x));
   }
 
@@ -1347,7 +1347,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const example = () => {
       const pick = (ideas: Idea[], ...labels: string[]) => ideas.filter((i) => labels.includes(i.label)).map((i) => i.text);
       const text = [
-        '[En eller två meningar om det viktigaste i föreningen just nu]',
+        '[En eller två meningar om det viktigaste i supporterföreningen just nu]',
         ...pick(club, 'Efter bortaresan', 'Efter mötet', 'Nästa bortaresa', ...MEETING_KINDS),
         ...pick(team, 'Senaste matchen', 'Läget i tabellen', 'Nästa matcher'),
         ...pick(club, 'Värva en vän'),
@@ -1355,7 +1355,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       setLetter(LETTER_SUBJECT, text, thisSeason);
     };
     $('letter-ideas').replaceChildren(
-      group('Föreningen', add(club), failed ? 'Det gick inte att hämta resor och möten just nu.' : undefined),
+      group('Supporterföreningen', add(club), failed ? 'Det gick inte att hämta resor och möten just nu.' : undefined),
       group('Herrlaget', add(team)),
       group('Hela brev (ersätter det du har skrivit)', [['Exempel på nyhetsbrev', example], ['Påminnelse om förnyelse', renewalLetter]]),
     );
