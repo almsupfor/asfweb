@@ -56,7 +56,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 1, area: 'Kalender', text: 'Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?', links: ['matcher'] },
     { id: 14, area: 'Nyhetsbrev', text: 'Nyhetsbrev: skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med hälsning och länk längst ned? I testbrevet står det ”Hej Förnamn!” och länken ändrar ingenting. Det är meningen.' },
     { id: 18, area: 'Påminnelse', text: 'Nyhetsbrev: tryck på ”Påminnelse om förnyelse”. Före 1 juli ska mottagarna vara de som betalat för säsongen som pågår, och ämnet gälla nästa säsong. Går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
-    { id: 28, area: 'Nyhetsbrev', text: 'Nyhetsbrev: tryck på ”Exempel på nyhetsbrev” och på några av de andra förslagen. Stämmer uppgifterna om matcherna, tabellen, resorna och mötena? Skicka ett testbrev till dig själv. Går länkarna i brevet att öppna?' },
+    { id: 28, area: 'Nyhetsbrev', text: 'Nyhetsbrev: tryck på ”Exempel på nyhetsbrev” och på några av de andra förslagen, i blandad ordning. Hamnar inledningen först, innehållet i mitten och avslutningen sist? Stämmer uppgifterna om matcherna, tabellen, resorna och mötena? Skicka ett testbrev till dig själv. Går länkarna i brevet att öppna?' },
     { id: 6, area: 'Export', text: 'Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?' },
     { id: 13, area: 'Sajten', text: 'Den här fliken: bocka en punkt och skriv en anteckning, ladda om sidan och kontrollera att båda ligger kvar. Tryck sedan på ”Kopiera resultat” och klistra in någonstans.' },
     { id: 12, area: 'Sajten', text: 'Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?', links: ['sitemap', 'robots'] },
@@ -233,7 +233,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       <p class="meta prose">Ett personligt mejl går till varje medlem som har betalat för säsongen och sagt ja till medlemsbrev, som nyhetsbrevet kallas på resten av sajten. Brevet börjar med ”Hej förnamn!” och slutar med en hälsning och en länk där medlemmen kan säga nej till fler brev. Skriv bara själva texten, som vanlig text utan formatering.</p>
 
       <h3>Förslag på innehåll</h3>
-      <p class="meta prose">Tryck på det du vill ha med, så läggs det sist i brevet. Ändra sedan texten som du vill. Det som står inom [hakparentes] fyller du i själv. Skriv ”supporterföreningen” och inte bara ”föreningen”, så att ingen tror att det gäller klubben. Uppgifterna om laget är från {built}.</p>
+      <p class="meta prose">Börja med ett helt exempel, eller bygg brevet del för del. Tryck på det du vill ha med, så hamnar det på rätt plats i brevet. Ändra sedan texten som du vill. Det som står inom [hakparentes] fyller du i själv. Skriv ”supporterföreningen” och inte bara ”föreningen”, så att ingen tror att det gäller klubben. Uppgifterna om laget är från {built}.</p>
       <div id="letter-ideas" data-facts={JSON.stringify(letterFacts)}></div>
       <p class="letter-note" id="letter-note" role="status"></p>
 
@@ -1304,42 +1304,105 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
   $('letter-clear').addEventListener('click', () => setLetter('', '', letterSeason()));
 
   // ---- Suggestions for the letter. The team's facts are built into the page, trips and meetings are fetched.
-  interface Idea { label: string; text: string } // the text starts with a heading line
+  // A letter is an opening, the content and a closing. Openings and closings are plain sentences, of which a letter has one each.
+  // A piece of content starts with a heading line, which is how it is found again in the letter.
+  interface Idea { label: string; text: string }
+  interface Ideas { openings: Idea[]; club: Idea[]; team: Idea[]; closings: Idea[] }
   const facts = JSON.parse($('letter-ideas').dataset.facts!) as LetterFacts;
   const LETTER_SITE = 'https://almtunasupporter.se'; // not location.origin: a letter written on a local copy must still link to the site
   const para = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join('\n');
 
-  function addIdea(idea: Idea) {
-    const now = textInput.value.trimEnd();
-    if (now.includes(idea.text)) return letterNote(`”${idea.label}” finns redan i brevet.`);
-    const next = now ? `${now}\n\n${idea.text}` : idea.text;
+  // The most important first: what the reader can come to, then what has happened, then the team, and last what we ask for.
+  const CONTENT_ORDER = [...MEETING_KINDS, 'Nästa bortaresa', 'Efter mötet', 'Efter bortaresan', 'Eget ämne', 'Senaste matchen', 'Senaste resultaten',
+    'Läget i tabellen', 'Nästa matcher', 'I media', 'Podden', 'Vi söker hjälp', 'Värva en vän', 'Nytt i breven'];
+  const rank = (i: Idea) => CONTENT_ORDER.indexOf(i.label);
+  const heading = (i: Idea) => i.text.split('\n')[0];
+  /** Where the piece of content starts in the letter, or -1. */
+  const findHeading = (letter: string, i: Idea) => `\n${letter}\n`.indexOf(`\n${heading(i)}\n`);
+
+  function addIdea(part: 'opening' | 'content' | 'closing', idea: Idea, ideas: Ideas) {
+    const now = textInput.value.trim();
+    const closing = ideas.closings.map((c) => now.lastIndexOf(c.text.slice(0, 25))).filter((at) => at >= 0);
+    let next: string;
+    let at: number;
+    if (part === 'content') {
+      if (findHeading(now, idea) >= 0) return letterNote(`”${idea.label}” finns redan i brevet.`);
+      const later = [...ideas.club, ...ideas.team].filter((i) => rank(i) > rank(idea)).map((i) => findHeading(now, i)).filter((x) => x >= 0);
+      at = Math.min(now.length, ...later, ...closing);
+      next = [now.slice(0, at).trim(), idea.text, now.slice(at).trim()].filter(Boolean).join('\n\n');
+    } else {
+      if (now.includes(idea.text)) return letterNote(`”${idea.label}” finns redan i brevet.`);
+      // Another example takes the place of the one before, unless that one has been rewritten.
+      const old = (part === 'opening' ? ideas.openings : ideas.closings).find((i) => now.includes(i.text));
+      next = old ? now.replace(old.text, () => idea.text) : (part === 'opening' ? [idea.text, now] : [now, idea.text]).filter(Boolean).join('\n\n');
+    }
     if (next.length > textInput.maxLength) return letterNote('Brevet blir för långt. Ta bort något först.');
     textInput.value = next;
     if (!subjectInput.value.trim()) subjectInput.value = LETTER_SUBJECT;
-    textInput.scrollTop = textInput.scrollHeight;
-    letterNote(`”${idea.label}” är tillagt sist i brevet.`);
+    // Roughly where the new text is, so that it can be seen in the box.
+    textInput.scrollTop = (next.indexOf(idea.text) / next.length) * textInput.scrollHeight - 40;
+    letterNote(`”${idea.label}” är tillagt ${part === 'opening' ? 'först' : part === 'closing' ? 'sist' : 'på sin plats'} i brevet.`);
+  }
+
+  const comingMatches = () => facts.matches.filter((m) => (m.start ? Date.parse(m.start) > Date.now() : m.date >= stockholmDay()));
+  const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
+
+  function openingIdeas(trip?: Trip, meeting?: Meeting): Idea[] {
+    const last = facts.lastScore;
+    const [next] = comingMatches();
+    const month = new Date().getMonth();
+    const season = month === 11 ? 'God jul och gott nytt år! Innan vi tar ledigt kommer här det senaste från Almtuna Supporterförening.'
+      : month === 0 ? 'God fortsättning på det nya året! Här kommer det senaste från Almtuna Supporterförening.'
+      : month >= 4 && month <= 6 ? 'Sommaren är här och hockeyn tar paus, men supporterföreningen planerar för nästa säsong. Här kommer det senaste från oss.'
+      : month === 7 || month === 8 ? 'Nu är det hockey igen! En ny säsong börjar, och här kommer det senaste från Almtuna Supporterförening.'
+      : null;
+    return [
+      // An opening has to be about something recent or close, or it reads oddly (the last match of the season, in July).
+      last && last.own !== last.theirs && last.date >= stockholmDay(-10) && {
+        label: 'Efter matchen',
+        text: last.own > last.theirs
+          ? `Vilken skön seger mot ${last.opponent}! Det blev ${last.own}–${last.theirs}, och vi passar på att berätta vad som är på gång i supporterföreningen.`
+          : `Det blev förlust mot ${last.opponent} med ${last.own}–${last.theirs}, men vi står upp för Almtuna i alla lägen. Här är det som är på gång i supporterföreningen.`,
+      },
+      next && next.date <= stockholmDay(14) && { label: 'Inför nästa match', text: `${upper(next.when)} möter Almtuna ${next.opponent} ${next.home ? 'hemma' : 'borta'}. Innan dess kommer här det senaste från supporterföreningen.` },
+      trip && { label: 'Inför resan', text: `Nu är det dags att planera för nästa bortaresa! ${upper(fmtMeetingDay(trip.trip_date, false))} åker vi tillsammans, och här får du veta mer om resan och annat som är på gång i supporterföreningen.` },
+      meeting && { label: 'Inför mötet', text: `${upper(fmtMeetingDay(meeting.meeting_date, false))} har supporterföreningen ${meeting.kind.toLowerCase()}, och vi hoppas att du kan komma. Här får du veta mer om mötet och annat som är på gång.` },
+      season && { label: 'Årstiden', text: season },
+      { label: 'Kort och enkel', text: 'Här kommer det senaste från Almtuna Supporterförening.' },
+      { label: 'Egen inledning', text: '[En eller två meningar om det viktigaste i supporterföreningen just nu]' },
+    ].filter((x): x is Idea => Boolean(x));
+  }
+
+  function closingIdeas(trip?: Trip, meeting?: Meeting): Idea[] {
+    const home = comingMatches().find((m) => m.home);
+    return [
+      home && { label: 'Vi ses på läktaren', text: `Nästa hemmamatch är ${home.when} mot ${home.opponent}${home.venue ? ` i ${home.venue}` : ''}. Vi ses på läktaren!` },
+      trip?.is_open && { label: 'Anmäl dig till resan', text: `Glöm inte att anmäla dig till bortaresan ${fmtMeetingDay(trip.trip_date, false)}. Vi ses på bussen!` },
+      meeting && { label: 'Vi ses på mötet', text: `Välkommen på mötet ${fmtMeetingDay(meeting.meeting_date, false)}. Vi ses där!` },
+      { label: 'Hör av dig', text: 'Har du frågor eller idéer? Svara på det här mejlet, så når du oss i supporterföreningen.' },
+      { label: 'Tack för stödet', text: 'Tack för att du är med i Almtuna Supporterförening. Tillsammans står vi upp för Almtuna!' },
+    ].filter((x): x is Idea => Boolean(x));
   }
 
   function teamIdeas(): Idea[] {
-    const today = stockholmDay();
-    const next = facts.matches.filter((m) => (m.start ? Date.parse(m.start) > Date.now() : m.date >= today)).slice(0, 3);
+    const next = comingMatches().slice(0, 3);
     return [
       facts.lastMatch && { label: 'Senaste matchen', text: `Senaste matchen\n${facts.lastMatch}` },
       facts.results && { label: 'Senaste resultaten', text: `Senaste resultaten\n${facts.results}` },
       facts.table && { label: 'Läget i tabellen', text: `Läget i tabellen\n${facts.table}` },
-      next.length > 0 && { label: 'Nästa matcher', text: `Nästa matcher\n${next.map((m) => m.line[0].toUpperCase() + m.line.slice(1)).join('\n')}` },
+      next.length > 0 && { label: 'Nästa matcher', text: `Nästa matcher\n${next.map((m) => upper(m.line)).join('\n')}` },
       facts.articles && { label: 'I media', text: `Almtuna i media\n${facts.articles}` },
       facts.podcast && { label: 'Podden', text: `Podden\n${facts.podcast}` },
     ].filter((x): x is Idea => Boolean(x));
   }
 
-  function clubIdeas(trips: Trip[], meetings: Meeting[]): Idea[] {
+  function letterIdeas(trips: Trip[], meetings: Meeting[]): Ideas {
     const today = stockholmDay();
     const trip = trips.find((t) => t.trip_date > today);
     const pastTrip = trips.filter((t) => t.trip_date < today).at(-1);
     const meeting = meetings.find((m) => m.meeting_date >= today);
     const pastMeeting = meetings.filter((m) => m.meeting_date < today).at(-1);
-    return [
+    const club = [
       trip && {
         label: 'Nästa bortaresa',
         text: para('Häng med på bortaresa', `${trip.title}, ${fmtMeetingDay(trip.trip_date, false)}.`,
@@ -1359,35 +1422,36 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       { label: 'Nytt i breven', text: 'Nytt i breven\nFrån och med nu kan breven från supporterföreningen också innehålla nyheter om Almtuna IS. Vill du inte ha fler brev kan du säga nej via länken längst ned.' },
       { label: 'Eget ämne', text: '[Rubrik]\n[Skriv något som har hänt i supporterföreningen]' },
     ].filter((x): x is Idea => Boolean(x));
+    const inOrder = (list: Idea[]) => list.sort((a, b) => rank(a) - rank(b));
+    return { openings: openingIdeas(trip, meeting), club: inOrder(club), team: inOrder(teamIdeas()), closings: closingIdeas(trip, meeting) };
   }
 
-  function renderIdeas(club: Idea[], failed: boolean) {
-    const team = teamIdeas();
-    const group = (title: string, buttons: [string, () => void][], note?: string) =>
-      el('div', { class: 'letter-group' },
-        el('h4', {}, title),
-        el('p', { class: 'admin-actions' }, ...buttons.map(([label, run]) => {
-          const b = el('button', { type: 'button', class: 'button-secondary' }, label);
-          b.addEventListener('click', run);
-          return b;
-        })),
-        note && el('p', { class: 'meta' }, note),
-      );
-    const add = (ideas: Idea[]) => ideas.map((i): [string, () => void] => [i.label, () => addIdea(i)]);
+  function renderIdeas(ideas: Ideas, failed: boolean) {
+    const buttons = (list: [string, () => void][]) => el('p', { class: 'admin-actions' }, ...list.map(([label, run]) => {
+      const b = el('button', { type: 'button', class: 'button-secondary' }, label);
+      b.addEventListener('click', run);
+      return b;
+    }));
+    const group = (title: string, tip: string, ...rest: (Node | false)[]) =>
+      el('div', { class: 'letter-group' }, el('h4', {}, title), el('p', { class: 'meta prose' }, tip), ...rest);
+    const add = (part: 'opening' | 'content' | 'closing', list: Idea[]) => buttons(list.map((i): [string, () => void] => [i.label, () => addIdea(part, i, ideas)]));
     const example = () => {
-      const pick = (ideas: Idea[], ...labels: string[]) => ideas.filter((i) => labels.includes(i.label)).map((i) => i.text);
-      const text = [
-        '[En eller två meningar om det viktigaste i supporterföreningen just nu]',
-        ...pick(club, 'Efter bortaresan', 'Efter mötet', 'Nästa bortaresa', ...MEETING_KINDS),
-        ...pick(team, 'Senaste matchen', 'Läget i tabellen', 'Nästa matcher'),
-        ...pick(club, 'Värva en vän'),
-      ].join('\n\n');
-      setLetter(LETTER_SUBJECT, text, thisSeason);
+      // Four pieces at most: the two most important from the association (something to fill in when there is nothing), then the team.
+      const club = ideas.club.filter((i) => rank(i) <= CONTENT_ORDER.indexOf('Eget ämne')).slice(0, 2);
+      const content = [...(club.length > 1 ? club.filter((i) => i.label !== 'Eget ämne') : club), ...ideas.team.filter((i) => ['Senaste matchen', 'Nästa matcher'].includes(i.label))];
+      setLetter(LETTER_SUBJECT, [ideas.openings[0], ...content, ideas.closings[0]].map((i) => i.text).join('\n\n'), thisSeason);
     };
     $('letter-ideas').replaceChildren(
-      group('Supporterföreningen', add(club), failed ? 'Det gick inte att hämta resor och möten just nu.' : undefined),
-      group('Herrlaget', add(team)),
-      group('Hela brev (ersätter det du har skrivit)', [['Exempel på nyhetsbrev', example], ['Påminnelse om förnyelse', renewalLetter]]),
+      group('Hela brev', 'Ett färdigt exempel med alla tre delarna. Ersätter det du har skrivit.',
+        buttons([['Exempel på nyhetsbrev', example], ['Påminnelse om förnyelse', renewalLetter]])),
+      group('1. Inledning', 'En eller två meningar som berättar varför du skriver just nu. Trycker du på en annan inledning byts den ut.',
+        add('opening', ideas.openings)),
+      group('2. Innehåll', 'Välj gärna två till fyra saker. Det viktigaste för läsaren kommer först: möten och resor, sedan det som har hänt och sist laget.',
+        el('h5', {}, 'Supporterföreningen'), add('content', ideas.club),
+        failed && el('p', { class: 'meta' }, 'Det gick inte att hämta resor och möten just nu.'),
+        el('h5', {}, 'Herrlaget'), add('content', ideas.team)),
+      group('3. Avslutning', 'Säg vad du vill att läsaren ska göra, eller när ni ses. Hälsningen från Almtuna Supporterförening läggs till av sig själv.',
+        add('closing', ideas.closings)),
     );
   }
 
@@ -1398,7 +1462,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       supabase.from('trips').select('*').eq('published', true).gte('trip_date', from).order('trip_date'),
       supabase.from('meetings').select('*').eq('published', true).gte('meeting_date', from).order('meeting_date'),
     ]);
-    renderIdeas(clubIdeas((trips.data ?? []) as Trip[], (meetings.data ?? []) as Meeting[]), Boolean(trips.error || meetings.error));
+    renderIdeas(letterIdeas((trips.data ?? []) as Trip[], (meetings.data ?? []) as Meeting[]), Boolean(trips.error || meetings.error));
   }
 
   const letterRecipients = () => {

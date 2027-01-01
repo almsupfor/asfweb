@@ -40,7 +40,7 @@ Medlemsregistret och anmälningarna innehåller personuppgifter. Ge bara åtkoms
 - **Resor:** skapa och publicera bortaresor, se anmälda, markera betalda, kopiera länken till anmälan och exportera CSV. Anmälan kan ske i formuläret på sajten eller via en extern länk.
 - **Möten:** årsmöte, extra föreningsmöte och medlemsmöte. Publicerade möten visas på `/moten`.
 - **Medlemmar:** medlemsregister per säsong (1 juli–30 juni), anmälningar från `/bli-medlem` att godkänna, export till CSV och bekräftelsemejl. Listan går att filtrera på e-poststatus och sortera på efternamn, avgift och e-post.
-- **Nyhetsbrev:** skriv och skicka brev till medlemmarna (kallas medlemsbrev på resten av sajten), med knappar som lägger in förslag om föreningen och herrlaget. Se *E-postbekräftelse för medlemmar*.
+- **Nyhetsbrev:** skriv och skicka brev till medlemmarna (kallas medlemsbrev på resten av sajten), med exempel på inledning, innehåll (supporterföreningen och herrlaget) och avslutning som hamnar i rätt ordning. Se *E-postbekräftelse för medlemmar*.
 - **Test:** checklista över saker som ska provas för hand, grupperad efter hur mycket provet påverkar, med anteckningsfält och knappen ”Kopiera resultat”. Adressen `/admin/#test` öppnar fliken direkt. Bockar och anteckningar sparas i webbläsaren (localStorage), inte i databasen. Punkterna står i listan `testGroups` överst i `src/pages/admin.astro`; ge en ny punkt ett nytt nummer och återanvänd aldrig ett gammalt.
 
 Den gula remsan överst på sidorna visar av sig själv publicerade möten (från 14 dagar före) och nästa bortaresa (från 7 dagar före).

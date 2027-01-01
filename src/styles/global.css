@@ -212,7 +212,9 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .admin-actions [hidden], .signup [hidden] { display: none; }
 .admin-bookings { margin-top: 1rem; }
 /* Member register: filter buttons and the e-mail status label. The label text carries the meaning, the border only supports it. */
-.letter-group h4 { margin: 1.25rem 0 .5rem; }
+.letter-group { margin-top: 1.5rem; }
+.letter-group h4 { margin: 0 0 .25rem; }
+.letter-group h5 { margin: .75rem 0 .5rem; font-size: .9rem; color: var(--muted); }
 .letter-group p { margin-block: 0 .5rem; }
 /* Stays in view on a phone, where the letter itself is further down. */
 .letter-note { position: sticky; bottom: 1rem; width: fit-content; max-width: calc(100% - 4rem); margin-block: 1rem 0; padding: .5rem .75rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: .6rem; }

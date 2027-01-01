@@ -9,10 +9,12 @@ const SITE = 'https://almtunasupporter.se';
 
 export interface LetterFacts {
   lastMatch: string | null;
+  /** The latest match on its own, for the opening of the letter. */
+  lastScore: { date: string; opponent: string; own: number; theirs: number } | null;
   results: string | null;
   table: string | null;
   /** More matches than are used, since some may have been played by the time the letter is written. */
-  matches: { date: string; start: string | null; line: string }[];
+  matches: { date: string; start: string | null; line: string; when: string; opponent: string; home: boolean; venue: string | null }[];
   articles: string | null;
   podcast: string | null;
 }
@@ -61,6 +63,7 @@ const played = new Set(results.map((r) => r.date));
 
 export const letterFacts: LetterFacts = {
   lastMatch: lastMatch(),
+  lastScore: league[0] ? { date: league[0].result.date, opponent: league[0].opponent, own: league[0].own, theirs: league[0].theirs } : null,
   results: latestResults(),
   table: tablePosition(),
   matches: schedule
@@ -69,6 +72,10 @@ export const letterFacts: LetterFacts = {
     .map((m) => ({
       date: m.date,
       start: m.timeKnown ? m.start : null,
+      when: `${fmtDay(m.date)}${m.timeKnown ? ` kl ${fmtTime(m)}` : ''}`,
+      opponent: m.isHome ? m.away : m.home,
+      home: m.isHome,
+      venue: m.venue,
       line: `${fmtDay(m.date)}${m.timeKnown ? ` kl ${fmtTime(m)}` : `, ${fmtTime(m)}`}: ${m.home}–${m.away}${m.venue ? `, ${m.venue}` : ''}`,
     })),
   articles: articles(),
