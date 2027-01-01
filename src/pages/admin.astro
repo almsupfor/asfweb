@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { upcoming, fmtDay, fmtTime } from '../data/matches';
 import { travelEstimate, fmtDuration, ARRIVE_BEFORE } from '../data/arenor';
+import { letterFacts } from '../data/letterFacts';
 import { MEETING_KINDS, MEETING_DAYS_BEFORE, TRIP_DAYS_BEFORE } from '../lib/meetings';
 // Kommande bortamatcher i serien. Schemat byggs in när sajten byggs och uppdateras av schemat i deploy.yml.
 const awayMatches = upcoming()
@@ -62,8 +63,9 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 19, area: 'Matcher', text: 'Stämmer det senaste resultatet och nästa match? Står tabellen och truppen under Laget rätt? Sidorna uppdateras bara några gånger per dygn.', links: ['matcher', 'laget'] },
     { id: 0, area: 'Kalender', text: 'Matcher: tryck på ”Prenumerera i kalenderappen” under ”Matcherna i din kalender” i mobilen. Kommer matcherna in i kalenderappen med rätt datum och tid? På Android: prova ”Prenumerera i Google Kalender”. Telefonens typ följer med i ”Kopiera resultat”.', links: ['matcher'] },
     { id: 1, area: 'Kalender', text: 'Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?', links: ['matcher'] },
-    { id: 14, area: 'Medlemsbrev', text: 'Medlemmar: öppna ”Skriv och skicka medlemsbrev”, skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med hälsning och länk längst ned? I testbrevet står det ”Hej Förnamn!” och länken ändrar ingenting. Det är meningen.' },
-    { id: 18, area: 'Påminnelse', text: 'Medlemsbrev: tryck på ”Fyll i förslag på påminnelse”. Före 1 juli ska mottagarna vara de som betalat för säsongen som pågår, och ämnet gälla nästa säsong. Går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
+    { id: 14, area: 'Nyhetsbrev', text: 'Nyhetsbrev: skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med hälsning och länk längst ned? I testbrevet står det ”Hej Förnamn!” och länken ändrar ingenting. Det är meningen.' },
+    { id: 18, area: 'Påminnelse', text: 'Nyhetsbrev: tryck på ”Påminnelse om förnyelse”. Före 1 juli ska mottagarna vara de som betalat för säsongen som pågår, och ämnet gälla nästa säsong. Går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
+    { id: 28, area: 'Nyhetsbrev', text: 'Nyhetsbrev: tryck på ”Exempel på nyhetsbrev” och på några av de andra förslagen. Stämmer uppgifterna om matcherna, tabellen, resorna och mötena? Skicka ett testbrev till dig själv. Går länkarna i brevet att öppna?' },
     { id: 6, area: 'Export', text: 'Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?' },
     { id: 13, area: 'Sajten', text: 'Den här fliken: bocka en punkt och skriv en anteckning, ladda om sidan och kontrollera att båda ligger kvar. Tryck sedan på ”Kopiera resultat” och klistra in någonstans.' },
     { id: 12, area: 'Sajten', text: 'Öppna /sitemap.xml och /robots.txt på almtunasupporter.se. Svarar båda och listar sidorna?', links: ['sitemap', 'robots'] },
@@ -73,7 +75,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 21, area: 'Admin', text: 'Lämna admin öppen, gör anmälan i en annan flik och gå tillbaka. Tryck på Medlemmar. Syns anmälan utan att du laddar om sidan?', links: ['blimedlem'] },
     { id: 16, area: 'Anmälan', text: 'Fyll i formuläret på /bli-medlem med en adress som redan finns i medlemsregistret. Du ska få samma tack som alla andra, men ingen ny anmälan ska dyka upp i admin (så att ingen kan ta reda på vem som är medlem).', links: ['blimedlem'] },
     { id: 7, area: 'Medlemmar', text: 'Lägg till en provmedlem, ändra den och ta bort den under ”Mer”. Fungerar alla tre stegen och visas felmeddelande om något går snett?' },
-    { id: 17, area: 'Avregistrering', text: 'Lägg till en provmedlem med en egen adress som inte redan finns i registret (till exempel med +test före @) och ”ja” till medlemsbrev. Under ”Mer”: kopiera avregistreringslänken och öppna den. Tryck på knappen. Står medlemmen därefter som ”Sagt nej, inget mejl”? Ta bort provmedlemmen efteråt. Skicka inget medlemsbrev under provet, eftersom det går till alla som är giltiga och har sagt ja.' },
+    { id: 17, area: 'Avregistrering', text: 'Lägg till en provmedlem med en egen adress som inte redan finns i registret (till exempel med +test före @) och ”ja” till medlemsbrev. Under ”Mer”: tryck på ”Avregistreringslänk (nyhetsbrev)” och öppna länken. Tryck på knappen. Står medlemmen därefter som ”Sagt nej, inget mejl”? Ta bort provmedlemmen efteråt. Skicka inget medlemsbrev under provet, eftersom det går till alla som är giltiga och har sagt ja.' },
     { id: 8, area: 'Utskick', text: 'Skicka bekräftelse till en enda medlem (ditt eget test) och kontrollera att mejlet kommer fram och att valet av medlemsbrev sparas.' },
     { id: 3, area: 'Bortaresor', text: 'Det finns ingen resa förrän du skapar en. Skapa en provresa under Resor: titel ”PROVRESA – anmäl dig inte”, datum långt fram, publicerad och öppen. Den syns för alla besökare tills du tar bort den. Gör en provanmälan på Bortaresor. Syns den under resan i admin, med rätt pris för medlem eller övrig?', links: ['bortaresor'] },
     { id: 4, area: 'Bortaresor', text: 'Ta bort provanmälan under ”Visa anmälda”. Försvinner den, och blir platsen ledig igen? Ta sedan bort provresan.' },
@@ -86,7 +88,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
   ] },
   { title: 'Riktiga utskick och andra personer', intro: 'Gör de här bara när du verkligen menar det. De är inga prov.', items: [
     { id: 9, area: 'Utskick', text: 'Skicka bekräftelserna till övriga medlemmar. Kontrollera därefter i databasen.' },
-    { id: 2, area: 'Inloggning', text: 'Kollaboratören loggar in på /admin med koden från e-post och ser flikarna Resor, Möten och Medlemmar.' },
+    { id: 2, area: 'Inloggning', text: 'Kollaboratören loggar in på /admin med koden från e-post och ser flikarna Resor, Möten, Medlemmar och Nyhetsbrev.' },
     { id: 10, area: 'Integritet', text: 'Styrelsen läser igenom /integritet och godkänner texten.', links: ['integritet'] },
   ] },
 ];
@@ -129,6 +131,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
         <button type="button" role="tab" id="tab-trips" class="tab" aria-selected="true" aria-controls="pane-trips">Resor</button>
         <button type="button" role="tab" id="tab-meetings" class="tab" aria-selected="false" aria-controls="pane-meetings" tabindex="-1">Möten</button>
         <button type="button" role="tab" id="tab-members" class="tab" aria-selected="false" aria-controls="pane-members" tabindex="-1">Medlemmar</button>
+        <button type="button" role="tab" id="tab-letter" class="tab" aria-selected="false" aria-controls="pane-letter" tabindex="-1">Nyhetsbrev</button>
         <button type="button" role="tab" id="tab-tests" class="tab" aria-selected="false" aria-controls="pane-tests" tabindex="-1">Test</button>
       </div>
 
@@ -217,26 +220,9 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       </div>
       <p class="admin-actions">
         <button type="button" class="button-secondary" id="members-csv">Exportera alla (CSV)</button>
-        <button type="button" class="button-secondary" id="members-mail">Kopiera e-post till medlemsbrev</button>
         <button type="button" class="button-secondary" id="members-confirm-all">Skicka bekräftelse till alla som inte fått den</button>
       </p>
       <p class="meta prose">Bekräftelsen är ett mejl där medlemmen kontrollerar sin adress och väljer om hen vill ha medlemsbrev. Den skickas inte till den som har sagt nej till medlemsbrev.</p>
-      <details class="more" id="letter-box">
-        <summary>Skriv och skicka medlemsbrev</summary>
-        <form id="letter-form" class="signup" novalidate>
-          <p class="meta prose">Ett personligt mejl går till varje medlem som har betalat för säsongen och sagt ja till medlemsbrev. Brevet börjar med ”Hej förnamn!” och slutar med en hälsning och en länk där medlemmen kan säga nej till fler brev. Skriv bara själva texten, som vanlig text utan formatering.</p>
-          <div class="field"><label for="lt-audience">Mottagare</label><select id="lt-audience"></select></div>
-          <p class="admin-actions"><button type="button" class="button-secondary" id="letter-renewal-draft">Fyll i förslag på påminnelse</button></p>
-          <div class="field"><label for="lt-subject">Ämne</label><input id="lt-subject" type="text" maxlength="150" autocomplete="off" /></div>
-          <div class="field"><label for="lt-text">Text</label><textarea id="lt-text" rows="10" maxlength="10000"></textarea></div>
-          <p class="meta" id="letter-count" aria-live="polite"></p>
-          <p class="form-error" id="letter-error" role="alert" hidden></p>
-          <p class="admin-actions">
-            <button type="button" class="button-secondary" id="letter-test">Skicka ett testbrev till mig</button>
-            <button type="submit" class="button" id="letter-send">Skicka till medlemmarna</button>
-          </p>
-        </form>
-      </details>
       <div class="filters" id="members-filter" role="group" aria-label="Visa medlemmar efter e-poststatus"></div>
       <div id="members-admin"></div>
 
@@ -261,6 +247,34 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
           <button type="button" class="button-secondary" id="member-cancel" hidden>Avbryt ändring</button>
         </p>
       </form>
+      </div>
+
+      <div role="tabpanel" id="pane-letter" aria-labelledby="tab-letter" hidden>
+      <h2>Nyhetsbrev</h2>
+      <p class="meta prose">Ett personligt mejl går till varje medlem som har betalat för säsongen och sagt ja till medlemsbrev, som nyhetsbrevet kallas på resten av sajten. Brevet börjar med ”Hej förnamn!” och slutar med en hälsning och en länk där medlemmen kan säga nej till fler brev. Skriv bara själva texten, som vanlig text utan formatering.</p>
+
+      <h3>Förslag på innehåll</h3>
+      <p class="meta prose">Tryck på det du vill ha med, så läggs det sist i brevet. Ändra sedan texten som du vill. Det som står inom [hakparentes] fyller du i själv. Uppgifterna om laget är från {built}.</p>
+      <div id="letter-ideas" data-facts={JSON.stringify(letterFacts)}></div>
+      <p class="letter-note" id="letter-note" role="status"></p>
+
+      <h3 class="section-gap" id="letter-title">Brevet</h3>
+      <form id="letter-form" class="signup admin-trip" novalidate>
+        <div class="field"><label for="lt-audience">Mottagare</label><select id="lt-audience"></select></div>
+        <div class="field"><label for="lt-subject">Ämne</label><input id="lt-subject" type="text" maxlength="150" autocomplete="off" /></div>
+        <div class="field"><label for="lt-text">Text</label><textarea id="lt-text" rows="16" maxlength="10000"></textarea></div>
+        <p class="meta" id="letter-count" aria-live="polite"></p>
+        <p class="form-error" id="letter-error" role="alert" hidden></p>
+        <p class="admin-actions">
+          <button type="button" class="button-secondary" id="letter-test">Skicka ett testbrev till mig</button>
+          <button type="submit" class="button" id="letter-send">Skicka till medlemmarna</button>
+          <button type="button" class="button-secondary" id="letter-clear">Töm brevet</button>
+        </p>
+      </form>
+
+      <h3 class="section-gap">Skicka från din egen e-post</h3>
+      <p class="meta prose">Bara som reserv: då saknas den personliga länken för att säga nej till fler brev. Klistra in adresserna i fältet Dold kopia (BCC).</p>
+      <p class="admin-actions"><button type="button" class="button-secondary" id="members-mail">Kopiera e-postadresserna</button></p>
       </div>
 
       <div role="tabpanel" id="pane-tests" aria-labelledby="tab-tests" hidden>
@@ -301,10 +315,11 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
 
 <script>
   import { supabase } from '../lib/supabase';
-  import { el, errorText, externalLink, fmtTripDate, kr, type Trip } from '../lib/trips';
+  import { el, errorText, externalLink, fmtTripDate, fmtTripTime, kr, type Trip } from '../lib/trips';
   import { csvCell } from '../lib/csv';
   import { callPayment, holdsSeat, PAYMENT_LABELS, type PaymentStatus } from '../lib/payment';
-  import { fmtMeetingDay, fmtMeetingTime, type Meeting } from '../lib/meetings';
+  import { fmtMeetingDay, fmtMeetingTime, stockholmDay, MEETING_KINDS, type Meeting } from '../lib/meetings';
+  import type { LetterFacts } from '../data/letterFacts';
   import { isActive, mailChoice, mailStatus, MAIL_STATUS_LABELS, seasonLabel, seasonStart, unansweredLabel, type MailStatus, type Member } from '../lib/members';
   import type { Session } from '@supabase/supabase-js';
 
@@ -517,6 +532,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     if (tab.id === 'tab-trips') loadTrips();
     else if (tab.id === 'tab-meetings') loadMeetings();
     else if (tab.id === 'tab-members') loadMembers();
+    else if (tab.id === 'tab-letter') { loadMembers(); loadLetterIdeas(); }
   }
 
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -1299,12 +1315,13 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       await loadMembers();
     });
     // The opt-out link for this member, to paste into a personal letter. Kept behind "Mer" together with the delete button.
-    const unsub = el('button', { type: 'button', class: 'button-secondary' }, 'Kopiera avregistreringslänk');
+    const unsub = el('button', { type: 'button', class: 'button-secondary' }, 'Avregistreringslänk (nyhetsbrev)');
+    const unsubHint = el('p', { class: 'meta' }, `Länken är till för den som vill slippa medlemsbreven: skicka den till ${m.first_name}, som själv tackar nej på sidan som öppnas. Medlemskapet påverkas inte. Länken finns redan i varje medlemsbrev och är personlig, så skicka den inte till någon annan.`);
     unsub.addEventListener('click', async () => {
       const link = `${location.origin}/medlem/avregistrera/?kod=${m.confirm_token}`;
       try {
         await navigator.clipboard.writeText(link);
-        alert('Länken är kopierad. Den gäller bara den här medlemmen.');
+        alert(`Länken är kopierad. Skicka den bara till ${m.first_name} ${m.last_name}, som kan använda den för att slippa medlemsbrev.`);
       } catch {
         prompt('Kopiera länken:', link);
       }
@@ -1312,10 +1329,12 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     // Deleting is kept behind "Mer" so it is not one stray click away from Redigera.
     del.hidden = true;
     unsub.hidden = true;
+    unsubHint.hidden = true;
     const more = el('button', { type: 'button', class: 'button-secondary', 'aria-expanded': 'false' }, 'Mer');
     more.addEventListener('click', () => {
       del.hidden = !del.hidden;
       unsub.hidden = del.hidden;
+      unsubHint.hidden = del.hidden;
       more.setAttribute('aria-expanded', String(!del.hidden));
       more.textContent = del.hidden ? 'Mer' : 'Färre';
     });
@@ -1338,6 +1357,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       el('div', { class: 'member-body' },
         el('p', { class: 'meta' }, `${m.email ? `${m.email} · ` : ''}${statusText} · Medlemsbrev: ${mailChoice(m).toLowerCase()}${active ? '' : ' · Ingen giltig avgift just nu'}${m.note ? ` · ${m.note}` : ''}`),
         el('p', { class: 'admin-actions' }, ...actions),
+        unsubHint,
       ),
     ) as HTMLDetailsElement;
     row.open = openMembers.has(m.id);
@@ -1451,18 +1471,131 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     letterSent.clear();
     updateLetterCount();
   });
-  $('letter-renewal-draft').addEventListener('click', () => {
-    const subject = $<HTMLInputElement>('lt-subject');
-    const text = $<HTMLTextAreaElement>('lt-text');
-    if ((subject.value.trim() || text.value.trim()) && !confirm('Det du har skrivit ersätts av förslaget. Fortsätta?')) return;
+  const subjectInput = $<HTMLInputElement>('lt-subject');
+  const textInput = $<HTMLTextAreaElement>('lt-text');
+  const letterNote = (msg: string) => { $('letter-note').textContent = msg; };
+  const LETTER_SUBJECT = 'Nytt från Almtuna Supporterförening';
+
+  // Replaces the whole letter, after a question if something has been written.
+  function setLetter(subject: string, text: string, season: number) {
+    if ((subjectInput.value.trim() || textInput.value.trim()) && !confirm('Det du har skrivit ersätts. Fortsätta?')) return;
+    audienceSelect.value = String(season);
+    subjectInput.value = subject;
+    textInput.value = text;
+    letterSent.clear();
+    letterFail('');
+    letterNote(text ? 'Förslaget är inlagt. Läs igenom och ändra det du vill.' : '');
+    updateLetterCount();
+    textInput.scrollTop = 0;
+    $('letter-title').scrollIntoView({ block: 'start' });
+  }
+  function renewalLetter() {
     // Before 1 July the reminder is for the season that starts then; after it, for the one that has just started.
     const next = new Date().getMonth() >= 6 ? thisSeason : thisSeason + 1;
-    audienceSelect.value = String(next === thisSeason ? thisSeason - 1 : thisSeason);
-    subject.value = `Förnya ditt medlemskap ${seasonLabel(next)}`;
-    text.value = `Medlemskapet i Almtuna Supporterförening gäller en säsong, 1 juli till 30 juni. För att vara medlem ${seasonLabel(next)} kostar det 100 kr. [Så här betalar du: Swish eller kontant till …]\n\nVill du inte förnya tar vi bort dina uppgifter ur medlemsregistret senast den 30 september.`;
-    letterSent.clear();
-    updateLetterCount();
-  });
+    setLetter(
+      `Förnya ditt medlemskap ${seasonLabel(next)}`,
+      `Medlemskapet i Almtuna Supporterförening gäller en säsong, 1 juli till 30 juni. För att vara medlem ${seasonLabel(next)} kostar det 100 kr. [Så här betalar du: Swish eller kontant till …]\n\nVill du inte förnya tar vi bort dina uppgifter ur medlemsregistret senast den 30 september.`,
+      next === thisSeason ? thisSeason - 1 : thisSeason,
+    );
+  }
+  $('letter-clear').addEventListener('click', () => setLetter('', '', letterSeason()));
+
+  // ---- Suggestions for the letter. The team's facts are built into the page, trips and meetings are fetched.
+  interface Idea { label: string; text: string } // the text starts with a heading line
+  const facts = JSON.parse($('letter-ideas').dataset.facts!) as LetterFacts;
+  const LETTER_SITE = 'https://almtunasupporter.se'; // not location.origin: a letter written on a local copy must still link to the site
+  const para = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join('\n');
+
+  function addIdea(idea: Idea) {
+    const now = textInput.value.trimEnd();
+    if (now.includes(idea.text)) return letterNote(`”${idea.label}” finns redan i brevet.`);
+    const next = now ? `${now}\n\n${idea.text}` : idea.text;
+    if (next.length > textInput.maxLength) return letterNote('Brevet blir för långt. Ta bort något först.');
+    textInput.value = next;
+    if (!subjectInput.value.trim()) subjectInput.value = LETTER_SUBJECT;
+    textInput.scrollTop = textInput.scrollHeight;
+    letterNote(`”${idea.label}” är tillagt sist i brevet.`);
+  }
+
+  function teamIdeas(): Idea[] {
+    const today = stockholmDay();
+    const next = facts.matches.filter((m) => (m.start ? Date.parse(m.start) > Date.now() : m.date >= today)).slice(0, 3);
+    return [
+      facts.lastMatch && { label: 'Senaste matchen', text: `Senaste matchen\n${facts.lastMatch}` },
+      facts.results && { label: 'Senaste resultaten', text: `Senaste resultaten\n${facts.results}` },
+      facts.table && { label: 'Läget i tabellen', text: `Läget i tabellen\n${facts.table}` },
+      next.length > 0 && { label: 'Nästa matcher', text: `Nästa matcher\n${next.map((m) => m.line[0].toUpperCase() + m.line.slice(1)).join('\n')}` },
+      facts.articles && { label: 'I media', text: `Almtuna i media\n${facts.articles}` },
+      facts.podcast && { label: 'Podden', text: `Podden\n${facts.podcast}` },
+    ].filter((x): x is Idea => Boolean(x));
+  }
+
+  function clubIdeas(trips: Trip[], meetings: Meeting[]): Idea[] {
+    const today = stockholmDay();
+    const trip = trips.find((t) => t.trip_date > today);
+    const pastTrip = trips.filter((t) => t.trip_date < today).at(-1);
+    const meeting = meetings.find((m) => m.meeting_date >= today);
+    const pastMeeting = meetings.filter((m) => m.meeting_date < today).at(-1);
+    return [
+      trip && {
+        label: 'Nästa bortaresa',
+        text: para('Häng med på bortaresa', `${trip.title}, ${fmtMeetingDay(trip.trip_date, false)}.`,
+          (trip.departure_time || trip.departure_place) && `Avgång${trip.departure_time ? ` kl ${fmtTripTime(trip.departure_time)}` : ''}${trip.departure_place ? ` från ${trip.departure_place}` : ''}.`,
+          `Pris: ${kr(trip.price_member)} för medlemmar och ${kr(trip.price_other)} för övriga.`,
+          trip.is_open ? `Läs mer och anmäl dig: ${LETTER_SITE}/bortaresor/` : 'Anmälan är stängd.'),
+      },
+      pastTrip && { label: 'Efter bortaresan', text: `Tack för resan\nTack till alla som följde med på resan den ${fmtMeetingDay(pastTrip.trip_date, false).replace(/^\S+ (den )?/, '')} (${pastTrip.title}). [Något om hur det var]` },
+      meeting && {
+        label: meeting.kind,
+        text: para(meeting.kind, `Välkommen ${fmtMeetingDay(meeting.meeting_date, false)} kl ${fmtMeetingTime(meeting.meeting_time)}${meeting.place ? `, ${meeting.place}` : ''}.`, meeting.note, `Mer om våra möten: ${LETTER_SITE}/moten/`),
+      },
+      pastMeeting && { label: `Efter mötet`, text: `Från mötet\n${fmtMeetingDay(pastMeeting.meeting_date, false).replace(/^./, (c) => c.toUpperCase())} höll vi ${pastMeeting.kind.toLowerCase()}. [Det viktigaste som bestämdes]` },
+      { label: 'Värva en vän', text: `Känner du någon som borde vara med?\nTipsa gärna en vän om att bli medlem. Det kostar 100 kr per säsong, och anmälan finns här: ${LETTER_SITE}/bli-medlem/` },
+      { label: 'Vi söker hjälp', text: 'Vill du hjälpa till?\nVi behöver hjälp med [vad och när]. Svara på det här mejlet om du vill vara med.' },
+      { label: 'Eget ämne', text: '[Rubrik]\n[Skriv något som har hänt i föreningen]' },
+    ].filter((x): x is Idea => Boolean(x));
+  }
+
+  function renderIdeas(club: Idea[], failed: boolean) {
+    const team = teamIdeas();
+    const group = (title: string, buttons: [string, () => void][], note?: string) =>
+      el('div', { class: 'letter-group' },
+        el('h4', {}, title),
+        el('p', { class: 'admin-actions' }, ...buttons.map(([label, run]) => {
+          const b = el('button', { type: 'button', class: 'button-secondary' }, label);
+          b.addEventListener('click', run);
+          return b;
+        })),
+        note && el('p', { class: 'meta' }, note),
+      );
+    const add = (ideas: Idea[]) => ideas.map((i): [string, () => void] => [i.label, () => addIdea(i)]);
+    const example = () => {
+      const pick = (ideas: Idea[], ...labels: string[]) => ideas.filter((i) => labels.includes(i.label)).map((i) => i.text);
+      const text = [
+        '[En eller två meningar om det viktigaste i föreningen just nu]',
+        ...pick(club, 'Efter bortaresan', 'Efter mötet', 'Nästa bortaresa', ...MEETING_KINDS),
+        ...pick(team, 'Senaste matchen', 'Läget i tabellen', 'Nästa matcher'),
+        ...pick(club, 'Värva en vän'),
+      ].join('\n\n');
+      setLetter(LETTER_SUBJECT, text, thisSeason);
+    };
+    $('letter-ideas').replaceChildren(
+      group('Föreningen', add(club), failed ? 'Det gick inte att hämta resor och möten just nu.' : undefined),
+      group('Herrlaget', add(team)),
+      group('Hela brev (ersätter det du har skrivit)', [['Exempel på nyhetsbrev', example], ['Påminnelse om förnyelse', renewalLetter]]),
+    );
+  }
+
+  // Published trips and meetings: the coming ones, and those of the last two months to look back on.
+  async function loadLetterIdeas() {
+    const from = stockholmDay(-60);
+    const [trips, meetings] = await Promise.all([
+      supabase.from('trips').select('*').eq('published', true).gte('trip_date', from).order('trip_date'),
+      supabase.from('meetings').select('*').eq('published', true).gte('meeting_date', from).order('meeting_date'),
+    ]);
+    renderIdeas(clubIdeas((trips.data ?? []) as Trip[], (meetings.data ?? []) as Meeting[]), Boolean(trips.error || meetings.error));
+  }
+
   const letterRecipients = () => {
     const seen = new Set<string>();
     return members.filter((m) => {
@@ -1486,7 +1619,6 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     const n = letterRecipients().length;
     $('letter-count').textContent = n === 0 ? 'Ingen medlem kan få brevet just nu.' : `Brevet går till ${n} ${n === 1 ? 'medlem' : 'medlemmar'}.`;
   }
-  $('letter-box').addEventListener('toggle', updateLetterCount);
 
   $('letter-test').addEventListener('click', async () => {
     const { subject, text } = letterForm();
@@ -1503,7 +1635,8 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
     if (!subject || !text.trim()) return letterFail('Skriv både ämne och text först.');
     const list = letterRecipients();
     if (list.length === 0) return letterFail('Ingen medlem kan få brevet just nu.');
-    if (/\[[^\]]*…\]/.test(text)) return letterFail('Texten har kvar en plats att fylla i inom hakparentes. Skriv in uppgiften först.');
+    const blank = `${subject}\n${text}`.match(/\[[^\]]+\]/);
+    if (blank) return letterFail(`Texten har kvar något att fylla i: ${blank[0]}. Skriv in uppgiften eller ta bort den först.`);
     letterFail('');
     if (!confirm(`Skicka brevet "${subject}" till ${list.length} ${list.length === 1 ? 'medlem' : 'medlemmar'}? Det går inte att ångra. Har du skickat ett testbrev först?`)) return;
     const button = $<HTMLButtonElement>('letter-send');

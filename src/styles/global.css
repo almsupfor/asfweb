@@ -207,7 +207,7 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .trip-state { margin: 0; font-weight: 700; }
 .admin-trip { margin-block: 1rem; padding: 1.25rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: .6rem; }
 .admin-trip h3, .admin-trip h4 { margin: 0 0 .25rem; }
-.tabs { display: flex; margin: 1rem 0 1.5rem; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; margin: 1rem 0 1.5rem; border-bottom: 1px solid var(--line); }
 .tab { padding: .6rem clamp(.5rem, 2.5vw, 1.1rem); font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
 .tab:hover { color: var(--ink); }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
@@ -234,6 +234,11 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .pending-booking .button { margin-bottom: .25rem; }
 .admin-bookings { margin-top: 1rem; }
 /* Member register: filter buttons and the e-mail status label. The label text carries the meaning, the border only supports it. */
+.letter-group h4 { margin: 1.25rem 0 .5rem; }
+.letter-group p { margin-block: 0 .5rem; }
+/* Stays in view on a phone, where the letter itself is further down. */
+.letter-note { position: sticky; bottom: 1rem; width: fit-content; max-width: calc(100% - 4rem); margin-block: 1rem 0; padding: .5rem .75rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: .6rem; }
+.letter-note:empty { display: none; }
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
 .filter { padding: .4rem .8rem; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: .4rem; cursor: pointer; }
 .filter:hover { background: var(--bg-soft); }
@@ -257,6 +262,7 @@ button.button:disabled, .button-secondary:disabled { opacity: .55; cursor: not-a
 .member-body { padding: .25rem .5rem 1rem; background: var(--bg-soft); }
 .member-body p { margin-block: 0 .75rem; overflow-wrap: anywhere; }
 .member-body .admin-actions { margin-bottom: 0; }
+.member-body .admin-actions + .meta { margin-block: .75rem 0; max-width: 42rem; }
 @media (min-width: 40rem) {
   .member summary { grid-template-columns: minmax(0, 1fr) 9rem 11.5rem; }
   .member-fee { grid-row: 1; grid-column: 2; }
