@@ -65,7 +65,7 @@ const testGroups: { title: string; intro: string; items: { id: number; area: str
     { id: 1, area: 'Kalender', text: 'Matcher: ladda ner kalenderfilen. Öppnas den i kalenderappen?', links: ['matcher'] },
     { id: 14, area: 'Nyhetsbrev', text: 'Nyhetsbrev: skriv ett kort brev och skicka ett testbrev till dig själv. Kommer det fram med hälsning och länk längst ned? I testbrevet står det ”Hej Förnamn!” och länken ändrar ingenting. Det är meningen.' },
     { id: 18, area: 'Påminnelse', text: 'Nyhetsbrev: tryck på ”Påminnelse om förnyelse”. Före 1 juli ska mottagarna vara de som betalat för säsongen som pågår, och ämnet gälla nästa säsong. Går ett testbrev fram med förslagstexten? Det går inte att skicka förrän hakparentesen är ifylld.' },
-    { id: 28, area: 'Nyhetsbrev', text: 'Nyhetsbrev: tryck på ”Exempel på nyhetsbrev” och på några av de andra förslagen, i blandad ordning. Hamnar inledningen först, innehållet i mitten och avslutningen sist? Stämmer uppgifterna om matcherna, tabellen, resorna och mötena? Skicka ett testbrev till dig själv. Går länkarna i brevet att öppna?' },
+    { id: 28, area: 'Nyhetsbrev', text: 'Nyhetsbrev: tryck på ”Exempel på nyhetsbrev” och på några av de andra förslagen, i blandad ordning. Hamnar inledningen först, innehållet i mitten och avslutningen sist? Stämmer uppgifterna om matcherna, tabellen, resorna och mötena? Skicka ett testbrev till dig själv. Är rubrikerna feta, och går länkarna i brevet att öppna? Titta gärna både i mobilen och på datorn.' },
     { id: 29, area: 'Logg', text: 'Nästa gång du ändå har ändrat något i admin, till exempel en resa, ett möte eller en medlem: titta på fliken Logg efteråt. Står ändringen där med din e-postadress, rätt klockslag och rätt beskrivning? Du behöver inte ändra något bara för att prova.' },
     { id: 6, area: 'Export', text: 'Medlemmar: ”Exportera alla (CSV)” öppnas i Excel. Står namnen rätt (å, ä, ö) och är cellerna hela?' },
     { id: 13, area: 'Sajten', text: 'Den här fliken: bocka en punkt och skriv en anteckning, ladda om sidan och kontrollera att båda ligger kvar. Tryck sedan på ”Kopiera resultat” och klistra in någonstans.' },
@@ -264,7 +264,7 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       <form id="letter-form" class="signup admin-trip" novalidate>
         <div class="field"><label for="lt-audience">Mottagare</label><select id="lt-audience"></select></div>
         <div class="field"><label for="lt-subject">Ämne</label><input id="lt-subject" type="text" maxlength="150" autocomplete="off" /></div>
-        <div class="field"><label for="lt-text">Text</label><textarea id="lt-text" rows="16" maxlength="10000"></textarea></div>
+        <div class="field"><label for="lt-text">Text</label><textarea id="lt-text" rows="16" maxlength="10000" aria-describedby="lt-text-tip"></textarea><p class="meta" id="lt-text-tip">En kort rad direkt ovanför en text blir en rubrik i brevet. Tom rad ger nytt stycke. Adresser som börjar med https:// blir länkar.</p></div>
         <p class="meta" id="letter-count" aria-live="polite"></p>
         <p class="form-error" id="letter-error" role="alert" hidden></p>
         <p class="admin-actions">
@@ -1757,7 +1757,10 @@ const built = new Date().toLocaleString('sv-SE', { dateStyle: 'long', timeStyle:
       // Four pieces at most: the two most important from the association (something to fill in when there is nothing), then the team.
       const club = ideas.club.filter((i) => rank(i) <= CONTENT_ORDER.indexOf('Eget ämne')).slice(0, 2);
       const content = [...(club.length > 1 ? club.filter((i) => i.label !== 'Eget ämne') : club), ...ideas.team.filter((i) => ['Senaste matchen', 'Nästa matcher'].includes(i.label))];
-      setLetter(LETTER_SUBJECT, [ideas.openings[0], ...content, ideas.closings[0]].map((i) => i.text).join('\n\n'), thisSeason);
+      // An opening or closing that only repeats a match already in the content is passed over.
+      const repeats: Record<string, string> = { 'Efter matchen': 'Senaste matchen', 'Inför nästa match': 'Nästa matcher', 'Vi ses på läktaren': 'Nästa matcher' };
+      const pick = (list: Idea[]) => list.find((i) => !content.some((c) => c.label === repeats[i.label]))!;
+      setLetter(LETTER_SUBJECT, [pick(ideas.openings), ...content, pick(ideas.closings)].map((i) => i.text).join('\n\n'), thisSeason);
     };
     $('letter-ideas').replaceChildren(
       group('Hela brev', 'Ett färdigt exempel med alla tre delarna. Ersätter det du har skrivit.',

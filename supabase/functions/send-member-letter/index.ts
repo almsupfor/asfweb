@@ -9,6 +9,7 @@
 // Whatever ids the caller sends, only members whose paid season matches, who have said yes to letters, have not unsubscribed
 // and have an address are mailed.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { letterHtml, letterText } from './letter.ts';
 
 const SITE_URL = Deno.env.get('SITE_URL') ?? 'https://almtunasupporter.se';
 const MAIL_FROM = Deno.env.get('MAIL_FROM') ?? 'Almtuna Supporterförening <medlem@almtunasupporter.se>';
@@ -29,20 +30,6 @@ const json = (body: unknown, status = 200) =>
 const currentSeason = (d = new Date()) => (d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1);
 
 const unsubscribeLink = (token: string) => `${SITE_URL}/medlem/avregistrera/?kod=${token}`;
-
-const letter = (firstName: string, text: string, token: string, lapsed = false) => `Hej ${firstName}!
-
-${text.trim()}
-
-Hälsningar
-Almtuna Supporterförening
-
---
-Du får det här brevet för att du ${lapsed ? 'har varit' : 'är'} medlem i Almtuna Supporterförening och har sagt ja till medlemsbrev. Vill du inte ha fler brev kan du säga nej här${lapsed ? '' : ' (du är fortfarande medlem)'}:
-${unsubscribeLink(token)}
-
-Så hanterar vi dina uppgifter: ${SITE_URL}/integritet/
-`;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -77,8 +64,9 @@ Deno.serve(async (req) => {
   if (!subject || !text.trim()) return json({ error: 'empty' }, 400);
   if (subject.length > MAX_SUBJECT || text.length > MAX_TEXT) return json({ error: 'too_long' }, 400);
 
-  const send = (to: string, subj: string, body: string, token: string) =>
-    fetch('https://api.resend.com/emails', {
+  const send = (to: string, subj: string, firstName: string, token: string) => {
+    const letter = { firstName, text, siteUrl: SITE_URL, unsubscribe: unsubscribeLink(token), lapsed };
+    return fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -86,10 +74,12 @@ Deno.serve(async (req) => {
         to: [to],
         reply_to: REPLY_TO,
         subject: subj,
-        text: body,
+        text: letterText(letter),
+        html: letterHtml(letter),
         headers: { 'List-Unsubscribe': `<${unsubscribeLink(token)}>` },
       }),
     });
+  };
 
   if (test) {
     const { data: u } = await asCaller.auth.getUser(auth.replace(/^Bearer\s+/i, ''));
@@ -97,7 +87,7 @@ Deno.serve(async (req) => {
     if (!to) return json({ error: 'no_address' }, 400);
     // The dummy token matches nobody, so the link in a test mail shows "link does not match" and changes nothing.
     const dummy = '00000000-0000-0000-0000-000000000000';
-    const res = await send(to, `[Test] ${subject}`, letter('Förnamn', text, dummy, lapsed), dummy);
+    const res = await send(to, `[Test] ${subject}`, 'Förnamn', dummy);
     return res.ok ? json({ sent: 1, failed: [] }) : json({ sent: 0, failed: [{ id: 'test', email: to }] });
   }
 
@@ -127,7 +117,7 @@ Deno.serve(async (req) => {
   const done: string[] = [];
   for (const m of members ?? []) {
     try {
-      const res = await send(m.email, subject, letter(m.first_name, text, m.confirm_token, lapsed), m.confirm_token);
+      const res = await send(m.email, subject, m.first_name, m.confirm_token);
       if (res.ok) {
         sent++;
         done.push(m.id);
